@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESRP CAD / MDT — State of Leonida</title>
+<style>
+  :root {
+    --bg: #0b1120; --panel: #111827; --card: #1e293b; --border: #334155;
+    --text: #f8fafc; --muted: #94a3b8; --primary: #2563eb; --primary-h: #1d4ed8;
+    --danger: #dc2626; --success: #16a34a; --warn: #d97706; --accent: #38bdf8;
+    --purple: #7c3aed;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  .hidden { display: none !important; }
+  header { background: #090d16; border-bottom: 2px solid var(--primary); padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; position: sticky; top: 0; z-index: 50; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.4px; }
+  .brand img { height: 34px; width: 34px; object-fit: cover; border-radius: 6px; border: 1px solid var(--accent); }
+  .brand span.badge { background: var(--primary); padding: 3px 8px; border-radius: 4px; font-size: 0.72rem; }
+  .top-badges { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .pill { background: var(--card); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; }
+  .banner-100 { background: #7f1d1d; border-bottom: 2px solid #ef4444; color: #fecaca; text-align: center; padding: 8px; font-weight: 800; animation: pulse 1.2s infinite; }
+  .banner-sup { background: #4c1d95; border-bottom: 2px solid #a78bfa; color: #ede9fe; text-align: center; padding: 8px; font-weight: 700; }
+  .banner-ann { background: #1e3a8a; border-bottom: 1px solid var(--accent); color: #dbeafe; text-align: center; padding: 6px 12px; font-size: 0.85rem; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
+  .container { max-width: 1440px; margin: 16px auto; padding: 0 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 15px; }
+  .card h2, .card h3 { margin-top: 0; font-size: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 7px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
+  label { display: block; font-size: 0.78rem; color: var(--muted); margin: 8px 0 3px; font-weight: 600; }
+  input, select, textarea { width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 6px; font-size: 0.88rem; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  button { cursor: pointer; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 600; font-size: 0.83rem; color: #fff; transition: 0.15s; }
+  .btn-primary { background: var(--primary); } .btn-primary:hover { background: var(--primary-h); }
+  .btn-danger { background: var(--danger); } .btn-success { background: var(--success); }
+  .btn-warn { background: var(--warn); } .btn-purple { background: var(--purple); }
+  .btn-ghost { background: var(--card); border: 1px solid var(--border); }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; background: #0f172a; }
+  .scroll-box { max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; }
+  .tag { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; }
+  .tag-felony { background: #7f1d1d; color: #fca5a5; }
+  .tag-misd { background: #78350f; color: #fde68a; }
+  .tag-inf { background: #1e3a8a; color: #93c5fd; }
+  .tag-sub { background: #3b0764; color: #e9d5ff; border: 1px solid #9333ea; }
+  .ac-wrap { position: relative; }
+  .ac-list { position: absolute; top: 100%; left: 0; right: 0; background: #0f172a; border: 1px solid var(--accent); border-radius: 6px; z-index: 80; max-height: 180px; overflow-y: auto; box-shadow: 0 8px 20px rgba(0,0,0,0.6); }
+  .ac-item { padding: 8px 10px; cursor: pointer; border-bottom: 1px solid var(--border); font-size: 0.84rem; }
+  .ac-item:hover { background: var(--primary); color: #fff; }
+  .official-form { background: #f8fafc; color: #0f172a; border: 2px solid #1e293b; border-radius: 6px; padding: 12px; font-family: "Courier New", Courier, monospace; }
+  .official-form h4 { margin: 0 0 8px; text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 6px; font-size: 0.92rem; letter-spacing: 0.5px; }
+  .of-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; font-size: 0.8rem; }
+  .of-box { border: 1px solid #94a3b8; padding: 6px 8px; background: #fff; }
+  .of-box label { color: #334155; font-size: 0.7rem; margin: 0 0 2px; text-transform: uppercase; font-family: sans-serif; }
+  .of-box input, .of-box select, .of-box textarea { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; font-size: 0.82rem; padding: 5px 7px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: flex; align-items: center; justify-content: center; z-index: 120; padding: 16px; }
+  .modal-card { max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; }
+  .perm-checks { display: flex; gap: 6px; flex-wrap: wrap; }
+  .perm-checks label { display: inline-flex; align-items: center; gap: 3px; margin: 0; color: var(--text); font-weight: 400; font-size: 0.78rem; }
+  .perm-checks input { width: auto; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img id="customLogoImg" class="hidden" alt="ESRP Logo">
+    <span id="defaultLogoBadge" class="badge">ESRP</span>
+    <span>State of Leonida — CAD / MDT</span>
+  </div>
+  <div class="top-badges">
+    <span id="aopBadge" class="pill">AOP: Statewide</span>
+    <span id="syncIndicator" class="pill">Mode: Connecting...</span>
+    <span id="activeUserBadge" class="pill hidden"></span>
+    <span id="activeUnitBadge" class="pill hidden"></span>
+    <button id="adminNavBtn" class="btn-danger hidden" onclick="openAdminPanel()">⚙️ Admin Panel</button>
+    <button id="deptHeadNavBtn" class="btn-purple hidden" onclick="openDeptHeadPanel()">🎖️ Dept Heads</button>
+    <button id="switchPortalBtn" class="btn-ghost hidden" onclick="backToPortals()">🏠 Home / Portals</button>
+    <button id="logoutBtn" class="btn-ghost hidden" onclick="fullLogout()">Log Out</button>
+  </div>
+</header>
+<div id="globalAnnounceBanner" class="banner-ann hidden"><span id="globalAnnounceText"></span></div>
+<div id="signal100Banner" class="banner-100 hidden">🚨 SIGNAL 100 ACTIVE — HOLD ALL NON-EMERGENCY RADIO TRAFFIC 🚨</div>
+<div id="supAlertBanner" class="banner-sup hidden">
+  <span id="supAlertText"></span>
+  <button class="btn-ghost" style="padding:2px 8px; margin-left:10px;" onclick="clearSupAlert()">Dismiss</button>
+</div>
+<div id="authScreen" class="container">
+  <div class="grid-2" style="max-width:960px; margin:24px auto;">
+    <div class="card">
+      <h2>🔐 ESRP Member Sign In</h2>
+      <label>Account Email</label><input id="loginEmail" type="email" placeholder="you@email.com">
+      <label>Account Password</label><input id="loginPass" type="password" placeholder="••••••••">
+      <button class="btn-primary" style="width:100%; margin-top:12px;" onclick="handleLogin()">Sign In to CAD</button>
+            <div id="loginMsg" style="margin-top:10px; font-size:0.84rem; color:#fca5a5;"></div>
+      <hr style="border-color:var(--border); margin:14px 0;">
+      <button type="button" class="btn-ghost" style="width:100%;" onclick="document.getElementById('forgotBox').classList.toggle('hidden')">🔑 Forgot / Reset Password?</button>
+      <div id="forgotBox" class="hidden" style="margin-top:10px; padding:10px; background:#0f172a; border:1px solid var(--border); border-radius:6px;">
+        <label style="margin-top:0;">Account Email</label><input id="fpEmail" type="email" placeholder="you@email.com">
+        <label>Discord Username (On File)</label><input id="fpDiscord" placeholder="Your exact Discord username">
+        <label>Special Community Password</label><input id="fpSpecial" type="password" placeholder="Server Password (e.g. ESRP)">
+        <label>New Password</label><input id="fpNewPass" type="password" placeholder="Enter new password">
+        <button type="button" class="btn-warn" style="width:100%; margin-top:8px;" onclick="handleForgotPassword()">Reset Password Now</button>
+        <div id="fpMsg" style="margin-top:6px; font-size:0.82rem;"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>📝 Request CAD Access</h2>
+      <label>Email Address</label><input id="regEmail" type="email" placeholder="you@email.com">
+      <label>Discord Username</label><input id="regDiscord" placeholder="e.g., OfficerJohn#1234">
+      <label>Xbox Gamertag / RP Name</label><input id="regGamertag" placeholder="e.g., DeputyMiller">
+      <label>Create Password</label><input id="regPass" type="password" placeholder="Create a password">
+      <label>Special Community Password</label><input id="regSpecial" type="password" placeholder="Ask Staff for Server Password">
+      <button class="btn-success" style="width:100%; margin-top:12px;" onclick="handleRegister()">Submit Access Request</button>
+      <div id="regMsg" style="margin-top:10px; font-size:0.84rem; color:#fde047;"></div>
+    </div>
+  </div>
+</div>
+<div id="portalScreen" class="container hidden">
+  <div id="noPermsNotice" class="card hidden" style="border-color:var(--warn); margin-bottom:14px;">
+    <strong>⏳ No Department Portals Assigned Yet:</strong> Your account is approved, but an Admin has not granted department access yet.
+  </div>
+  <div class="grid-4" style="margin-bottom:16px;">
+    <div id="cardPortalLEO" class="card hidden">
+      <h3>🚓 Law Enforcement / DOJ</h3>
+      <label>Select Officer Profile</label>
+      <select id="leoProfileSelect" onchange="syncLeoProfileFields()"></select>
+      <label>Agency / Department</label>
+      <select id="leoDept">
+        <option value="LSP">Leonida State Patrol (LSP)</option>
+        <option value="LHP">Leonida Highway Patrol (LHP)</option>
+        <option value="VCPD">Vice City Police Dept (VCPD)</option>
+        <option value="KCSO">Kelly County Sheriff's Office (KCSO)</option>
+        <option value="GCSO">Gellhorn County Sheriff's Office (GCSO)</option>
+        <option value="FWC">Florida Fish & Wildlife (FWC)</option>
+        <option value="DOJ">Department of Justice / Judge (DOJ)</option>
+      </select>
+      <label>Callsign</label><input id="leoCallsign" placeholder="e.g., 1A-12">
+      <label>Officer Name</label><input id="leoName" placeholder="Create Officer Profile in Civ Portal first">
+      <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="loginUnit('LEO')">Go On Duty (LEO / DOJ)</button>
+    </div>
+    <div id="cardPortalFIRE" class="card hidden">
+      <h3>🚑 Fire / EMS</h3>
+      <label>Agency / Department</label>
+      <select id="fireDept">
+        <option value="VCFR">Vice City Fire Rescue (VCFR)</option>
+        <option value="LCFR">Leonida County Fire Rescue (LCFR)</option>
+        <option value="FWC-SAR">FWC Search & Rescue</option>
+      </select>
+      <label>Unit Callsign</label><input id="fireCallsign" placeholder="e.g., Rescue-4">
+      <label>Responder Name</label><input id="fireName" placeholder="e.g., FF/PM Miller">
+      <button class="btn-danger" style="width:100%; margin-top:10px;" onclick="loginUnit('FIRE')">Go On Duty (Fire / EMS)</button>
+    </div>
+    <div id="cardPortalDISPATCH" class="card hidden">
+      <h3>🎧 Communications / Dispatch</h3>
+      <label>Center</label>
+      <select id="dispDept"><option value="LCOM">Leonida Statewide Communications</option></select>
+      <label>Console Callsign</label><input id="dispCallsign" placeholder="e.g., Control-1">
+      <label>Dispatcher Name</label><input id="dispName" placeholder="e.g., Disp. Taylor">
+      <button class="btn-warn" style="width:100%; margin-top:10px;" onclick="loginUnit('DISPATCH')">Open Dispatch Console</button>
+    </div>
+    <div id="cardPortalCIV" class="card hidden">
+      <h3>👤 Civilian & Operations</h3>
+      <p style="font-size:0.84rem; color:var(--muted);">Manage your personal characters, vehicles, vessels, firearms, pay fines, request license reinstatements, or place 911 calls.</p>
+      <button class="btn-success" style="width:100%; margin-top:14px;" onclick="enterCivilian()">Enter Civilian Portal</button>
+    </div>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <h3>🏆 Current RP Session Leaderboard <span class="tag tag-inf">Live Session</span></h3>
+      <div class="scroll-box" style="max-height:260px;">
+        <table><thead><tr><th>#</th><th>Member / Character</th><th>Role</th><th>Pts</th></tr></thead>
+        <tbody id="sessionLeaderboardTable"></tbody></table>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📢 CAD Updates & Changelog</h3>
+      <div id="cadUpdatesFeed" class="scroll-box" style="max-height:260px; padding:8px;"></div>
+    </div>
+    <div class="card">
+      <h3>💡 Community Suggestions</h3>
+      <label>Suggestion Title</label><input id="sugTitle" placeholder="e.g., Add Penal Code Statute / New Feature">
+      <label>Description</label><textarea id="sugDesc" rows="3" placeholder="Describe your idea or missing charge..."></textarea>
+      <button class="btn-primary" style="width:100%; margin-top:8px;" onclick="submitSuggestion()">Submit Suggestion to Staff</button>
+    </div>
+  </div>
+</div>
+<div id="mdtScreen" class="container hidden">
+  <div class="card" style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      <button class="btn-success" onclick="setMyStatus('10-8 Available')">10-8 Available</button>
+      <button class="btn-warn" onclick="setMyStatus('10-6 Busy')">10-6 Busy</button>
+      <button class="btn-primary" onclick="setMyStatus('10-97 En Route')">10-97 En Route</button>
+      <button class="btn-primary" onclick="setMyStatus('10-23 On Scene')">10-23 On Scene</button>
+      <button class="btn-ghost" onclick="setMyStatus('10-7 Off Duty')">10-7 Off Duty</button>
+      <span id="dutyTimerBadge" class="pill">Shift: 0m</span>
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button id="btnReqSup" class="btn-purple" onclick="requestSupervisor()">📢 Request Supervisor</button>
+      <button id="btnSignal100" class="btn-warn" onclick="toggleSignal100()">Signal 100</button>
+      <button class="btn-danger" onclick="triggerPanic()">🚨 10-99 PANIC</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button id="tabBtnCalls" class="tab-btn active" onclick="switchTab('tabCalls', this)">📡 Active & 911 Calls</button>
+    <button id="tabBtnLookup" class="tab-btn" onclick="switchTab('tabLookup', this)">🔍 NCIC / DMV Lookup</button>
+    <button id="tabBtnPenal" class="tab-btn" onclick="switchTab('tabPenal', this)">⚖️ Penal Code & Arrests</button>
+    <button id="tabBtnWarrants" class="tab-btn" onclick="switchTab('tabWarrants', this)">📜 Warrants & BOLOs</button>
+    <button id="tabBtnImpound" class="tab-btn" onclick="switchTab('tabImpound', this)">🚗 Impound Lot</button>
+    <button id="tabBtnFire" class="tab-btn" onclick="switchTab('tabFire', this)">🚑 Fire/EMS Reports</button>
+    <button id="tabBtnSubdiv" class="tab-btn" onclick="switchTab('tabSubdiv', this)">🎖️ Subdivisions</button>
+    <button id="tabBtnLeaders" class="tab-btn" onclick="switchTab('tabLeaders', this)">🏆 Dept Leaderboards</button>
+    <button id="tabBtnCodes" class="tab-btn" onclick="switchTab('tabCodes', this)">📻 10-Codes</button>
+  </div>
+  <div id="tabCalls" class="tab-pane">
+    <div class="grid-2" style="margin-bottom:12px;">
+      <div id="dispatchCreateBox" class="card">
+        <h3>📞 Create / Dispatch Call</h3>
+        <div class="grid-2">
+          <div><label>Priority</label><select id="callPriority"><option>Priority 1 (Emergency)</option><option>Priority 2 (Urgent)</option><option>Priority 3 (Routine)</option></select></div>
+          <div><label>Incident Type</label><input id="callTitle" placeholder="e.g., Armed Robbery / Structure Fire"></div>
+        </div>
+        <label>Location / Postal</label><input id="callLoc" placeholder="e.g., Postal 412 — Ocean Drive">
+        <label>Details</label><input id="callDesc" placeholder="Suspect/vehicle description, injuries...">
+        <button class="btn-primary" style="margin-top:8px;" onclick="createCall()">Broadcast Call</button>
+      </div>
+      <div class="card">
+        <h3>🚔 Self-Initiated Call & Backup / Mutual Aid</h3>
+        <div id="leoQuickActions">
+          <div class="grid-2">
+            <div><label>Quick Self-Initiated Call</label><select id="selfCallType"><option>10-11 Traffic Stop</option><option>Suspicious Vehicle / Person</option><option>Subject Stop / Investigation</option><option>Motorist Assist</option></select></div>
+            <div><label>Location / Plate</label><input id="selfCallLoc" placeholder="e.g., I-95 NB / Plate ABC-123"></div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+            <button class="btn-primary" onclick="createSelfCall()">Start Self-Initiated Call</button>
+            <button class="btn-danger" onclick="requestMutualAid('EMS')">🚑 Request EMS/Fire</button>
+          </div>
+          <hr style="border-color:var(--border); margin:10px 0;">
+          <div class="grid-3">
+            <div><label>Backup Units Needed</label><input id="bkUnits" type="number" min="1" max="10" value="2"></div>
+            <div><label>Backup Location</label><input id="bkLoc" placeholder="Postal / Street"></div>
+            <div><label>Urgency</label><select id="bkUrg"><option>Code 3 (Lights & Sirens)</option><option>Code 2 (Urgent)</option><option>Code 1 (Routine)</option></select></div>
+          </div>
+          <button class="btn-warn" style="margin-top:8px;" onclick="requestLeoBackup()">🚓 Request LEO Backup Units</button>
+        </div>
+        <div id="fireQuickActions" class="hidden">
+          <p style="font-size:0.84rem; color:var(--muted);">Need law enforcement scene security or traffic control?</p>
+          <input id="fireBkLoc" placeholder="Current Scene Location / Postal">
+          <button class="btn-primary" style="margin-top:8px;" onclick="requestMutualAid('LEO')">🚓 Request LEO Code 3 Backup</button>
+        </div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>🚨 Active & Pending 911 Calls</h3>
+        <div class="scroll-box"><table><thead><tr><th>ID</th><th>Status / Priority</th><th>Incident</th><th>Location</th><th>Units</th><th>Actions</th></tr></thead><tbody id="callsTable"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3>🟢 Active Units On Duty</h3>
+        <div class="scroll-box"><table><thead><tr><th>Dept</th><th>Unit / Subdivisions</th><th>Status</th><th>Cmd</th></tr></thead><tbody id="unitsTable"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <div id="tabLookup" class="tab-pane hidden">
+    <div class="card">
+      <h3>🔍 State of Leonida NCIC / FLHSMV / FWC / Medical Database</h3>
+      <div class="ac-wrap">
+        <input id="lookupQuery" placeholder="Search Registered Citizen Name, Plate #, HIN, Tail #, or Firearm Serial..." oninput="handleCitizenAc('lookupQuery','lookupAcList',true); renderLookup();">
+        <div id="lookupAcList" class="ac-list hidden"></div>
+      </div>
+      <div id="lookupResults" style="margin-top:12px;">Type a registered name, plate, or serial number to search.</div>
+    </div>
+  </div>
+  <div id="tabPenal" class="tab-pane hidden">
+    <div class="grid-2">
+      <div class="card">
+        <h3>📖 Florida Statutes & Penal Code (Titles 1–12)</h3>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <input id="penalSearch" placeholder="Search statute, code, or keyword..." oninput="renderPenalCode()">
+          <select id="titleFilter" onchange="renderPenalCode()">
+            <option value="ALL">All Titles (1–12)</option>
+            <option value="Title 1">Title 1 — Persons</option>
+            <option value="Title 2">Title 2 — State Admin</option>
+            <option value="Title 3">Title 3 — Justice & Corrections</option>
+            <option value="Title 4">Title 4 — Intoxicating Substances</option>
+            <option value="Title 5">Title 5 — Public Morality</option>
+            <option value="Title 6">Title 6 — Property</option>
+            <option value="Title 7">Title 7 — Public Peace</option>
+            <option value="Title 8">Title 8 — Weapons & Firearms</option>
+            <option value="Title 9">Title 9 — Vehicles & Roadways</option>
+            <option value="Title 10">Title 10 — Aviation & Airspace</option>
+            <option value="Title 11">Title 11 — Maritime & Boating</option>
+            <option value="Title 12">Title 12 — Fish & Wildlife (FWC)</option>
+          </select>
+        </div>
+        <div class="scroll-box" style="max-height:480px;">
+          <table><thead><tr><th>Code</th><th>Statute</th><th>Class</th><th>Penalty</th><th>Add</th></tr></thead><tbody id="penalTable"></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>📋 Official Arrest & Citation Report (Form LE-104)</h3>
+        <div class="official-form">
+          <h4>STATE OF LEONIDA • UNIFORM ARREST / CITATION AFFIDAVIT</h4>
+          <div class="of-grid">
+            <div class="of-box ac-wrap">
+              <label>Suspect Full Name (Must Be Registered)</label>
+              <input id="suspectName" placeholder="Start typing registered name..." autocomplete="off" oninput="onSuspectInput()">
+              <div id="suspectAcList" class="ac-list hidden"></div>
+            </div>
+            <div class="of-box">
+              <label>Report Classification</label>
+              <select id="arrestType"><option value="Arrest">Custodial Arrest (Booking)</option><option value="Citation">Uniform Traffic / Civil Citation</option></select>
+            </div>
+          </div>
+          <div class="of-box" style="margin-bottom:8px;">
+            <label>Charged Statutes</label>
+            <div id="selectedChargesList" style="min-height:42px; font-size:0.8rem;">No charges added yet.</div>
+          </div>
+          <div class="of-grid">
+            <div class="of-box"><label>Total Fine</label><strong id="calcFine">$0</strong></div>
+            <div class="of-box"><label>Sentence (1d = 8m | Max 15d)</label><strong id="calcJail">0 days (0 mins)</strong></div>
+            <div class="of-box"><label>Bond / Bail</label><strong id="calcBail">Citation Only</strong></div>
+            <div class="of-box"><label>Mandatory Flags</label><strong id="calcImpound">None</strong></div>
+          </div>
+          <div class="of-box" style="margin-bottom:8px;">
+            <label>Probable Cause Narrative & Evidence</label>
+            <textarea id="arrestNarrative" rows="2" placeholder="Describe probable cause, observations, and seized evidence..."></textarea>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; font-size:0.75rem; font-family:sans-serif;">
+              <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" id="chkMiranda" style="width:auto;"> Miranda Read</label>
+              <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" id="chkBwc" checked style="width:auto;"> BWC / Dashcam</label>
+              <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" id="coopDiscount" onchange="updateCalculator()" style="width:auto;"> -25% Cooperation</label>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-primary" onclick="submitArrestRecord()">✅ Certify & File Form LE-104</button>
+            <button class="btn-ghost" style="color:#0f172a;" onclick="clearCalculator()">Clear Form</button>
+          </div>
+        </div>
+        <h3 style="margin-top:14px;">🗂️ Filed Arrests & Citations</h3>
+        <div class="scroll-box" style="max-height:200px;"><table><thead><tr><th>Time</th><th>Suspect</th><th>Charges</th><th>Penalty</th><th>Form</th></tr></thead><tbody id="arrestsTable"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <div id="tabWarrants" class="tab-pane hidden">
+    <div class="grid-2">
+      <div class="card">
+        <h3>⚖️ Official Warrant Affidavit & BOLO (Form DOJ-201)</h3>
+        <div class="official-form">
+          <h4>STATE OF LEONIDA • JUDICIAL WARRANT / BOLO AFFIDAVIT</h4>
+          <div class="of-grid">
+            <div class="of-box">
+              <label>Filing Type</label>
+              <select id="boloType"><option value="WARRANT REQUEST">Arrest / Search Warrant (Requires Signature)</option><option value="BOLO">Active BOLO Alert</option></select>
+            </div>
+            <div class="of-box ac-wrap">
+              <label>Target Subject (Registered Name for Warrants)</label>
+              <input id="boloSubject" placeholder="Type registered citizen or vehicle..." autocomplete="off" oninput="handleCitizenAc('boloSubject','boloAcList',false)">
+              <div id="boloAcList" class="ac-list hidden"></div>
+            </div>
+          </div>
+          <div class="of-box" style="margin-bottom:8px;">
+            <label>Requested Charges & Last Known Location</label>
+            <input id="boloCharges" placeholder="e.g., (1)05 Aggravated Battery — Postal 302">
+          </div>
+          <div class="of-box" style="margin-bottom:8px;">
+            <label>Sworn Probable Cause Statement</label>
+            <textarea id="boloDetails" rows="3" placeholder="State sworn facts establishing probable cause..."></textarea>
+          </div>
+          <button class="btn-danger" onclick="createBolo()">📜 Submit Affidavit (Form DOJ-201)</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>📋 Active Warrants & BOLOs</h3>
+        <div class="scroll-box" style="max-height:420px;"><table><thead><tr><th>Status</th><th>Subject</th><th>Charges & Affidavit</th><th>Actions</th></tr></thead><tbody id="bolosTable"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <div id="tabImpound" class="tab-pane hidden">
+    <div class="grid-2">
+      <div class="card">
+        <h3>🚗 Official Impound & Tow Receipt (Form DMV-402)</h3>
+        <div class="official-form">
+          <h4>FLHSMV • OFFICIAL VEHICLE / VESSEL IMPOUND RECEIPT</h4>
+          <div class="of-grid">
+            <div class="of-box"><label>Plate / HIN / Tail #</label><input id="impPlate" placeholder="e.g., FL-904X"></div>
+            <div class="of-box"><label>Make / Model / Color</label><input id="impModel" placeholder="e.g., Black Gauntlet Interceptor"></div>
+            <div class="of-box"><label>Hold Duration</label><select id="impHold"><option>24-Hour Statutory Hold</option><option>48-Hour Felony Hold</option><option>Indefinite Evidentiary Hold</option></select></div>
+            <div class="of-box"><label>Release Fee ($)</label><input id="impFee" type="number" value="500"></div>
+          </div>
+          <div class="of-box" style="margin-bottom:8px;">
+            <label>Impound Reason & Inventory Notes</label>
+            <input id="impReason" placeholder="e.g., DUI Arrest — Keys recovered, no contraband">
+          </div>
+          <button class="btn-warn" onclick="logImpound()">🚗 File Impound Receipt (Form DMV-402)</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🅿️ Active State Impound Lot</h3>
+        <div class="scroll-box" style="max-height:420px;"><table><thead><tr><th>Plate/ID</th><th>Vehicle</th><th>Hold & Fee</th><th>Officer</th><th>Action</th></tr></thead><tbody id="impoundTable"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <div id="tabFire" class="tab-pane hidden">
+    <div class="grid-2">
+      <div class="card">
+        <h3>🚑 Official EMS Patient Care Report — ePCR (Form FR-305)</h3>
+        <div class="official-form">
+          <h4>STATE OF LEONIDA • FIRE RESCUE / EMS PATIENT CARE REPORT</h4>
+          <div class="of-grid">
+            <div class="of-box ac-wrap">
+              <label>Patient Full Name</label>
+              <input id="frPatient" placeholder="Type patient name..." autocomplete="off" oninput="handleCitizenAc('frPatient','frAcList',false)">
+              <div id="frAcList" class="ac-list hidden"></div>
+            </div>
+            <div class="of-box">
+              <label>Receiving Hospital / Disposition</label>
+              <select id="frHospital"><option>Vice City General Trauma Center</option><option>Leonida County Medical Center</option><option>Port Gellhorn Regional Hospital</option><option>Treated & Released On Scene</option><option>DOA — County Medical Examiner</option></select>
+            </div>
+            <div class="of-box"><label>Vitals (BP / HR / SpO2)</label><input id="frVitals" placeholder="e.g., 118/76 | 88 bpm | 99%"></div>
+            <div class="of-box"><label>Chief Complaint & Injuries</label><input id="frInjuries" placeholder="e.g., GSW left leg, controlled bleeding"></div>
+          </div>
+          <div class="of-box" style="margin-bottom:8px;">
+            <label>Treatments & Clinical Narrative</label>
+            <textarea id="frTreatment" rows="2" placeholder="Tourniquet applied, IV established, transported Code 3..."></textarea>
+          </div>
+          <button class="btn-danger" onclick="submitFireReport()">🚑 Certify & File ePCR (Form FR-305)</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>📋 Filed Fire / EMS Run Reports</h3>
+        <div class="scroll-box" style="max-height:420px;"><table><thead><tr><th>Time</th><th>Patient</th><th>Clinical Summary</th><th>Unit / Form</th></tr></thead><tbody id="fireReportsTable"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <div id="tabSubdiv" class="tab-pane hidden">
+    <div class="grid-2">
+      <div class="card">
+        <h3>🎖️ Request Subdivision Certification</h3>
+        <label>Subdivision / Division</label>
+        <select id="subSelect">
+          <option>SWAT / Tactical Response</option><option>K-9 Unit</option><option>Air Support / Aviation</option>
+          <option>Marine / FWC Dive Unit</option><option>Criminal Investigations / Detectives</option>
+          <option>Traffic Enforcement / Motors</option><option>Supervisor / Command</option>
+        </select>
+        <label>Justification / Training Notes</label><input id="subNotes" placeholder="FTO sign-off, training date...">
+        <button class="btn-purple" style="margin-top:8px;" onclick="requestSubdivision()">Submit Request to Dept Heads</button>
+      </div>
+      <div class="card">
+        <h3>✅ My Active & Pending Subdivisions</h3>
+        <div id="mySubdivBox"></div>
+      </div>
+    </div>
+  </div>
+  <div id="tabLeaders" class="tab-pane hidden">
+    <div class="card">
+      <h3>🏆 Permanent All-Time Department Leaderboards <span class="tag tag-sub">Never Resets</span></h3>
+      <div class="tabs" style="margin-top:8px;">
+        <button class="tab-btn active" onclick="renderPermLeaderboard('LEO', this)">🚓 Law Enforcement</button>
+        <button class="tab-btn" onclick="renderPermLeaderboard('FIRE', this)">🚑 Fire / EMS</button>
+        <button class="tab-btn" onclick="renderPermLeaderboard('DISPATCH', this)">🎧 Dispatch</button>
+        <button class="tab-btn" onclick="renderPermLeaderboard('CIV', this)">👤 Civilians</button>
+      </div>
+      <div id="permLeaderboardContainer" class="scroll-box"></div>
+    </div>
+  </div>
+  <div id="tabCodes" class="tab-pane hidden">
+    <div class="card">
+      <h3>📻 State of Leonida 10-Codes & Signals</h3>
+      <div class="scroll-box"><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody id="mdtTenCodesTable"></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<div id="civScreen" class="container hidden">
+  <div class="grid-2" style="margin-bottom:14px;">
+    <div class="card">
+      <h3 id="civFormTitle">👤 Create / Edit Personal Character</h3>
+      <input type="hidden" id="editingCivOriginalName">
+      <div class="grid-2">
+        <div><label>Full Character Name</label><input id="civName" placeholder="e.g., John Smith"></div>
+        <div><label>Date of Birth</label><input id="civDob" placeholder="MM/DD/YYYY"></div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Character Role Type</label>
+          <select id="civRoleType" onchange="handleRoleTypeChange()">
+            <option value="Civilian">Civilian</option>
+            <option value="Sworn Law Enforcement / First Responder">Sworn Law Enforcement / First Responder</option>
+          </select>
+        </div>
+        <div>
+          <label>Medical Conditions / Allergies</label>
+          <select id="civMedCond" onchange="toggleOtherMed()">
+            <option value="None">None</option><option value="Diabetic">Diabetic</option>
+            <option value="Epilepsy / Seizures">Epilepsy / Seizures</option><option value="Severe Allergy (EpiPen)">Severe Allergy (EpiPen)</option>
+            <option value="Heart Condition">Heart Condition</option><option value="OTHER">Other (Specify)</option>
+          </select>
+        </div>
+      </div>
+      <div id="civMedOtherBox" class="hidden"><label>Specify Medical Condition</label><input id="civMedOtherText" placeholder="Enter condition..."></div>
+      <div class="grid-2">
+        <div><label>Florida Driver License</label><select id="civDl"><option>Valid Class E</option><option>Valid CDL Commercial</option><option>Suspended / Revoked</option><option>Unlicensed</option></select></div>
+        <div><label>Concealed Weapon License (CWL)</label><select id="civCwl"><option>None</option><option>Valid Florida CWL</option><option>Suspended / Revoked</option></select></div>
+        <div><label>Aviation / Boater Safety</label><select id="civPilot"><option>Boater Safety Card Only</option><option>FAA Private Pilot + Boater</option><option>Suspended / Revoked</option></select></div>
+        <div><label>FWC Hunting & Fishing</label><select id="civFwc"><option>None</option><option>Valid Sportsman License</option><option>Suspended / Revoked</option></select></div>
+      </div>
+      <label>Florida Medical Marijuana Registry (MMUR)</label>
+      <select id="civMmj" onchange="handleMmjChange()">
+        <option value="None">None</option>
+        <option value="Active Florida MMUR Patient Card">Active Florida MMUR Patient Card (Disqualifies CWL/Firearms)</option>
+      </select>
+      <div id="mmjWarningBox" class="hidden" style="background:#7f1d1d; color:#fecaca; padding:6px 8px; border-radius:6px; font-size:0.78rem; margin-top:6px;">
+        ⚠️ Under 18 U.S.C. § 922(g)(3) & Fla. Stat. § 790.06, active MMUR cardholders cannot hold a CWL or own firearms.
+      </div>
+      <div style="margin-top:8px; padding:8px; background:#0f172a; border:1px solid var(--border); border-radius:6px;">
+        <label style="margin-top:0;">Optional: Starting Criminal History (Select from Penal Code)</label>
+        <div style="display:flex; gap:6px;">
+          <select id="civPriorChargeSelect"><option value="">-- Clean Record / Add Prior Charge --</option><option value="OTHER">Other (Unlisted Charge)</option></select>
+          <button type="button" class="btn-warn" onclick="addCivPriorCharge()">+ Add</button>
+        </div>
+        <div id="civOtherChargeBox" class="hidden" style="margin-top:6px;">
+          <input id="civOtherChargeText" placeholder="Enter unlisted charge name...">
+          <small style="color:#fde047;">💡 Reminder: If a statute is missing from the Penal Code, please submit it in the Community Suggestions box on the Home Page!</small>
+        </div>
+        <div id="civPriorChargesList" style="margin-top:6px; font-size:0.78rem; color:#fca5a5;"></div>
+      </div>
+      <div style="display:flex; gap:6px; margin-top:10px;">
+        <button class="btn-success" onclick="registerCitizen()">💾 Save Character Profile</button>
+        <button class="btn-ghost" onclick="resetCivForm()">Clear / New</button>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px;">
+        <h3>🪪 My Personal Characters (Only Your Characters)</h3>
+        <div id="myCivList" class="scroll-box" style="max-height:240px; padding:8px;"></div>
+      </div>
+      <div class="card" style="margin-bottom:12px;">
+        <h3>🚗 Register & Manage My Vehicles, Vessels & Firearms</h3>
+        <div class="grid-2">
+          <div><label>Owner (Your Character)</label><select id="assetOwnerSelect"></select></div>
+          <div><label>Asset Type</label><select id="assetType"><option>Motor Vehicle</option><option>Vessel / Boat</option><option>Aircraft</option><option>Registered Firearm</option></select></div>
+          <div><label>Model / Description</label><input id="assetModel" placeholder="e.g., Bravado Buffalo STX"></div>
+          <div><label>Plate / HIN / Serial #</label><input id="assetId" placeholder="e.g., LND-4821"></div>
+        </div>
+        <button class="btn-primary" style="margin-top:8px;" onclick="registerAsset()">+ Register Asset</button>
+        <div id="myAssetsList" class="scroll-box" style="max-height:150px; margin-top:8px; padding:6px;"></div>
+      </div>
+      <div class="card">
+        <h3>📞 Place 911 Emergency Call</h3>
+        <div class="grid-2">
+          <div><label>Your Character Name</label><input id="civCaller" placeholder="Caller Name"></div>
+          <div><label>Location / Postal</label><input id="civCallLoc" placeholder="e.g., Postal 215 — Beach Blvd"></div>
+        </div>
+        <label>Emergency Type & Description</label><input id="civCallType" placeholder="e.g., Shots Fired / Traffic Collision">
+        <input id="civCallDesc" style="margin-top:6px;" placeholder="Suspect descriptions, injuries, vehicles...">
+        <button class="btn-danger" style="margin-top:8px; width:100%;" onclick="civSubmit911()">🚨 Transmit 911 Call to Dispatch</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="adminScreen" class="container hidden">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchAdminTab('admApprovals', this)">⏳ Account Approvals (<span id="pendingCount">0</span>)</button>
+    <button class="tab-btn" onclick="switchAdminTab('admUsers', this)">👥 Members & Permissions</button>
+    <button class="tab-btn" onclick="switchAdminTab('admCivMgr', this)">🪪 Citizen Manager & Reinstatements (<span id="reinstCount">0</span>)</button>
+    <button class="tab-btn" onclick="switchAdminTab('admUpdates', this)">📢 CAD Updates & Suggestions (<span id="sugCount">0</span>)</button>
+    <button class="tab-btn" onclick="switchAdminTab('admCodes', this)">📻 10-Codes</button>
+    <button class="tab-btn" onclick="switchAdminTab('admSettings', this)">⚙️ Server Settings & RP Wipe</button>
+    <button class="tab-btn" onclick="switchAdminTab('admAudit', this)">📜 Audit Log</button>
+  </div>
+  <div id="admApprovals" class="adm-pane card">
+    <h3>⏳ Pending Access Requests</h3>
+    <table><thead><tr><th>Gamertag</th><th>Discord</th><th>Email</th><th>Grant Portals</th><th>Action</th></tr></thead><tbody id="pendingTable"></tbody></table>
+  </div>
+  <div id="admUsers" class="adm-pane card hidden">
+    <h3>👥 Approved Members</h3>
+    <input id="adminUserSearch" placeholder="Search member by Gamertag, Discord, or Email..." oninput="renderAdminUsers()" style="margin-bottom:8px;">
+    <table><thead><tr><th>Member</th><th>Roles & Patrol Time</th><th>Portals</th><th>Actions</th></tr></thead><tbody id="usersTable"></tbody></table>
+  </div>
+  <div id="admCivMgr" class="adm-pane hidden">
+    <div class="grid-2">
+      <div class="card">
+        <h3>🔍 Admin Citizen Lookup & Character Manager</h3>
+        <div class="ac-wrap">
+          <input id="adminCivSearch" placeholder="Type registered citizen name..." autocomplete="off" oninput="handleCitizenAc('adminCivSearch','adminCivAcList',false); renderAdminCivEditor();">
+          <div id="adminCivAcList" class="ac-list hidden"></div>
+        </div>
+        <div id="adminCivEditorBox" style="margin-top:10px;">Search and select a registered civilian character above to view suspension reasons, outstanding fines, edit licenses, pardon charges, or delete just that character.</div>
+      </div>
+      <div class="card">
+        <h3>📋 License Reinstatement Requests</h3>
+        <div class="scroll-box" style="max-height:420px;"><table><thead><tr><th>Citizen</th><th>License & Reason</th><th>Fines</th><th>Action</th></tr></thead><tbody id="reinstTable"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <div id="admUpdates" class="adm-pane hidden">
+    <div class="grid-2">
+      <div class="card">
+        <h3>📢 Publish CAD Update / Changelog</h3>
+        <label>Update Title / Version</label><input id="updTitle" placeholder="e.g., v2.5 — Official Forms & Leaderboards">
+        <label>Description of Changes</label><textarea id="updDesc" rows="3" placeholder="List new features, fixes, and statute updates..."></textarea>
+        <button class="btn-primary" style="margin-top:8px;" onclick="publishCadUpdate()">Publish to Home Page</button>
+      </div>
+      <div class="card">
+        <h3>💡 Member Suggestions Inbox</h3>
+        <div id="adminSugList" class="scroll-box" style="max-height:360px; padding:8px;"></div>
+      </div>
+    </div>
+  </div>
+  <div id="admCodes" class="adm-pane card hidden">
+    <h3>📻 Manage Statewide 10-Codes</h3>
+    <div class="grid-3" style="margin-bottom:8px;">
+      <input id="tcCode" placeholder="Code (e.g., 10-15)">
+      <input id="tcMeaning" placeholder="Meaning (e.g., Prisoner in Custody)">
+      <button class="btn-success" onclick="addTenCode()">+ Add / Update 10-Code</button>
+    </div>
+    <table><thead><tr><th>Code</th><th>Meaning</th><th>Remove</th></tr></thead><tbody id="adminTenCodesTable"></tbody></table>
+  </div>
+  <div id="admSettings" class="adm-pane card hidden">
+    <h3>⚙️ Community Branding, Password & Post-RP Cleanup</h3>
+    <div class="grid-2">
+      <div>
+        <label>Special Community Registration Password</label><input id="settingSpecialPass">
+        <button class="btn-primary" style="margin-top:6px;" onclick="updateSpecialPassword()">Update Password</button>
+        <label style="margin-top:12px;">Active AOP (Area of Patrol)</label>
+        <select id="settingAop"><option>Statewide (All Leonida)</option><option>Vice City Metro</option><option>Kelly & Gellhorn Counties</option><option>Port Gellhorn & Grassrivers</option></select>
+        <label>Global Banner Announcement</label><input id="settingAnnouncement" placeholder="Leave blank to hide banner">
+        <button class="btn-success" style="margin-top:6px;" onclick="updateAnnouncement()">Save AOP & Banner</button>
+      </div>
+      <div>
+        <label>Community Logo (Select Image)</label><input type="file" accept="image/*" onchange="handleLogoSelect(event)">
+        <button class="btn-ghost" style="margin-top:6px;" onclick="resetCommunityLogo()">Reset Logo</button>
+        <hr style="border-color:var(--border); margin:14px 0;">
+        <button class="btn-primary" style="width:100%; margin-bottom:8px;" onclick="copySessionRecap()">📋 Copy RP Session Leaderboard Recap for Discord</button>
+        <button class="btn-danger" style="width:100%;" onclick="wipeAfterRp()">🧹 Wipe Calls, Session Leaderboard & Active Units (Post-RP)</button>
+      </div>
+    </div>
+  </div>
+  <div id="admAudit" class="adm-pane card hidden">
+    <h3>📜 System Audit Log</h3>
+    <div id="auditLogBox" class="scroll-box" style="padding:8px; font-family:monospace; font-size:0.8rem;"></div>
+  </div>
+</div>
+
+<div id="deptHeadScreen" class="container hidden">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchDhTab('dhSub', this)">🎖️ Subdivision Requests (<span id="subReqCount">0</span>)</button>
+    <button class="tab-btn" onclick="switchDhTab('dhWar', this)">⚖️ Warrant Approvals (<span id="dhWarrantCount">0</span>)</button>
+    <button class="tab-btn" onclick="switchDhTab('dhWriteUp', this)">📝 Disciplinary Write-Ups</button>
+  </div>
+  <div id="dhSub" class="dh-pane card">
+    <h3>🎖️ Pending Subdivision Certifications</h3>
+    <table><thead><tr><th>Officer</th><th>Dept</th><th>Subdivision</th><th>Notes</th><th>Action</th></tr></thead><tbody id="subRequestsTable"></tbody></table>
+  </div>
+  <div id="dhWar" class="dh-pane card hidden">
+    <h3>⚖️ Pending Judicial Warrant Affidavits</h3>
+    <table><thead><tr><th>Status</th><th>Subject</th><th>Affidavit</th><th>Sign</th></tr></thead><tbody id="dhWarrantsTable"></tbody></table>
+  </div>
+  <div id="dhWriteUp" class="dh-pane hidden">
+    <div class="grid-2">
+      <div class="card">
+        <h3>📝 Issue Officer Disciplinary Write-Up</h3>
+        <label>Select Officer Profile</label><select id="wuTargetOfficer"></select>
+        <label>Violation Category</label>
+        <select id="wuReason" onchange="toggleOtherWriteUp()">
+          <option>Policy / SOP Violation</option><option>Insubordination / Chain of Command</option>
+          <option>Excessive Force / Unlawful Arrest</option><option>Radio Discipline / 10-Code Violation</option>
+          <option value="OTHER">Other (Custom Reason)</option>
+        </select>
+        <div id="wuOtherBox" class="hidden"><label>Specify Custom Reason</label><input id="wuOtherText" placeholder="Enter custom violation..."></div>
+        <label>Disciplinary Action</label><select id="wuSeverity"><option>Verbal Warning</option><option>Written Reprimand</option><option>24-Hour Duty Suspension</option><option>Demotion / Subdivision Removal</option></select>
+        <label>Incident Details</label><textarea id="wuNotes" rows="3" placeholder="Describe incident..."></textarea>
+        <button class="btn-danger" style="margin-top:8px;" onclick="submitWriteUp()">Attach Write-Up to Officer Profile</button>
+      </div>
+      <div class="card">
+        <h3>🗂️ Disciplinary File</h3>
+        <input id="wuSearch" placeholder="Filter by Officer or Command Member..." oninput="renderWriteUps()" style="margin-bottom:8px;">
+        <div id="writeUpsList" class="scroll-box" style="max-height:360px; padding:8px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="formModal" class="modal-bg hidden" onclick="if(event.target===this) closeFormModal()">
+  <div class="modal-card official-form">
+    <div id="formModalBody"></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+      <button id="formModalCopyBtn" class="btn-primary">📋 Copy Official Report for Discord</button>
+      <button class="btn-danger" onclick="closeFormModal()">Close</button>
+    </div>
+  </div>
+</div>
+<script>
+const PENAL_CODE = [
+  { c:"(1)01", t:"Title 1", n:"Simple Assault (Fla. Stat. § 784.011)", type:"Misdemeanor", jail:1, fine:300, note:"2nd-Degree Misdemeanor" },
+  { c:"(1)02", t:"Title 1", n:"Aggravated Assault With Deadly Weapon (Fla. Stat. § 784.021)", type:"Felony", jail:2, fine:2000, note:"3rd-Degree Felony" },
+  { c:"(1)03", t:"Title 1", n:"Battery / Unlawful Touching or Striking (Fla. Stat. § 784.03)", type:"Misdemeanor", jail:1, fine:500, note:"1st-Degree Misdemeanor" },
+  { c:"(1)04", t:"Title 1", n:"Battery on LEO, Firefighter, EMT, or Judge (Fla. Stat. § 784.07)", type:"Felony", jail:2, fine:2500, note:"3rd-Degree Felony" },
+  { c:"(1)05", t:"Title 1", n:"Aggravated Battery / Great Bodily Harm (Fla. Stat. § 784.045)", type:"Felony", jail:3, fine:5000, note:"2nd-Degree Felony" },
+  { c:"(1)06", t:"Title 1", n:"False Imprisonment / Unlawful Restraint (Fla. Stat. § 787.02)", type:"Felony", jail:2, fine:2500, note:"3rd-Degree Felony" },
+  { c:"(1)07", t:"Title 1", n:"Kidnapping / Abduction (Fla. Stat. § 787.01)", type:"Felony", jail:4, fine:7500, note:"1st-Degree Felony" },
+  { c:"(1)08", t:"Title 1", n:"Hostage Taking / Armed Kidnapping (Fla. Stat. § 787.01(1)(a))", type:"Felony", jail:5, fine:10000, note:"1st-Degree Felony — No Bond" },
+  { c:"(1)09", t:"Title 1", n:"Manslaughter / Vehicular Homicide (Fla. Stat. § 782.07 / § 782.071)", type:"Felony", jail:4, fine:7500, note:"2nd-Degree Felony" },
+  { c:"(1)10", t:"Title 1", n:"Second-Degree Murder (Fla. Stat. § 782.04(2))", type:"Felony", jail:5, fine:10000, note:"1st-Degree Felony — No Bond" },
+  { c:"(1)11", t:"Title 1", n:"First-Degree Premeditated Murder (Fla. Stat. § 782.04(1))", type:"Felony", jail:6, fine:15000, note:"Capital Felony — No Bond" },
+  { c:"(1)12", t:"Title 1", n:"Attempted Murder of LEO / First Responder (Fla. Stat. § 782.065)", type:"Felony", jail:6, fine:15000, note:"Life Felony — No Bond" },
+  { c:"(1)13", t:"Title 1", n:"Criminal Negligence / Culpable Negligence (Fla. Stat. § 784.05)", type:"Misdemeanor", jail:1, fine:500, note:"1st/2nd-Degree Misdemeanor" },
+  { c:"(1)14", t:"Title 1", n:"Written or Electronic Threats to Kill/Injure (Fla. Stat. § 836.10)", type:"Felony", jail:2, fine:2000, note:"2nd-Degree Felony" },
+  { c:"(2)01", t:"Title 2", n:"Impersonating a Law Enforcement Officer or Public Official (Fla. Stat. § 843.08)", type:"Felony", jail:2, fine:2500, note:"3rd-Degree Felony" },
+  { c:"(2)02", t:"Title 2", n:"Bribery of a Public Servant (Fla. Stat. § 838.015)", type:"Felony", jail:2, fine:5000, note:"2nd-Degree Felony" },
+  { c:"(2)03", t:"Title 2", n:"Official Misconduct / Abuse of Public Office (Fla. Stat. § 838.022)", type:"Felony", jail:2, fine:3500, note:"3rd-Degree Felony" },
+  { c:"(2)04", t:"Title 2", n:"Tampering With or Fabricating Physical Evidence (Fla. Stat. § 918.13)", type:"Felony", jail:2, fine:2500, note:"3rd-Degree Felony" },
+  { c:"(2)05", t:"Title 2", n:"False Official Statements / False Report to LEO (Fla. Stat. § 837.05)", type:"Misdemeanor", jail:1, fine:750, note:"1st-Degree Misdemeanor" },
+  { c:"(2)06", t:"Title 2", n:"Misuse of 911 Emergency System (Fla. Stat. § 365.172(14))", type:"Misdemeanor", jail:1, fine:500, note:"1st-Degree Misdemeanor" },
+  { c:"(3)01", t:"Title 3", n:"Resisting Officer Without Violence (Fla. Stat. § 843.02)", type:"Misdemeanor", jail:1, fine:500, note:"1st-Degree Misdemeanor" },
+  { c:"(3)02", t:"Title 3", n:"Resisting Officer With Violence (Fla. Stat. § 843.01)", type:"Felony", jail:2, fine:2500, note:"3rd-Degree Felony" },
+  { c:"(3)03", t:"Title 3", n:"Fleeing or Attempting to Elude Law Enforcement (Fla. Stat. § 316.1935(1))", type:"Felony", jail:2, fine:2000, note:"24h Vehicle Impound" },
+  { c:"(3)04", t:"Title 3", n:"Aggravated Fleeing & Eluding — High Speed / Wanton Disregard (Fla. Stat. § 316.1935(3))", type:"Felony", jail:3, fine:5000, note:"48h Vehicle Impound" },
+  { c:"(3)05", t:"Title 3", n:"Obstruction of Justice / Interfering With LEO (Fla. Stat. § 843.02)", type:"Misdemeanor", jail:1, fine:500, note:"1st-Degree Misdemeanor" },
+  { c:"(3)06", t:"Title 3", n:"Harboring or Concealing a Fugitive / Accessory After Fact (Fla. Stat. § 777.03)", type:"Felony", jail:2, fine:2000, note:"3rd-Degree Felony" },
+  { c:"(3)07", t:"Title 3", n:"Escape From Lawful Custody or Correctional Facility (Fla. Stat. § 944.40)", type:"Felony", jail:3, fine:5000, note:"2nd-Degree Felony" },
+  { c:"(3)08", t:"Title 3", n:"Failure to Appear / Violation of Pretrial Release (Fla. Stat. § 843.15)", type:"Misdemeanor", jail:1, fine:1000, note:"Bench Warrant Issued" },
+  { c:"(3)09", t:"Title 3", n:"Perjury in an Official Proceeding (Fla. Stat. § 837.02)", type:"Felony", jail:2, fine:2500, note:"3rd-Degree Felony" },
+  { c:"(3)10", t:"Title 3", n:"Tampering With a Witness, Victim, or Informant (Fla. Stat. § 914.22)", type:"Felony", jail:3, fine:5000, note:"1st/2nd-Degree Felony" },
+  { c:"(3)11", t:"Title 3", n:"Giving False Name or Identification to LEO (Fla. Stat. § 901.36)", type:"Misdemeanor", jail:1, fine:500, note:"1st-Degree Misdemeanor" },
+  { c:"(3)12", t:"Title 3", n:"Violation of Injunction for Protection / Restraining Order (Fla. Stat. § 741.31)", type:"Misdemeanor", jail:1, fine:750, note:"1st-Degree Misdemeanor" },
+  { c:"(3)13", t:"Title 3", n:"Contempt of Court (Fla. Stat. § 38.23)", type:"Misdemeanor", jail:1, fine:500, note:"Judicial Order" },
+  { c:"(3)14", t:"Title 3", n:"Introduction of Contraband Into Detention Facility (Fla. Stat. § 951.22)", type:"Felony", jail:2, fine:2500, note:"3rd-Degree Felony" },
+  { c:"(3)15", t:"Title 3", n:"Disarming a Law Enforcement Officer (Fla. Stat. § 843.025)", type:"Felony", jail:3, fine:5000, note:"3rd-Degree Felony" },
+  { c:"(4)01", t:"Title 4", n:"Disorderly Intoxication / Public Intoxication (Fla. Stat. § 856.011)", type:"Misdemeanor", jail:1, fine:250, note:"2nd-Degree Misdemeanor" },
+  { c:"(4)02", t:"Title 4", n:"Possession of Drug Paraphernalia (Fla. Stat. § 893.147)", type:"Misdemeanor", jail:1, fine:300, note:"1st-Degree Misdemeanor" },
+  { c:"(4)03", t:"Title 4", n:"Possession of a Controlled Substance (Fla. Stat. § 893.13(6)(a))", type:"Misdemeanor", jail:1, fine:150, note:"1st-Degree Misdemeanor" },
+  { c:"(4)04", t:"Title 4", n:"Possession of Cannabis / Marijuana <=20g (Fla. Stat. § 893.13(6)(b))", type:"Misdemeanor", jail:1, fine:150, note:"Felony if >20g" },
+  { c:"(4)05", t:"Title 4", n:"Possession of Controlled Substance With Intent to Sell (Fla. Stat. § 893.13)", type:"Felony", jail:1, fine:500, note:"2nd/3rd-Degree Felony" },
+  { c:"(4)06", t:"Title 4", n:"Sale, Delivery, or Transport of Controlled Substance (Fla. Stat. § 893.13)", type:"Felony", jail:2, fine:0, note:"2nd-Degree Felony" },
+  { c:"(4)07", t:"Title 4", n:"Manufacture or Cultivation of Controlled Substance (Fla. Stat. § 893.13)", type:"Felony", jail:3, fine:0, note:"2nd-Degree Felony" },
+  { c:"(4)08", t:"Title 4", n:"Maintaining a Place / Conveyance for Distribution (Fla. Stat. § 893.1351)", type:"Misdemeanor", jail:1, fine:0, note:"1st-Degree Misdemeanor" },
+  { c:"(4)09", t:"Title 4", n:"Selling or Serving Alcohol to Person Under 21 (Fla. Stat. § 562.11)", type:"Infraction", jail:0, fine:2000, note:"Citation" },
+  { c:"(4)10", t:"Title 4", n:"Possession of Alcohol by Person Under 21 (Fla. Stat. § 562.111)", type:"Infraction", jail:0, fine:500, note:"Citation" },
+  { c:"(4)11", t:"Title 4", n:"Possession of Cocaine / Fentanyl / Heroin / Meth (Fla. Stat. § 893.03)", type:"Misdemeanor", jail:1, fine:2000, note:"Trafficking if >=4g" },
+  { c:"(4)12", t:"Title 4", n:"Drug Trafficking — Bulk Controlled Substances (Fla. Stat. § 893.135)", type:"Felony", jail:3, fine:10000, note:"1st-Degree Felony — No Bond" },
+  { c:"(4)13", t:"Title 4", n:"Possession of Open Container of Alcohol (Fla. Stat. § 316.1936)", type:"Infraction", jail:0, fine:150, note:"Citation" },
+  { c:"(4)14", t:"Title 4", n:"Unlawful Sale / Fraudulent Prescription Drugs (Fla. Stat. § 893.13(7))", type:"Felony", jail:2, fine:2500, note:"3rd-Degree Felony" },
+  { c:"(5)01", t:"Title 5", n:"Indecent Exposure / Exposure of Sexual Organs (Fla. Stat. § 800.03)", type:"Felony", jail:1, fine:500, note:"3rd-Degree Felony" },
+  { c:"(5)02", t:"Title 5", n:"Lewd or Lascivious Conduct in Public (Fla. Stat. § 796.07)", type:"Misdemeanor", jail:1, fine:200, note:"1st/2nd-Degree Misdemeanor" },
+  { c:"(5)03", t:"Title 5", n:"Prostitution / Soliciting Prostitution (Fla. Stat. § 796.07)", type:"Misdemeanor", jail:1, fine:1000, note:"Vehicle Impound if in Vehicle" },
+  { c:"(5)04", t:"Title 5", n:"Stalking & Cyberstalking (Fla. Stat. § 784.048)", type:"Felony", jail:1, fine:0, note:"3rd-Degree Felony" },
+  { c:"(5)05", t:"Title 5", n:"Video Voyeurism / Non-Consensual Recording (Fla. Stat. § 810.145)", type:"Misdemeanor", jail:1, fine:1000, note:"Felony if disseminated" },
+  { c:"(6)01", t:"Title 6", n:"Loitering / Refusal to Depart Property (Fla. Stat. § 810.08)", type:"Misdemeanor", jail:1, fine:400, note:"2nd-Degree Misdemeanor" },
+  { c:"(6)02", t:"Title 6", n:"Trespassing (Fla. Stat. § 810.08 / § 810.09)", type:"Misdemeanor", jail:1, fine:750, note:"1st-Degree Misdemeanor" },
+  { c:"(6)03", t:"Title 6", n:"Criminal Mischief / Vandalism (Fla. Stat. § 806.13)", type:"Misdemeanor", jail:1, fine:500, note:"Felony if $1,000+" },
+  { c:"(6)04", t:"Title 6", n:"Forgery & Uttering a Forged Instrument / Fraud (Fla. Stat. § 831.01)", type:"Felony", jail:2, fine:0, note:"3rd-Degree Felony" },
+  { c:"(6)05", t:"Title 6", n:"Arson (Fla. Stat. § 806.01)", type:"Felony", jail:2, fine:10000, note:"1st/2nd-Degree Felony" },
+  { c:"(6)06", t:"Title 6", n:"Burglary (Fla. Stat. § 810.02)", type:"Misdemeanor", jail:1, fine:0, note:"Felony if armed/occupied" },
+  { c:"(6)07", t:"Title 6", n:"Possession of Burglary Tools (Fla. Stat. § 810.06)", type:"Misdemeanor", jail:1, fine:350, note:"1st-Degree Misdemeanor" },
+  { c:"(6)08", t:"Title 6", n:"Robbery (Fla. Stat. § 812.13(2)(c))", type:"Felony", jail:2, fine:2500, note:"2nd-Degree Felony" },
+  { c:"(6)09", t:"Title 6", n:"Armed Robbery (Fla. Stat. § 812.13(2)(a))", type:"Felony", jail:4, fine:7500, note:"1st-Degree Felony" },
+  { c:"(6)10", t:"Title 6", n:"Petit Theft Under $750 (Fla. Stat. § 812.014(3))", type:"Misdemeanor", jail:1, fine:350, note:"1st/2nd-Degree Misdemeanor" },
+  { c:"(6)11", t:"Title 6", n:"Grand Theft $750+ or Firearm (Fla. Stat. § 812.014(2))", type:"Felony", jail:2, fine:2500, note:"3rd-Degree Felony" },
+  { c:"(6)12", t:"Title 6", n:"Grand Theft of Motor Vehicle / Vessel / Aircraft (Fla. Stat. § 812.014)", type:"Felony", jail:2, fine:2500, note:"3rd-Degree Felony" },
+  { c:"(6)13", t:"Title 6", n:"Extortion (Fla. Stat. § 836.05)", type:"Felony", jail:2, fine:10000, note:"2nd-Degree Felony" },
+  { c:"(6)14", t:"Title 6", n:"Dealing in or Receiving Stolen Property (Fla. Stat. § 812.019)", type:"Felony", jail:1, fine:1000, note:"2nd-Degree Felony" },
+  { c:"(6)15", t:"Title 6", n:"Littering (Florida Litter Law — Fla. Stat. § 403.413)", type:"Infraction", jail:0, fine:80, note:"Citation" },
+  { c:"(6)16", t:"Title 6", n:"Unauthorized Possession of Identification (Fla. Stat. § 322.212)", type:"Misdemeanor", jail:1, fine:450, note:"1st-Degree Misdemeanor" },
+  { c:"(6)17", t:"Title 6", n:"Smoking / Vaping in Prohibited Areas (Fla. Stat. § 386.204)", type:"Infraction", jail:0, fine:125, note:"Citation" },
+  { c:"(6)18", t:"Title 6", n:"Carjacking (Fla. Stat. § 812.133)", type:"Felony", jail:3, fine:5000, note:"1st-Degree Felony" },
+  { c:"(6)19", t:"Title 6", n:"Money Laundering (Fla. Stat. § 896.101)", type:"Felony", jail:2, fine:7500, note:"2nd-Degree Felony" },
+  { c:"(6)20", t:"Title 6", n:"Computer Crimes & Electronic Hacking (Fla. Stat. § 815.06)", type:"Felony", jail:2, fine:3500, note:"3rd-Degree Felony" },
+  { c:"(6)21", t:"Title 6", n:"Identity Theft / Fraudulent Use of Personal ID (Fla. Stat. § 817.568)", type:"Felony", jail:2, fine:2500, note:"3rd-Degree Felony" },
+  { c:"(6)22", t:"Title 6", n:"Organized Retail Theft & Smash-and-Grab Looting (Fla. Stat. § 812.015)", type:"Felony", jail:2, fine:4000, note:"2nd-Degree Felony" },
+  { c:"(6)23", t:"Title 6", n:"Operating a Chop Shop / Altered VINs (Fla. Stat. § 812.16)", type:"Felony", jail:2, fine:5000, note:"2nd-Degree Felony" },
+  { c:"(6)24", t:"Title 6", n:"Worthless Check / Fraudulent Payment (Fla. Stat. § 832.05)", type:"Misdemeanor", jail:1, fine:1000, note:"Felony if $150+" },
+  { c:"(6)25", t:"Title 6", n:"Scheme to Defraud / Business Embezzlement (Fla. Stat. § 817.034)", type:"Felony", jail:2, fine:5000, note:"3rd-Degree Felony" },
+  { c:"(7)01", t:"Title 7", n:"Breach of the Peace / Disorderly Conduct (Fla. Stat. § 877.03)", type:"Misdemeanor", jail:1, fine:500, note:"2nd-Degree Misdemeanor" },
+  { c:"(7)02", t:"Title 7", n:"Rioting & Incitement to Riot (Fla. Stat. § 870.01)", type:"Misdemeanor", jail:1, fine:1000, note:"Felony if property damage/injury" },
+  { c:"(7)03", t:"Title 7", n:"Unlawful Assembly & Failure to Disperse (Fla. Stat. § 870.02)", type:"Misdemeanor", jail:1, fine:750, note:"1st/2nd-Degree Misdemeanor" },
+  { c:"(7)04", t:"Title 7", n:"Unauthorized Solicitation / Obstruction of Public Ways (Fla. Stat. § 316.2045)", type:"Infraction", jail:0, fine:150, note:"Citation" },
+  { c:"(7)05", t:"Title 7", n:"Obstruction of Public Streets, Highways & Sidewalks (Fla. Stat. § 316.2045)", type:"Infraction", jail:0, fine:250, note:"Misd if refusing to disperse" },
+  { c:"(7)06", t:"Title 7", n:"False Report of Planting a Bomb or Explosive (Fla. Stat. § 790.163)", type:"Felony", jail:3, fine:10000, note:"2nd-Degree Felony" },
+  { c:"(7)07", t:"Title 7", n:"Affray / Public Brawl (Fla. Stat. § 870.01(1))", type:"Misdemeanor", jail:1, fine:500, note:"1st-Degree Misdemeanor" },
+  { c:"(7)08", t:"Title 7", n:"Unlawful Amplified Sound / Vehicle Stereo Nuisance (Fla. Stat. § 316.3045)", type:"Infraction", jail:0, fine:150, note:"Citation" },
+  { c:"(8)01", t:"Title 8", n:"Improper Exhibition / Open Carry / Brandishing a Firearm (Fla. Stat. § 790.10)", type:"Misdemeanor", jail:1, fine:800, note:"1st-Degree Misdemeanor" },
+  { c:"(8)02", t:"Title 8", n:"Possession of an Illegal or Prohibited Weapon (Fla. Stat. § 790.01 / § 790.221)", type:"Felony", jail:1, fine:1000, note:"3rd-Degree Felony" },
+  { c:"(8)03", t:"Title 8", n:"Unlawful Discharge of a Firearm (Fla. Stat. § 790.15(1))", type:"Felony", jail:1, fine:2000, note:"3rd-Degree Felony" },
+  { c:"(8)04", t:"Title 8", n:"Discharging a Firearm From Vehicle / Vessel / Aircraft (Fla. Stat. § 790.15(2))", type:"Felony", jail:3, fine:0, note:"2nd-Degree Felony" },
+  { c:"(8)05", t:"Title 8", n:"Possession or Manufacture of a Destructive Device (Fla. Stat. § 790.161)", type:"Felony", jail:3, fine:0, note:"1st-Degree Felony" },
+  { c:"(8)06", t:"Title 8", n:"Failure to Present Valid ID / Concealed Carry Credentials (Fla. Stat. § 790.013)", type:"Misdemeanor", jail:1, fine:200, note:"2nd-Degree Misdemeanor" },
+  { c:"(8)07", t:"Title 8", n:"Possession of Firearm or Ammo by Convicted Felon (Fla. Stat. § 790.23)", type:"Felony", jail:2, fine:3500, note:"2nd-Degree Felony" },
+  { c:"(8)08", t:"Title 8", n:"Possession of Firearm With Altered / Removed Serial Number (Fla. Stat. § 790.27)", type:"Felony", jail:2, fine:2500, note:"3rd-Degree Felony" },
+  { c:"(8)09", t:"Title 8", n:"Possession of Prohibited Firearm Mods / Auto-Sear / Bump Stock (Fla. Stat. § 790.222)", type:"Felony", jail:2, fine:3000, note:"3rd-Degree Felony" },
+  { c:"(8)10", t:"Title 8", n:"Carrying a Firearm or Weapon Into Prohibited Zone (Fla. Stat. § 790.06(12))", type:"Misdemeanor", jail:1, fine:1000, note:"Felony in jail/airport" },
+  { c:"(8)11", t:"Title 8", n:"Unlawful Wearing / Use of Body Armor During Violent Offense (Fla. Stat. § 775.0846)", type:"Felony", jail:1, fine:1500, note:"3rd-Degree Felony" },
+  { c:"(8)12", t:"Title 8", n:"Shooting or Throwing Deadly Missiles Into Dwellings/Vehicles (Fla. Stat. § 790.19)", type:"Felony", jail:2, fine:2500, note:"2nd-Degree Felony" },
+  { c:"(8)13", t:"Title 8", n:"Using Firearm / Carrying Concealed While Under Influence (Fla. Stat. § 790.151)", type:"Misdemeanor", jail:1, fine:500, note:"2nd-Degree Misdemeanor" },
+  { c:"(8)14", t:"Title 8", n:"Unlawful Possession or Use of Chemical Weapons / Tear Gas / Tasers (Fla. Stat. § 790.054)", type:"Felony", jail:1, fine:1000, note:"3rd-Degree Felony" },
+  { c:"(9)01", t:"Title 9", n:"Operating a Motor Vehicle Without Valid Driver License (Fla. Stat. § 322.03)", type:"Misdemeanor", jail:1, fine:0, note:"2nd-Degree Misdemeanor" },
+  { c:"(9)02", t:"Title 9", n:"Driving With an Expired Driver License (Fla. Stat. § 322.065)", type:"Infraction", jail:0, fine:30, note:"Vehicle Impound" },
+  { c:"(9)03", t:"Title 9", n:"Driving While License Suspended, Revoked, or Canceled (DWLS) (Fla. Stat. § 322.34)", type:"Misdemeanor", jail:1, fine:0, note:"Felony if HTO" },
+  { c:"(9)04", t:"Title 9", n:"Operating an Unregistered Motor Vehicle (Fla. Stat. § 320.02)", type:"Infraction", jail:0, fine:30, note:"Vehicle Impound" },
+  { c:"(9)05", t:"Title 9", n:"Operating a Motor Vehicle Without Proof of Insurance (Fla. Stat. § 316.646)", type:"Infraction", jail:0, fine:40, note:"Vehicle Impound" },
+  { c:"(9)06", t:"Title 9", n:"Failure to Present Vehicle Documentation (Fla. Stat. § 320.0605)", type:"Misdemeanor", jail:1, fine:450, note:"2nd-Degree Misdemeanor" },
+  { c:"(9)07", t:"Title 9", n:"Driving an Unsafe / Unroadworthy Vehicle (Fla. Stat. § 316.610)", type:"Infraction", jail:0, fine:50, note:"Vehicle Impound" },
+  { c:"(9)08", t:"Title 9", n:"Leaving the Scene of a Crash / Hit and Run (Fla. Stat. § 316.027 / § 316.061)", type:"Felony", jail:2, fine:2500, note:"3rd/2nd-Degree Felony" },
+  { c:"(9)09", t:"Title 9", n:"Failure to Stop at Traffic Control Signal or Stop Sign (Fla. Stat. § 316.075)", type:"Infraction", jail:0, fine:125, note:"Citation" },
+  { c:"(9)10", t:"Title 9", n:"Failure to Yield Right-of-Way / Move Over Law (Fla. Stat. § 316.126)", type:"Infraction", jail:0, fine:500, note:"Citation" },
+  { c:"(9)11", t:"Title 9", n:"Reckless Driving (Fla. Stat. § 316.192)", type:"Misdemeanor", jail:1, fine:500, note:"Vehicle Impound" },
+  { c:"(9)12", t:"Title 9", n:"Failure to Maintain Single Lane / Unsafe Lane Change (Fla. Stat. § 316.089)", type:"Infraction", jail:0, fine:250, note:"Citation" },
+  { c:"(9)13", t:"Title 9", n:"Illegal U-Turn / Following Too Closely (Fla. Stat. § 316.1515)", type:"Infraction", jail:0, fine:125, note:"Citation" },
+  { c:"(9)14a", t:"Title 9", n:"Unlawful Speed / Speeding 1–10 MPH Over (Fla. Stat. § 316.183)", type:"Infraction", jail:0, fine:125, note:"Citation" },
+  { c:"(9)14b", t:"Title 9", n:"Unlawful Speed / Speeding 11–19 MPH Over (Fla. Stat. § 316.183)", type:"Infraction", jail:0, fine:200, note:"Citation" },
+  { c:"(9)14c", t:"Title 9", n:"Unlawful Speed / Speeding 20+ MPH Over (Fla. Stat. § 316.183)", type:"Infraction", jail:0, fine:250, note:"Citation" },
+  { c:"(9)15", t:"Title 9", n:"Criminal / Aggravated Excessive Speeding 100+ or 50+ Over (Fla. Stat. § 316.1926)", type:"Misdemeanor", jail:1, fine:1250, note:"2nd-Degree Misdemeanor" },
+  { c:"(9)16", t:"Title 9", n:"Unlawful Racing on Highways, Street Takeovers & Stunt Driving (Fla. Stat. § 316.191)", type:"Misdemeanor", jail:1, fine:750, note:"24h Vehicle Impound" },
+  { c:"(9)17", t:"Title 9", n:"Driving Under the Influence — DUI (Fla. Stat. § 316.193(1))", type:"Misdemeanor", jail:1, fine:0, note:"24h Vehicle Impound" },
+  { c:"(9)18", t:"Title 9", n:"Enhanced / Felony DUI — Crash / 0.15+ BAC / Minor (Fla. Stat. § 316.193(3))", type:"Felony", jail:2, fine:0, note:"24h Vehicle Impound" },
+  { c:"(9)19", t:"Title 9", n:"Possession of Open Container of Alcohol in Vehicle (Fla. Stat. § 316.1936)", type:"Infraction", jail:0, fine:75, note:"Citation" },
+  { c:"(9)20", t:"Title 9", n:"Safety Belt / Helmet / Distracted Driving Violation (Fla. Stat. § 316.614)", type:"Infraction", jail:0, fine:35, note:"Citation" },
+  { c:"(9)21", t:"Title 9", n:"Stopping, Standing, or Parking Violations (Fla. Stat. § 316.1945)", type:"Infraction", jail:0, fine:15, note:"Vehicle Impound" },
+  { c:"(9)22", t:"Title 9", n:"Illegal Vehicle Mods / Underglow / Obscured Plate / Plate Flipper (Fla. Stat. § 320.061)", type:"Infraction", jail:0, fine:150, note:"Vehicle Impound" },
+  { c:"(9)23", t:"Title 9", n:"Unlawful Operation of ATVs, UTVs & Dirt Bikes on Roadways (Fla. Stat. § 316.2123)", type:"Infraction", jail:0, fine:150, note:"Vehicle Impound" },
+  { c:"(9)24", t:"Title 9", n:"Careless Driving / Failure to Use Lights or Signals (Fla. Stat. § 316.1925)", type:"Infraction", jail:0, fine:150, note:"Citation" },
+  { c:"(9)25", t:"Title 9", n:"Driving on Sidewalks, Beaches, or Protected Coastal Dunes (Fla. Stat. § 316.1995)", type:"Infraction", jail:0, fine:175, note:"Vehicle Impound" },
+  { c:"(10)01", t:"Title 10", n:"Operating Aircraft Without Valid Pilot License (Fla. Stat. § 330.29)", type:"Misdemeanor", jail:1, fine:15000, note:"Flight Suspension" },
+  { c:"(10)02", t:"Title 10", n:"Flying in Restricted Airspace or Below Safe Altitudes (Fla. Stat. § 330.41)", type:"Infraction", jail:0, fine:15000, note:"Felony if military/prison" },
+  { c:"(10)03", t:"Title 10", n:"Flying Under the Influence — FUI 0.02+ BAC (Fla. Stat. § 860.13)", type:"Felony", jail:1, fine:0, note:"24h Aircraft Impound" },
+  { c:"(10)04", t:"Title 10", n:"Careless or Reckless Operation of an Aircraft (Fla. Stat. § 860.13)", type:"Misdemeanor", jail:1, fine:15000, note:"1st-Degree Misdemeanor" },
+  { c:"(10)05", t:"Title 10", n:"Unauthorized Landing/Takeoff on Roadways or Beaches (Fla. Stat. § 330.30)", type:"Misdemeanor", jail:1, fine:10000, note:"Aircraft Impound" },
+  { c:"(10)06", t:"Title 10", n:"Piracy of Aircraft / Hijacking (Fla. Stat. § 860.16)", type:"Felony", jail:3, fine:25000, note:"1st-Degree Felony — No Bond" },
+  { c:"(10)07", t:"Title 10", n:"Unlawful Operation of Drones / Pointing Laser at Aircraft (Fla. Stat. § 784.062)", type:"Felony", jail:2, fine:7500, note:"3rd-Degree Felony" },
+  { c:"(11)01", t:"Title 11", n:"Boating in a Restricted or Manatee Protection Area (Fla. Stat. § 327.46)", type:"Infraction", jail:0, fine:125, note:"Citation" },
+  { c:"(11)02", t:"Title 11", n:"Idle Speed / No Wake Zone Violation (Fla. Stat. § 327.33(3))", type:"Infraction", jail:0, fine:165, note:"Citation" },
+  { c:"(11)03", t:"Title 11", n:"Boating Under the Influence — BUI (Fla. Stat. § 327.35)", type:"Misdemeanor", jail:1, fine:1000, note:"24h Vessel Impound" },
+  { c:"(11)04", t:"Title 11", n:"Reckless or Careless Operation of a Vessel / PWC (Fla. Stat. § 327.33)", type:"Misdemeanor", jail:1, fine:500, note:"1st-Degree Misdemeanor" },
+  { c:"(11)05", t:"Title 11", n:"Leaving the Scene of a Boating Accident (Fla. Stat. § 327.30)", type:"Felony", jail:2, fine:2500, note:"Misd/Felony" },
+  { c:"(11)06", t:"Title 11", n:"Unregistered Vessel / Altered HIN / Diver-Down Flag Violation (Fla. Stat. § 328.48)", type:"Infraction", jail:0, fine:125, note:"Vessel Impound" },
+  { c:"(11)07", t:"Title 11", n:"Vessel Piracy / Maritime Hijacking (Fla. Stat. § 812.133)", type:"Felony", jail:3, fine:15000, note:"1st-Degree Felony — No Bond" },
+  { c:"(12)01", t:"Title 12", n:"Hunting, Trapping, or Fishing Without FWC License (Fla. Stat. § 379.354)", type:"Infraction", jail:0, fine:100, note:"Wildlife Confiscated" },
+  { c:"(12)02", t:"Title 12", n:"Hunting or Harming Protected/Endangered Species — Manatee/Turtle/Gator", type:"Felony", jail:2, fine:2500, note:"3rd-Degree Felony" },
+  { c:"(12)03", t:"Title 12", n:"Poaching / Commercial Sale / Exceeding FWC Bag Limits (Fla. Stat. § 379.4015)", type:"Misdemeanor", jail:1, fine:1500, note:"Equipment Confiscated" },
+  { c:"(12)04", t:"Title 12", n:"Feeding or Harassing Alligators, Bears, or Dangerous Wildlife (Fla. Stat. § 379.412)", type:"Misdemeanor", jail:1, fine:500, note:"2nd-Degree Misdemeanor" },
+  { c:"(12)05", t:"Title 12", n:"Molesting or Stealing Crab, Lobster, or Fish Traps (Fla. Stat. § 379.3671)", type:"Felony", jail:1, fine:2500, note:"3rd-Degree Felony" },
+  { c:"(12)06", t:"Title 12", n:"Pollution & Unlawful Discharge of Oil, Fuel, or Sewage (Fla. Stat. § 376.041)", type:"Misdemeanor", jail:1, fine:3000, note:"1st-Degree Misdemeanor" }
+];
+
+const DEFAULT_TEN_CODES = [
+  { code: "10-4", meaning: "Acknowledged / Affirmative" },
+  { code: "10-6", meaning: "Busy — Stand By" },
+  { code: "10-7", meaning: "Out of Service / Off Duty" },
+  { code: "10-8", meaning: "In Service / Available for Calls" },
+  { code: "10-11", meaning: "Traffic Stop" },
+  { code: "10-15", meaning: "Prisoner in Custody / En Route to Booking" },
+  { code: "10-20", meaning: "Current Location" },
+  { code: "10-23", meaning: "Arrived on Scene" },
+  { code: "10-27", meaning: "Driver License / NCIC Check" },
+  { code: "10-28", meaning: "Vehicle Registration / Plate Check" },
+  { code: "10-29", meaning: "Check for Active Warrants / BOLO" },
+  { code: "10-50", meaning: "Traffic Crash / Motor Vehicle Accident" },
+  { code: "10-76", meaning: "En Route to Call" },
+  { code: "10-80", meaning: "Active Vehicle / Vessel Pursuit" },
+  { code: "10-97", meaning: "Responding / En Route Emergency" },
+  { code: "10-99", meaning: "Officer / Emergency Unit Panic — All Units Respond" },
+  { code: "Signal 100", meaning: "Emergency Radio Silence — Hold All Non-Emergency Traffic" }
+];
+const FIREBASE_URL = "https://firebaseio.com";
+
+let state = {
+  settings: { specialPass: "ESRP", logo: "", announcement: "", aop: "Statewide (All Leonida)" },
+  signal100: false, supAlert: "", users: [], units: [], calls: [], citizens: [], assets: [],
+  bolos: [], arrests: [], impounds: [], subRequests: [], writeUps: [], fireReports: [],
+  reinstRequests: [], updates: [], suggestions: [], sessionLedger: [], permLedger: [],
+  tenCodes: [...DEFAULT_TEN_CODES], auditLog: []
+};
+
+let currentUser = null, currentSession = null, selectedCharges = [], civPriorCharges = [], shiftInterval = null;
+
+function awardPoints(recordId, actorName, deptRole, category, pts) {
+  if (!actorName) return;
+  const entry = { id: Date.now().toString() + Math.random(), recordId, actorName, deptRole, category, pts };
+  state.sessionLedger.push(entry);
+  state.permLedger.push(entry);
+}
+
+function revokePointsByRecord(recordId) {
+  if (!recordId) return;
+  state.sessionLedger = state.sessionLedger.filter(e => e.recordId !== recordId);
+  state.permLedger = state.permLedger.filter(e => e.recordId !== recordId);
+}
+
+async function loadState() {
+  try {
+    const res = await fetch(`${FIREBASE_URL}/esrp_state.json`);
+    const data = await res.json();
+    if (data) {
+      state = { ...state, ...data };
+      if (!state.tenCodes || !state.tenCodes.length) state.tenCodes = [...DEFAULT_TEN_CODES];
+      ['users','units','calls','citizens','assets','bolos','arrests','impounds','subRequests','writeUps','fireReports','reinstRequests','updates','suggestions','sessionLedger','permLedger','auditLog'].forEach(k => { if (!state[k]) state[k] = []; });
+    }
+    document.getElementById('syncIndicator').textContent = 'Mode: Live Cloud Sync (Connected)';
+  } catch (e) {
+    const saved = localStorage.getItem('esrp_cad_v3');
+    if (saved) state = { ...state, ...JSON.parse(saved) };
+    document.getElementById('syncIndicator').textContent = 'Mode: Local Fallback';
+  }
+  const fourHours = 4 * 60 * 60 * 1000;
+  state.units = state.units.filter(u => !u.lastPing || (Date.now() - u.lastPing) < fourHours);
+  if (currentSession && currentSession.id) {
+    const mine = state.units.find(u => u.id === currentSession.id);
+    if (mine) mine.lastPing = Date.now();
+  }
+  applyBranding();
+  if (currentUser) {
+    const fresh = state.users.find(u => u.id === currentUser.id);
+    if (!fresh || fresh.kicked) { alert('Your access was revoked by an Administrator.'); fullLogout(); return; }
+    currentUser = fresh;
+    updateTopNav();
+  }
+  renderAll();
+}
+
+async function saveState() {
+  localStorage.setItem('esrp_cad_v3', JSON.stringify(state));
+  try {
+    await fetch(`${FIREBASE_URL}/esrp_state.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(state)
+    });
+    document.getElementById('syncIndicator').textContent = 'Mode: Live Cloud Sync (Connected)';
+  } catch (e) { console.warn('Sync error:', e); }
+  applyBranding();
+  renderAll();
+}
+
+function logAudit(text) {
+  const actor = currentUser ? currentUser.gamertag : 'System';
+  const ts = new Date().toLocaleString([], { month:'short', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+  state.auditLog.unshift(`[${ts}] ${actor}: ${text}`);
+  if (state.auditLog.length > 100) state.auditLog.pop();
+}
+function applyBranding() {
+  const img = document.getElementById('customLogoImg');
+  const badge = document.getElementById('defaultLogoBadge');
+  if (state.settings.logo) { img.src = state.settings.logo; img.classList.remove('hidden'); badge.classList.add('hidden'); }
+  else { img.classList.add('hidden'); badge.classList.remove('hidden'); }
+  document.getElementById('aopBadge').textContent = `AOP: ${state.settings.aop || 'Statewide'}`;
+  const ban = document.getElementById('globalAnnounceBanner');
+  if (state.settings.announcement) { document.getElementById('globalAnnounceText').textContent = `📢 ${state.settings.announcement}`; ban.classList.remove('hidden'); }
+  else { ban.classList.add('hidden'); }
+}
+
+async function handleRegister() {
+  await loadState();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const discord = document.getElementById('regDiscord').value.trim();
+  const gamertag = document.getElementById('regGamertag').value.trim();
+  const pass = document.getElementById('regPass').value;
+  const special = document.getElementById('regSpecial').value.trim();
+  const msg = document.getElementById('regMsg');
+  if (!email || !discord || !gamertag || !pass || !special) { msg.style.color = '#fca5a5'; msg.textContent = 'Please complete all fields.'; return; }
+  if (special !== (state.settings.specialPass || 'ESRP')) { msg.style.color = '#fca5a5'; msg.textContent = '❌ Invalid Special Community Password.'; return; }
+  if (state.users.some(u => u.email === email)) { msg.style.color = '#fca5a5'; msg.textContent = 'Email already registered.'; return; }
+  const isFirst = state.users.length === 0;
+  state.users.push({
+    id: Date.now().toString(), email, discord, gamertag, pass,
+    status: isFirst ? 'APPROVED' : 'PENDING',
+    isAdmin: isFirst, isDeptHead: isFirst, deptHeadOf: isFirst ? 'ALL' : '',
+    kicked: false, patrolMins: 0, fireMins: 0, dispMins: 0,
+    perms: isFirst ? { leo: true, fire: true, dispatch: true, civ: true } : { leo: false, fire: false, dispatch: false, civ: true }
+  });
+  await saveState();
+  msg.style.color = isFirst ? '#86efac' : '#fde047';
+  msg.textContent = isFirst ? '✅ First Account Created! Owner/Admin access granted. Sign in on the left.' : '✅ Request received! Allow 24–48 hours for Admin approval.';
+  ['regEmail','regDiscord','regGamertag','regPass','regSpecial'].forEach(id => document.getElementById(id).value = '');
+}
+async function handleForgotPassword() {
+  await loadState();
+  const email = document.getElementById('fpEmail').value.trim().toLowerCase();
+  const discord = document.getElementById('fpDiscord').value.trim().toLowerCase();
+  const special = document.getElementById('fpSpecial').value.trim();
+  const newPass = document.getElementById('fpNewPass').value;
+  const msg = document.getElementById('fpMsg');
+
+  if (!email || !discord || !special || !newPass) { msg.style.color = '#fca5a5'; msg.textContent = 'Fill in all 4 fields.'; return; }
+  if (special !== (state.settings.specialPass || 'ESRP')) { msg.style.color = '#fca5a5'; msg.textContent = '❌ Invalid Special Community Password.'; return; }
+  const user = state.users.find(u => u.email === email && u.discord.toLowerCase() === discord);
+  if (!user) { msg.style.color = '#fca5a5'; msg.textContent = '❌ No account matches that Email + Discord Username.'; return; }
+
+  user.pass = newPass;
+  logAudit(`Password reset via self-service recovery for ${user.gamertag}`);
+  await saveState();
+  msg.style.color = '#86efac';
+  msg.textContent = '✅ Password updated! Sign in above with your new password.';
+  ['fpEmail','fpDiscord','fpSpecial','fpNewPass'].forEach(id => document.getElementById(id).value = '');
+}
+
+async function handleLogin() {
+  await loadState();
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('loginPass').value;
+  const msg = document.getElementById('loginMsg');
+  const user = state.users.find(u => u.email === email && u.pass === pass);
+  if (!user) { msg.textContent = '❌ Invalid email or password.'; return; }
+  if (user.kicked) { msg.textContent = '🚫 Your access was removed by an Administrator.'; return; }
+  if (user.status !== 'APPROVED') { msg.style.color = '#fde047'; msg.textContent = '⏳ Pending Admin approval (allow 24–48 hours).'; return; }
+  msg.textContent = '';
+  currentUser = user;
+  document.getElementById('authScreen').classList.add('hidden');
+  updateTopNav();
+  backToPortals();
+}
+
+function updateTopNav() {
+  if (!currentUser) return;
+  const ub = document.getElementById('activeUserBadge');
+  ub.textContent = `👤 ${currentUser.gamertag} (${currentUser.discord})`;
+  ub.classList.remove('hidden');
+  ['logoutBtn','switchPortalBtn'].forEach(id => document.getElementById(id).classList.remove('hidden'));
+  document.getElementById('adminNavBtn').classList.toggle('hidden', !currentUser.isAdmin);
+  document.getElementById('deptHeadNavBtn').classList.toggle('hidden', !(currentUser.isDeptHead || currentUser.isAdmin));
+}
+
+function fullLogout() {
+  if (currentSession && currentSession.id) { state.units = state.units.filter(u => u.id !== currentSession.id); saveState(); }
+  if (shiftInterval) clearInterval(shiftInterval);
+  currentUser = null; currentSession = null;
+  ['portalScreen','mdtScreen','civScreen','adminScreen','deptHeadScreen','activeUserBadge','activeUnitBadge','adminNavBtn','deptHeadNavBtn','switchPortalBtn','logoutBtn'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  document.getElementById('authScreen').classList.remove('hidden');
+}
+
+function backToPortals() {
+  if (!currentUser) return;
+  ['authScreen','mdtScreen','civScreen','adminScreen','deptHeadScreen'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  document.getElementById('portalScreen').classList.remove('hidden');
+  const p = currentUser.perms || {};
+  document.getElementById('cardPortalLEO').classList.toggle('hidden', !p.leo);
+  document.getElementById('cardPortalFIRE').classList.toggle('hidden', !p.fire);
+  document.getElementById('cardPortalDISPATCH').classList.toggle('hidden', !p.dispatch);
+  document.getElementById('cardPortalCIV').classList.toggle('hidden', !p.civ);
+  document.getElementById('noPermsNotice').classList.toggle('hidden', (p.leo || p.fire || p.dispatch || p.civ));
+  const sel = document.getElementById('leoProfileSelect');
+  const myCops = state.citizens.filter(c => c.ownerUserId === currentUser.id && c.roleType === 'Sworn Law Enforcement / First Responder');
+  sel.innerHTML = myCops.length ? myCops.map(c => `<option value="${c.name}">${c.name}</option>`).join('') : '<option value="">-- Create Officer Profile in Civ Portal --</option>';
+  syncLeoProfileFields();
+  renderAll();
+}
+
+function syncLeoProfileFields() {
+  const val = document.getElementById('leoProfileSelect')?.value;
+  if (val) document.getElementById('leoName').value = val;
+}
+function openAdminPanel() {
+  if (!currentUser || !currentUser.isAdmin) return;
+  ['portalScreen','mdtScreen','civScreen','deptHeadScreen'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  document.getElementById('adminScreen').classList.remove('hidden');
+  document.getElementById('settingSpecialPass').value = state.settings.specialPass || 'ESRP';
+  document.getElementById('settingAnnouncement').value = state.settings.announcement || '';
+  document.getElementById('settingAop').value = state.settings.aop || 'Statewide (All Leonida)';
+  renderAll();
+}
+
+function openDeptHeadPanel() {
+  if (!currentUser || !(currentUser.isDeptHead || currentUser.isAdmin)) return;
+  ['portalScreen','mdtScreen','civScreen','adminScreen'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  document.getElementById('deptHeadScreen').classList.remove('hidden');
+  const sel = document.getElementById('wuTargetOfficer');
+  const cops = state.citizens.filter(c => c.roleType === 'Sworn Law Enforcement / First Responder');
+  sel.innerHTML = cops.length ? cops.map(c => `<option value="${c.name}">${c.name}</option>`).join('') : '<option value="Unregistered Officer">No Officer Profiles Yet</option>';
+  renderAll();
+}
+
+function switchAdminTab(id, btn) {
+  document.querySelectorAll('.adm-pane').forEach(el => el.classList.add('hidden'));
+  btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.remove('hidden');
+  btn.classList.add('active');
+}
+
+function switchDhTab(id, btn) {
+  document.querySelectorAll('.dh-pane').forEach(el => el.classList.add('hidden'));
+  btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.remove('hidden');
+  btn.classList.add('active');
+}
+
+function approveUser(uid) {
+  const u = state.users.find(x => x.id === uid);
+  if (!u) return;
+  u.status = 'APPROVED';
+  u.perms = {
+    civ: document.getElementById(`p_civ_${uid}`).checked,
+    fire: document.getElementById(`p_fire_${uid}`).checked,
+    dispatch: document.getElementById(`p_disp_${uid}`).checked,
+    leo: document.getElementById(`p_leo_${uid}`).checked
+  };
+  u.isAdmin = document.getElementById(`p_adm_${uid}`).checked;
+  logAudit(`Approved user ${u.gamertag}`);
+  saveState();
+}
+
+function denyUser(uid) { state.users = state.users.filter(x => x.id !== uid); saveState(); }
+
+function toggleUserPerm(uid, key) {
+  const u = state.users.find(x => x.id === uid);
+  if (!u) return;
+  if (key === 'isAdmin') u.isAdmin = !u.isAdmin;
+  else if (key === 'isDeptHead') {
+    u.isDeptHead = !u.isDeptHead;
+    if (u.isDeptHead && !u.deptHeadOf) u.deptHeadOf = prompt('Department Acronym (e.g. LSP, VCPD, VCFR, ALL):', 'LSP') || 'ALL';
+  } else u.perms[key] = !u.perms[key];
+  logAudit(`Updated ${key} for ${u.gamertag}`);
+  saveState();
+}
+
+function kickUser(uid) {
+  const u = state.users.find(x => x.id === uid);
+  if (!u || u.id === currentUser.id) return alert('Cannot kick yourself.');
+  if (!confirm(`Revoke CAD access for ${u.gamertag}?`)) return;
+  u.kicked = true;
+  logAudit(`Kicked user ${u.gamertag}`);
+  saveState();
+}
+
+function adminDeleteCitizen(name) {
+  if (!confirm(`Delete ONLY the civilian character "${name}" (and their registered assets)? Their login account will NOT be deleted.`)) return;
+  state.citizens = state.citizens.filter(c => c.name.toLowerCase() !== name.toLowerCase());
+  state.assets = state.assets.filter(a => a.owner.toLowerCase() !== name.toLowerCase());
+  state.reinstRequests = state.reinstRequests.filter(r => r.citName.toLowerCase() !== name.toLowerCase());
+  document.getElementById('adminCivSearch').value = '';
+  logAudit(`Deleted civilian character "${name}" (user account kept intact)`);
+  saveState();
+}
+
+function pardonCitizen(name) {
+  if (!confirm(`Pardon ALL charges and clear unpaid fines for ${name}? Linked officer leaderboard points will be deducted.`)) return;
+  const targetRecs = state.arrests.filter(a => a.suspect.toLowerCase() === name.toLowerCase());
+  targetRecs.forEach(r => revokePointsByRecord(r.id));
+  state.arrests = state.arrests.filter(a => a.suspect.toLowerCase() !== name.toLowerCase());
+  const cit = state.citizens.find(c => c.name.toLowerCase() === name.toLowerCase());
+  if (cit) cit.unpaidFines = 0;
+  logAudit(`Pardoned all charges & deducted leaderboard points for ${name}`);
+  saveState();
+}
+
+function removeSingleArrest(idx) {
+  const rec = state.arrests[idx];
+  if (!rec) return;
+  revokePointsByRecord(rec.id);
+  const cit = state.citizens.find(c => c.name.toLowerCase() === rec.suspect.toLowerCase());
+  if (cit && rec.fineAmount) cit.unpaidFines = Math.max(0, (cit.unpaidFines || 0) - rec.fineAmount);
+  state.arrests.splice(idx, 1);
+  logAudit(`Removed false charge (${rec.charges}) from ${rec.suspect} & deducted officer points`);
+  saveState();
+}
+
+function adminReinstateLicense(citName, field, reqId) {
+  const cit = state.citizens.find(c => c.name.toLowerCase() === citName.toLowerCase());
+  if (!cit) return;
+  const fines = cit.unpaidFines || 0;
+  if (fines > 0) {
+    if (!confirm(`⚠️ ${cit.name} still has $${fines.toLocaleString()} in unpaid fines. Are you sure you want to reinstate their ${field.toUpperCase()} anyway?`)) return;
+  }
+  cit[field] = 'Valid (Reinstated)';
+  if (!cit.suspReasons) cit.suspReasons = {};
+  delete cit.suspReasons[field];
+  if (reqId) state.reinstRequests = state.reinstRequests.filter(r => r.id !== reqId);
+  logAudit(`Reinstated ${field.toUpperCase()} for ${cit.name} (Unpaid fines: $${fines})`);
+  saveState();
+}
+
+function publishCadUpdate() {
+  const title = document.getElementById('updTitle').value.trim();
+  const desc = document.getElementById('updDesc').value.trim();
+  if (!title || !desc) return alert('Enter Title and Description.');
+  state.updates.unshift({ id: Date.now().toString(), title, desc, by: currentUser.gamertag, date: new Date().toLocaleDateString() });
+  document.getElementById('updTitle').value = '';
+  document.getElementById('updDesc').value = '';
+  logAudit(`Published CAD Update: ${title}`);
+  saveState();
+}
+
+function deleteCadUpdate(id) { state.updates = state.updates.filter(u => u.id !== id); saveState(); }
+
+function submitSuggestion() {
+  const title = document.getElementById('sugTitle').value.trim();
+  const desc = document.getElementById('sugDesc').value.trim();
+  if (!title || !desc) return alert('Enter a Suggestion Title and Description.');
+  state.suggestions.unshift({ id: Date.now().toString(), title, desc, by: `${currentUser.gamertag} (${currentUser.discord})`, date: new Date().toLocaleDateString() });
+  document.getElementById('sugTitle').value = '';
+  document.getElementById('sugDesc').value = '';
+  saveState();
+  alert('Suggestion sent to the Admin Panel!');
+}
+
+function deleteSuggestion(id) { state.suggestions = state.suggestions.filter(s => s.id !== id); saveState(); }
+function addTenCode() {
+  const code = document.getElementById('tcCode').value.trim();
+  const meaning = document.getElementById('tcMeaning').value.trim();
+  if (!code || !meaning) return alert('Enter Code and Meaning.');
+  state.tenCodes = state.tenCodes.filter(t => t.code.toLowerCase() !== code.toLowerCase());
+  state.tenCodes.push({ code, meaning });
+  document.getElementById('tcCode').value = ''; document.getElementById('tcMeaning').value = '';
+  saveState();
+}
+function removeTenCode(idx) { state.tenCodes.splice(idx, 1); saveState(); }
+function handleLogoSelect(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = () => { state.settings.logo = r.result; saveState(); }; r.readAsDataURL(f);
+}
+function resetCommunityLogo() { state.settings.logo = ''; saveState(); }
+function updateSpecialPassword() {
+  const np = document.getElementById('settingSpecialPass').value.trim();
+  if (np) { state.settings.specialPass = np; saveState(); alert('Password updated!'); }
+}
+function updateAnnouncement() {
+  state.settings.aop = document.getElementById('settingAop').value;
+  state.settings.announcement = document.getElementById('settingAnnouncement').value.trim();
+  saveState();
+}
+function copySessionRecap() {
+  const totals = {};
+  state.sessionLedger.forEach(e => { totals[e.actorName] = (totals[e.actorName] || 0) + e.pts; });
+  const lines = Object.entries(totals).sort((a,b) => b[1]-a[1]).map(([n,p], i) => `#${i+1} ${n}: ${p} pts`);
+  navigator.clipboard.writeText(`🏆 ESRP RP SESSION RECAP (${new Date().toLocaleDateString()})\n` + (lines.join('\n') || 'No points logged.'));
+  alert('Session recap copied to clipboard!');
+}
+function wipeAfterRp() {
+  if (!confirm('Wipe active 911 calls, panics, Signal 100, active units, AND Current RP Session Leaderboard? (Permanent leaderboards will NOT be wiped.)')) return;
+  state.calls = []; state.units = []; state.signal100 = false; state.supAlert = ''; state.sessionLedger = [];
+  logAudit('Performed Post-RP Cleanup (wiped calls, units & session leaderboard)');
+  saveState();
+  alert('Post-RP cleanup complete!');
+}
+
+function toggleOtherWriteUp() { document.getElementById('wuOtherBox').classList.toggle('hidden', document.getElementById('wuReason').value !== 'OTHER'); }
+function submitWriteUp() {
+  const target = document.getElementById('wuTargetOfficer').value;
+  let reason = document.getElementById('wuReason').value;
+  if (reason === 'OTHER') reason = document.getElementById('wuOtherText').value.trim() || 'Other Violation';
+  const severity = document.getElementById('wuSeverity').value;
+  const notes = document.getElementById('wuNotes').value.trim();
+  if (!target || !notes) return alert('Select Officer and enter details.');
+  state.writeUps.unshift({ id: Date.now().toString(), target, reason, severity, notes, issuedBy: `${currentUser.gamertag} (${currentUser.deptHeadOf || 'Cmd'})`, date: new Date().toLocaleDateString() });
+  document.getElementById('wuNotes').value = '';
+  saveState();
+  alert('Write-up attached to officer profile!');
+}
+function removeWriteUp(id) { state.writeUps = state.writeUps.filter(w => w.id !== id); saveState(); }
+
+function requestSubdivision() {
+  if (!currentSession) return;
+  const sub = document.getElementById('subSelect').value;
+  const notes = document.getElementById('subNotes').value.trim();
+  state.subRequests.unshift({ id: Date.now().toString(), officerName: currentSession.name, callsign: currentSession.callsign, dept: currentSession.dept, sub, notes });
+  document.getElementById('subNotes').value = '';
+  saveState();
+  alert('Subdivision request sent!');
+}
+function decideSubdivision(reqId, approve) {
+  const req = state.subRequests.find(r => r.id === reqId);
+  if (req && approve) {
+    const cit = state.citizens.find(c => c.name.toLowerCase() === req.officerName.toLowerCase());
+    if (cit) { if (!cit.subdivisions) cit.subdivisions = []; if (!cit.subdivisions.includes(req.sub)) cit.subdivisions.push(req.sub); }
+  }
+  state.subRequests = state.subRequests.filter(r => r.id !== reqId);
+  saveState();
+}
+
+function loginUnit(role) {
+  let dept, callsign, name;
+  if (role === 'LEO') {
+    dept = document.getElementById('leoDept').value; callsign = document.getElementById('leoCallsign').value.trim() || 'Unit-1'; name = document.getElementById('leoName').value.trim();
+    if (!name) return alert('Select or enter an Officer Name (create your officer profile in the Civilian Portal first).');
+  } else if (role === 'FIRE') {
+    dept = document.getElementById('fireDept').value; callsign = document.getElementById('fireCallsign').value.trim() || 'Rescue-1'; name = document.getElementById('fireName').value.trim() || 'Paramedic';
+  } else {
+    dept = document.getElementById('dispDept').value; callsign = document.getElementById('dispCallsign').value.trim() || 'Control-1'; name = document.getElementById('dispName').value.trim() || 'Dispatcher';
+  }
+  const prof = state.citizens.find(c => c.name.toLowerCase() === name.toLowerCase());
+  const subs = (prof && prof.subdivisions) ? [...prof.subdivisions] : [];
+  if (currentUser && (currentUser.isAdmin || currentUser.isDeptHead) && !subs.includes('Supervisor / Command')) subs.push('Supervisor / Command');
+  currentSession = { id: Date.now().toString(), userId: currentUser.id, role, dept, callsign, name, status: '10-8 Available', subdivisions: subs, loginTime: Date.now(), lastPing: Date.now() };
+  state.units = state.units.filter(u => u.callsign !== callsign);
+  state.units.push(currentSession);
+
+  document.getElementById('portalScreen').classList.add('hidden');
+  document.getElementById('civScreen').classList.add('hidden');
+  document.getElementById('mdtScreen').classList.remove('hidden');
+
+  // Strict Department-Specific Tab Locks
+  document.getElementById('tabBtnPenal').classList.toggle('hidden', role !== 'LEO');
+  document.getElementById('tabBtnWarrants').classList.toggle('hidden', role === 'FIRE');
+  document.getElementById('tabBtnImpound').classList.toggle('hidden', role === 'FIRE');
+  document.getElementById('tabBtnFire').classList.toggle('hidden', role !== 'FIRE');
+  document.getElementById('leoQuickActions').classList.toggle('hidden', role !== 'LEO');
+  document.getElementById('fireQuickActions').classList.toggle('hidden', role !== 'FIRE');
+  document.getElementById('dispatchCreateBox').classList.toggle('hidden', role !== 'DISPATCH' && !isSupervisorOrCmd());
+
+  const badge = document.getElementById('activeUnitBadge');
+  badge.textContent = `${dept} | ${callsign} (${name}) — 10-8 Available`;
+  badge.classList.remove('hidden');
+  switchTab('tabCalls', document.getElementById('tabBtnCalls'));
+  if (shiftInterval) clearInterval(shiftInterval);
+  shiftInterval = setInterval(() => {
+    if (!currentSession) return;
+    const mins = Math.floor((Date.now() - currentSession.loginTime) / 60000);
+    document.getElementById('dutyTimerBadge').textContent = `Shift: ${mins}m`;
+  }, 60000);
+  saveState();
+}
+
+function isSupervisorOrCmd() {
+  if (currentUser && (currentUser.isAdmin || currentUser.isDeptHead)) return true;
+  if (currentSession && ((currentSession.subdivisions && currentSession.subdivisions.includes('Supervisor / Command')) || currentSession.dept === 'DOJ')) return true;
+  return false;
+}
+function enterCivilian() {
+  document.getElementById('portalScreen').classList.add('hidden');
+  document.getElementById('mdtScreen').classList.add('hidden');
+  document.getElementById('civScreen').classList.remove('hidden');
+  populateCivPriorChargeDropdown();
+  renderAll();
+}
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+  btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.remove('hidden');
+  btn.classList.add('active');
+}
+function setMyStatus(status) {
+  if (!currentSession) return;
+  currentSession.status = status;
+  const idx = state.units.findIndex(u => u.id === currentSession.id);
+  if (idx !== -1) state.units[idx].status = status;
+  document.getElementById('activeUnitBadge').textContent = `${currentSession.dept} | ${currentSession.callsign} (${currentSession.name}) — ${status}`;
+  saveState();
+}
+function requestSupervisor() {
+  if (!currentSession) return;
+  state.supAlert = `📢 SUPERVISOR REQUESTED BY ${currentSession.dept} ${currentSession.callsign} (${currentSession.name})`;
+  saveState();
+}
+function clearSupAlert() { state.supAlert = ''; saveState(); }
+function triggerPanic() {
+  if (!currentSession) return;
+  setMyStatus('🚨 10-99 PANIC BUTTON');
+  state.signal100 = true;
+  state.calls.unshift({ id: Math.floor(1000+Math.random()*9000), status:'ACTIVE', priority:'Priority 1 (Emergency)', title:'🚨 10-99 UNIT PANIC', loc:'Active Unit GPS', desc:`${currentSession.dept} ${currentSession.callsign} triggered Panic!`, assigned:[currentSession.callsign] });
+  saveState();
+}
+function toggleSignal100() { state.signal100 = !state.signal100; saveState(); }
+function forceClearUnit(id) { state.units = state.units.filter(u => u.id !== id); saveState(); }
+
+function createCall() {
+  const title = document.getElementById('callTitle').value.trim();
+  const loc = document.getElementById('callLoc').value.trim();
+  const desc = document.getElementById('callDesc').value.trim();
+  const priority = document.getElementById('callPriority').value;
+  if (!title || !loc) return alert('Enter Incident Type and Location.');
+  const cid = Math.floor(1000+Math.random()*9000);
+  state.calls.unshift({ id: cid, status:'ACTIVE', priority, title, loc, desc, assigned:[] });
+  if (currentSession) awardPoints(`call_${cid}`, currentSession.name, currentSession.role, 'Calls Dispatched', 2);
+  document.getElementById('callTitle').value = ''; document.getElementById('callLoc').value = ''; document.getElementById('callDesc').value = '';
+  saveState();
+}
+function createSelfCall() {
+  if (!currentSession) return;
+  const title = document.getElementById('selfCallType').value;
+  const loc = document.getElementById('selfCallLoc').value.trim() || 'Patrol Area';
+  const cid = Math.floor(1000+Math.random()*9000);
+  state.calls.unshift({ id: cid, status:'ACTIVE', priority:'Priority 3 (Routine)', title:`${title} (${currentSession.callsign})`, loc, desc:`Self-initiated by ${currentSession.dept} ${currentSession.callsign}`, assigned:[currentSession.callsign] });
+  setMyStatus(title.includes('10-11') ? '10-11 Traffic Stop' : '10-23 On Scene');
+  awardPoints(`call_${cid}`, currentSession.name, 'LEO', 'Self-Initiated Calls', 1);
+  document.getElementById('selfCallLoc').value = '';
+  saveState();
+}
+function requestLeoBackup() {
+  if (!currentSession) return;
+  const num = document.getElementById('bkUnits').value || 2;
+  const loc = document.getElementById('bkLoc').value.trim();
+  const urg = document.getElementById('bkUrg').value;
+  if (!loc) return alert('Enter Backup Location.');
+  state.calls.unshift({ id: Math.floor(1000+Math.random()*9000), status:'ACTIVE', priority:urg, title:`🚓 BACKUP REQUESTED (${num} Units)`, loc, desc:`Requested by ${currentSession.dept} ${currentSession.callsign}`, assigned:[currentSession.callsign] });
+  document.getElementById('bkLoc').value = '';
+  saveState();
+}
+function requestMutualAid(target) {
+  if (!currentSession) return;
+  const loc = target === 'LEO' ? (document.getElementById('fireBkLoc').value.trim() || 'EMS Scene') : 'LEO Active Scene';
+  state.calls.unshift({ id: Math.floor(1000+Math.random()*9000), status:'ACTIVE', priority:'Priority 1 (Emergency)', title: target==='EMS' ? '🚑 MUTUAL AID: EMS/FIRE NEEDED' : '🚓 MUTUAL AID: LEO CODE 3 BACKUP', loc, desc:`Requested by ${currentSession.dept} ${currentSession.callsign}`, assigned:[] });
+  saveState();
+  alert(`${target} Mutual Aid call broadcast!`);
+}
+function answerPending911(id) {
+  const c = state.calls.find(x => x.id === id);
+  if (!c) return;
+  c.status = 'ACTIVE';
+  if (currentSession) {
+    if (!c.assigned.includes(currentSession.callsign)) c.assigned.push(currentSession.callsign);
+    awardPoints(`ans_${id}`, currentSession.name, currentSession.role, '911 Calls Answered', 2);
+  }
+  saveState();
+}
+function assignSelf(id, newStatus) {
+  const c = state.calls.find(x => x.id === id);
+  if (!c || !currentSession) return;
+  if (!c.assigned.includes(currentSession.callsign)) {
+    c.assigned.push(currentSession.callsign);
+    awardPoints(`att_${id}_${currentSession.callsign}`, currentSession.name, currentSession.role, 'Calls Attached', 1);
+  }
+  if (c.status === 'PENDING 911') c.status = 'ACTIVE';
+  setMyStatus(newStatus || '10-97 En Route');
+  saveState();
+}
+function closeCall(id) { state.calls = state.calls.filter(c => c.id !== id); saveState(); }
+function handleCitizenAc(inputId, listId, autoRender) {
+  const inp = document.getElementById(inputId);
+  const list = document.getElementById(listId);
+  const q = (inp.value || '').trim().toLowerCase();
+  if (!q) { list.classList.add('hidden'); return; }
+  const matches = state.citizens.filter(c => c.name.toLowerCase().includes(q));
+  if (!matches.length) { list.classList.add('hidden'); return; }
+  list.innerHTML = matches.map(c => `<div class="ac-item" onclick="selectAcCitizen('${inputId}','${listId}','${c.name.replace(/'/g,"\\'")}',${autoRender})"><strong>${c.name}</strong> <small style="color:var(--muted)">(DOB: ${c.dob || 'N/A'} | ${c.roleType})</small></div>`).join('');
+  list.classList.remove('hidden');
+}
+
+function selectAcCitizen(inputId, listId, name, autoRender) {
+  document.getElementById(inputId).value = name;
+  document.getElementById(listId).classList.add('hidden');
+  if (autoRender && inputId === 'lookupQuery') renderLookup();
+  if (inputId === 'adminCivSearch') renderAdminCivEditor();
+}
+
+function onSuspectInput() {
+  handleCitizenAc('suspectName', 'suspectAcList', false);
+}
+
+function renderPenalCode() {
+  const q = (document.getElementById('penalSearch')?.value || '').toLowerCase();
+  const tf = document.getElementById('titleFilter')?.value || 'ALL';
+  const filtered = PENAL_CODE.filter(item => (tf === 'ALL' || item.t === tf) && (item.c.toLowerCase().includes(q) || item.n.toLowerCase().includes(q) || item.note.toLowerCase().includes(q)));
+  const tbody = document.getElementById('penalTable');
+  if (!tbody) return;
+  tbody.innerHTML = filtered.map(item => {
+    const tagClass = item.type === 'Felony' ? 'tag-felony' : item.type === 'Misdemeanor' ? 'tag-misd' : 'tag-inf';
+    const penText = `${item.jail > 0 ? item.jail + 'd ' : ''}${item.fine > 0 ? '$' + item.fine.toLocaleString() : ''}`.trim() || 'Jail';
+    return `<tr><td><strong>${item.c}</strong></td><td>${item.n}<br><small style="color:var(--muted)">${item.note}</small></td><td><span class="tag ${tagClass}">${item.type}</span></td><td>${penText}</td><td><button class="btn-primary" style="padding:4px 8px;" onclick="addCharge('${item.c}')">+ Add</button></td></tr>`;
+  }).join('');
+}
+
+function addCharge(code) { const item = PENAL_CODE.find(p => p.c === code); if (item) { selectedCharges.push(item); updateCalculator(); } }
+function removeCharge(idx) { selectedCharges.splice(idx, 1); updateCalculator(); }
+function clearCalculator() {
+  selectedCharges = [];
+  document.getElementById('suspectName').value = '';
+  document.getElementById('arrestNarrative').value = '';
+  document.getElementById('chkMiranda').checked = false;
+  document.getElementById('coopDiscount').checked = false;
+  updateCalculator();
+}
+
+function updateCalculator() {
+  const listEl = document.getElementById('selectedChargesList');
+  if (!selectedCharges.length) {
+    listEl.innerHTML = 'No charges added yet.';
+    document.getElementById('calcFine').textContent = '$0';
+    document.getElementById('calcJail').textContent = '0 days (0 mins)';
+    document.getElementById('calcBail').textContent = 'Citation Only';
+    document.getElementById('calcImpound').textContent = 'None';
+    return;
+  }
+  listEl.innerHTML = selectedCharges.map((c, i) => `<div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span><strong>${c.c}</strong> ${c.n}</span><button class="btn-danger" style="padding:2px 6px;" onclick="removeCharge(${i})">X</button></div>`).join('');
+  const totalFine = selectedCharges.reduce((s, c) => s + c.fine, 0);
+  let rawJail = Math.min(15, selectedCharges.reduce((s, c) => s + c.jail, 0));
+  if (document.getElementById('coopDiscount').checked) rawJail = +(rawJail * 0.75).toFixed(2);
+  const mins = Math.round(rawJail * 8);
+  const hasNoBond = selectedCharges.some(c => c.note.includes('No Bond'));
+  const hasFelony = selectedCharges.some(c => c.type === 'Felony');
+  const hasMisd = selectedCharges.some(c => c.type === 'Misdemeanor');
+  document.getElementById('calcFine').textContent = '$' + totalFine.toLocaleString();
+  document.getElementById('calcJail').textContent = `${rawJail} days (${mins} mins)`;
+  document.getElementById('calcBail').textContent = hasNoBond ? 'NO BOND' : hasFelony ? '$5,000–$25,000 Bond' : hasMisd ? 'NTA / $1,500 Bail' : 'Citation Only';
+  const imp = selectedCharges.filter(c => c.note.toLowerCase().includes('impound') || c.note.toLowerCase().includes('suspension')).map(c => c.note);
+  document.getElementById('calcImpound').textContent = imp.length ? [...new Set(imp)].join(' | ') : 'None';
+}
+function submitArrestRecord() {
+  const suspect = document.getElementById('suspectName').value.trim();
+  const cit = state.citizens.find(c => c.name.toLowerCase() === suspect.toLowerCase());
+  if (!cit) return alert('🚫 INVALID SUSPECT: You must select a registered citizen from the dropdown. Unregistered names cannot be cited or arrested.');
+  if (!selectedCharges.length) return alert('Add at least 1 Florida Statute charge.');
+  const reportType = document.getElementById('arrestType').value;
+  const fineAmount = selectedCharges.reduce((s, c) => s + c.fine, 0);
+  const recId = 'LE-' + Math.floor(100000 + Math.random() * 900000);
+  const officer = currentSession ? `${currentSession.dept} ${currentSession.callsign} (${currentSession.name})` : 'Officer';
+  const rec = {
+    id: recId,
+    time: new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }),
+    date: new Date().toLocaleDateString(),
+    reportType,
+    suspect: cit.name,
+    dob: cit.dob || 'N/A',
+    charges: selectedCharges.map(c => `${c.c} ${c.n}`).join('; '),
+    fineAmount,
+    penalty: `${document.getElementById('calcFine').textContent} | ${document.getElementById('calcJail').textContent}`,
+    bail: document.getElementById('calcBail').textContent,
+    narrative: document.getElementById('arrestNarrative').value.trim() || 'Probable cause established on scene.',
+    miranda: document.getElementById('chkMiranda').checked ? 'Yes' : 'N/A',
+    bwc: document.getElementById('chkBwc').checked ? 'Yes' : 'No',
+    officer
+  };
+  state.arrests.unshift(rec);
+  cit.unpaidFines = (cit.unpaidFines || 0) + fineAmount;
+  if (currentSession) {
+    awardPoints(recId, currentSession.name, 'LEO', reportType === 'Arrest' ? 'Arrests Made' : 'Citations Issued', reportType === 'Arrest' ? 2 : 1);
+  }
+  clearCalculator();
+  saveState();
+  openArrestForm(recId);
+}
+
+function openArrestForm(recId) {
+  const r = state.arrests.find(x => x.id === recId);
+  if (!r) return;
+  const html = `<h4>STATE OF LEONIDA • OFFICIAL ${r.reportType.toUpperCase()} REPORT (${r.id})</h4>
+    <div class="of-grid">
+      <div class="of-box"><label>Date & Time</label><strong>${r.date || ''} ${r.time}</strong></div>
+      <div class="of-box"><label>Certifying Officer</label><strong>${r.officer}</strong></div>
+      <div class="of-box"><label>Subject Name</label><strong>${r.suspect}</strong></div>
+      <div class="of-box"><label>Subject DOB</label><strong>${r.dob || 'N/A'}</strong></div>
+    </div>
+    <div class="of-box" style="margin-bottom:8px;"><label>Charged Florida Statutes</label><div>${r.charges}</div></div>
+    <div class="of-grid">
+      <div class="of-box"><label>Assessed Penalty</label><strong>${r.penalty}</strong></div>
+      <div class="of-box"><label>Bond / Miranda / BWC</label><strong>${r.bail || 'Standard'} | Miranda: ${r.miranda || 'N/A'} | BWC: ${r.bwc || 'Yes'}</strong></div>
+    </div>
+    <div class="of-box"><label>Probable Cause Narrative</label><div>${r.narrative || 'Filed electronically.'}</div></div>`;
+  const discordTxt = `📋 **STATE OF LEONIDA — FORM LE-104 (${r.id})**\n• **Type:** ${r.reportType}\n• **Subject:** ${r.suspect} (DOB: ${r.dob || 'N/A'})\n• **Charges:** ${r.charges}\n• **Sentence/Fine:** ${r.penalty}\n• **Narrative:** ${r.narrative || 'N/A'}\n• **Certifying Officer:** ${r.officer}`;
+  showFormModal(html, discordTxt);
+}
+
+function showFormModal(html, copyTxt) {
+  document.getElementById('formModalBody').innerHTML = html;
+  document.getElementById('formModalCopyBtn').onclick = () => { navigator.clipboard.writeText(copyTxt); alert('Official form copied for Discord!'); };
+  document.getElementById('formModal').classList.remove('hidden');
+}
+function closeFormModal() { document.getElementById('formModal').classList.add('hidden'); }
+function createBolo() {
+  const type = document.getElementById('boloType').value;
+  const subject = document.getElementById('boloSubject').value.trim();
+  const charges = document.getElementById('boloCharges').value.trim();
+  const details = document.getElementById('boloDetails').value.trim();
+  if (!subject || !details) return alert('Enter Subject and Probable Cause.');
+  const isWar = type === 'WARRANT REQUEST';
+  if (isWar && !state.citizens.some(c => c.name.toLowerCase() === subject.toLowerCase())) {
+    return alert('🚫 Warrants must target a registered citizen selected from the dropdown.');
+  }
+  const wid = 'DOJ-' + Math.floor(10000 + Math.random() * 90000);
+  state.bolos.unshift({
+    id: wid, type: isWar ? 'PENDING WARRANT' : 'ACTIVE BOLO', subject, charges, details,
+    by: currentSession ? `${currentSession.dept} ${currentSession.callsign} (${currentSession.name})` : 'Officer',
+    approvedBy: '', servedBy: '', date: new Date().toLocaleDateString()
+  });
+  if (currentSession && isWar) awardPoints(wid, currentSession.name, 'LEO', 'Warrants Filed', 2);
+  ['boloSubject','boloCharges','boloDetails'].forEach(id => document.getElementById(id).value = '');
+  saveState();
+}
+
+function approveWarrant(id) {
+  if (!isSupervisorOrCmd()) return alert('Only Supervisors, Dept Heads, DOJ Judges, or Admins can sign warrants.');
+  const b = state.bolos.find(x => x.id === id);
+  if (!b) return;
+  b.type = 'ACTIVE SIGNED WARRANT';
+  b.approvedBy = currentSession ? `${currentSession.dept} ${currentSession.callsign}` : currentUser.gamertag;
+  logAudit(`Signed warrant ${b.id} for ${b.subject}`);
+  saveState();
+}
+
+function serveWarrant(id) {
+  const b = state.bolos.find(x => x.id === id);
+  if (!b) return;
+  if (!confirm(`Confirm suspect "${b.subject}" has been arrested and clear this active warrant?`)) return;
+  b.type = 'SERVED / EXECUTED';
+  b.servedBy = currentSession ? `${currentSession.dept} ${currentSession.callsign} (${currentSession.name})` : 'Officer';
+  if (currentSession) awardPoints('srv_' + id, currentSession.name, 'LEO', 'Warrants Served', 2);
+  logAudit(`Served & cleared warrant ${b.id} on ${b.subject}`);
+  saveState();
+}
+
+function removeBolo(id) { revokePointsByRecord(id); state.bolos = state.bolos.filter(b => b.id !== id); saveState(); }
+
+function openWarrantForm(id) {
+  const b = state.bolos.find(x => x.id === id);
+  if (!b) return;
+  const html = `<h4>STATE OF LEONIDA • JUDICIAL WARRANT / BOLO (${b.id})</h4>
+    <div class="of-grid"><div class="of-box"><label>Status</label><strong>${b.type}</strong></div><div class="of-box"><label>Target Subject</label><strong>${b.subject}</strong></div>
+    <div class="of-box"><label>Requesting Officer</label><strong>${b.by}</strong></div><div class="of-box"><label>Judicial / Cmd Signature</label><strong>${b.approvedBy || 'Pending'}</strong></div></div>
+    <div class="of-box" style="margin-bottom:8px;"><label>Charges & Location</label><div>${b.charges || 'N/A'}</div></div>
+    <div class="of-box"><label>Sworn Probable Cause</label><div>${b.details}</div></div>`;
+  const txt = `⚖️ **STATE OF LEONIDA — FORM DOJ-201 (${b.id})**\n• **Status:** ${b.type}\n• **Subject:** ${b.subject}\n• **Charges:** ${b.charges || 'N/A'}\n• **Probable Cause:** ${b.details}\n• **Signed By:** ${b.approvedBy || 'Pending'}`;
+  showFormModal(html, txt);
+}
+
+function logImpound() {
+  const plate = document.getElementById('impPlate').value.trim().toUpperCase();
+  const model = document.getElementById('impModel').value.trim();
+  const hold = document.getElementById('impHold').value;
+  const fee = document.getElementById('impFee').value;
+  const reason = document.getElementById('impReason').value.trim();
+  if (!plate || !model) return alert('Enter Plate/ID and Model.');
+  const iid = 'DMV-' + Math.floor(10000 + Math.random() * 90000);
+  state.impounds.unshift({ id: iid, plate, model, hold, fee, reason, by: currentSession ? `${currentSession.dept} ${currentSession.callsign}` : 'LEO' });
+  if (currentSession) awardPoints(iid, currentSession.name, 'LEO', 'Vehicles Impounded', 1);
+  ['impPlate','impModel','impReason'].forEach(id => document.getElementById(id).value = '');
+  saveState();
+}
+function releaseImpound(id) { state.impounds = state.impounds.filter(i => i.id !== id); saveState(); }
+function submitFireReport() {
+  const patient = document.getElementById('frPatient').value.trim();
+  const hospital = document.getElementById('frHospital').value;
+  const vitals = document.getElementById('frVitals').value.trim() || 'Stable';
+  const injuries = document.getElementById('frInjuries').value.trim();
+  const treatment = document.getElementById('frTreatment').value.trim();
+  if (!patient || !injuries) return alert('Enter Patient Name and Chief Complaint.');
+  const fid = 'FR-' + Math.floor(10000 + Math.random() * 90000);
+  const unit = currentSession ? `${currentSession.dept} ${currentSession.callsign} (${currentSession.name})` : 'Fire/EMS';
+  state.fireReports.unshift({ id: fid, time: new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }), patient, hospital, vitals, injuries, treatment, unit });
+  if (currentSession) awardPoints(fid, currentSession.name, 'FIRE', 'EMS Run Reports', 2);
+  ['frPatient','frVitals','frInjuries','frTreatment'].forEach(id => document.getElementById(id).value = '');
+  saveState();
+  openFireForm(fid);
+}
+function openFireForm(id) {
+  const f = state.fireReports.find(x => x.id === id);
+  if (!f) return;
+  const html = `<h4>STATE OF LEONIDA • EMS PATIENT CARE REPORT (${f.id})</h4>
+    <div class="of-grid"><div class="of-box"><label>Patient Name</label><strong>${f.patient}</strong></div><div class="of-box"><label>Responding Unit</label><strong>${f.unit}</strong></div>
+    <div class="of-box"><label>Vitals (BP/HR/SpO2)</label><strong>${f.vitals || 'N/A'}</strong></div><div class="of-box"><label>Disposition / Hospital</label><strong>${f.hospital}</strong></div></div>
+    <div class="of-box" style="margin-bottom:8px;"><label>Chief Complaint & Injuries</label><div>${f.injuries}</div></div>
+    <div class="of-box"><label>Treatments & Clinical Narrative</label><div>${f.treatment || 'Standard BLS/ALS care.'}</div></div>`;
+  const txt = `🚑 **STATE OF LEONIDA — FORM FR-305 (${f.id})**\n• **Patient:** ${f.patient}\n• **Vitals:** ${f.vitals}\n• **Injuries:** ${f.injuries}\n• **Treatment:** ${f.treatment}\n• **Hospital:** ${f.hospital}\n• **Unit:** ${f.unit}`;
+  showFormModal(html, txt);
+}
+
+function populateCivPriorChargeDropdown() {
+  const sel = document.getElementById('civPriorChargeSelect');
+  if (!sel || sel.options.length > 2) return;
+  PENAL_CODE.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = `${p.c} ${p.n} [${p.type}]`;
+    opt.textContent = `${p.c} — ${p.n} (${p.type})`;
+    sel.appendChild(opt);
+  });
+  sel.onchange = () => document.getElementById('civOtherChargeBox').classList.toggle('hidden', sel.value !== 'OTHER');
+}
+function addCivPriorCharge() {
+  const val = document.getElementById('civPriorChargeSelect').value;
+  if (!val) return;
+  const label = val === 'OTHER' ? (document.getElementById('civOtherChargeText').value.trim() + ' [Unlisted]') : val;
+  if (!label || label === ' [Unlisted]') return alert('Enter the unlisted charge name.');
+  civPriorCharges.push(label);
+  document.getElementById('civOtherChargeText').value = '';
+  renderCivPriorCharges();
+}
+function removeCivPriorCharge(i) { civPriorCharges.splice(i, 1); renderCivPriorCharges(); }
+function renderCivPriorCharges() {
+  const box = document.getElementById('civPriorChargesList');
+  if (box) box.innerHTML = civPriorCharges.map((c, i) => `<div>• ${c} <button type="button" class="btn-danger" style="padding:1px 5px; font-size:0.7rem;" onclick="removeCivPriorCharge(${i})">X</button></div>`).join('');
+}
+
+function handleRoleTypeChange() {
+  const isLeo = document.getElementById('civRoleType').value === 'Sworn Law Enforcement / First Responder';
+  const mmj = document.getElementById('civMmj');
+  if (isLeo) { mmj.value = 'None'; mmj.disabled = true; document.getElementById('mmjWarningBox').classList.add('hidden'); }
+  else mmj.disabled = false;
+}
+function handleMmjChange() {
+  const isMmj = document.getElementById('civMmj').value !== 'None';
+  document.getElementById('mmjWarningBox').classList.toggle('hidden', !isMmj);
+  if (isMmj) document.getElementById('civCwl').value = 'Suspended / Revoked';
+}
+function toggleOtherMed() { document.getElementById('civMedOtherBox').classList.toggle('hidden', document.getElementById('civMedCond').value !== 'OTHER'); }
+function registerCitizen() {
+  const name = document.getElementById('civName').value.trim();
+  const dob = document.getElementById('civDob').value.trim();
+  if (!name) return alert('Enter Full Character Name.');
+  const origName = document.getElementById('editingCivOriginalName').value;
+  const existing = state.citizens.find(c => c.name.toLowerCase() === (origName || name).toLowerCase());
+  const roleType = document.getElementById('civRoleType').value;
+  let mmj = document.getElementById('civMmj').value;
+  let dl = document.getElementById('civDl').value;
+  let cwl = document.getElementById('civCwl').value;
+  let pilot = document.getElementById('civPilot').value;
+  let fwc = document.getElementById('civFwc').value;
+
+  if (existing) {
+    if (existing.dl.includes('Suspended')) dl = existing.dl;
+    if (existing.cwl.includes('Suspended')) cwl = existing.cwl;
+    if (existing.pilot.includes('Suspended')) pilot = existing.pilot;
+    if (existing.fwc.includes('Suspended')) fwc = existing.fwc;
+  }
+  const hasFelony = civPriorCharges.some(ch => ch.includes('[Felony]'));
+  if (roleType === 'Sworn Law Enforcement / First Responder') mmj = 'Ineligible (Sworn LEO/First Responder)';
+  else if (mmj !== 'None') { cwl = 'Suspended / Revoked'; state.assets = state.assets.filter(a => !(a.owner.toLowerCase() === name.toLowerCase() && a.type === 'Registered Firearm')); }
+  if (hasFelony) { cwl = 'Suspended / Revoked'; state.assets = state.assets.filter(a => !(a.owner.toLowerCase() === name.toLowerCase() && a.type === 'Registered Firearm')); }
+
+  let medCond = document.getElementById('civMedCond').value;
+  if (medCond === 'OTHER') medCond = document.getElementById('civMedOtherText').value.trim() || 'Other Medical Condition';
+
+  if (civPriorCharges.length && (!existing || !existing.priorAdded)) {
+    state.arrests.unshift({
+      id: 'PRIOR-' + Date.now(), time: 'Prior', date: 'Background', reportType: 'Prior History', suspect: name, dob: dob || 'N/A',
+      charges: civPriorCharges.join('; '), fineAmount: 0, penalty: 'Prior Criminal History', bail: 'N/A', narrative: 'Character background record.', officer: 'NCIC Historical'
+    });
+  }
+  const suspReasons = (existing && existing.suspReasons) ? { ...existing.suspReasons } : {};
+  if (mmj !== 'None') suspReasons.cwl = 'Revoked per 18 U.S.C. § 922(g)(3) & Fla. Stat. § 790.06 (MMUR)';
+  if (hasFelony) suspReasons.cwl = 'Revoked — Convicted Felon (Fla. Stat. § 790.23)';
+
+  state.citizens = state.citizens.filter(c => c.name.toLowerCase() !== (origName || name).toLowerCase());
+  state.citizens.unshift({
+    ownerUserId: currentUser.id, name, dob, roleType, dl, cwl, pilot, fwc, mmj, medCond,
+    unpaidFines: existing ? (existing.unpaidFines || 0) : 0,
+    subdivisions: existing ? (existing.subdivisions || []) : [],
+    suspReasons, priorAdded: civPriorCharges.length > 0 || (existing && existing.priorAdded)
+  });
+  resetCivForm();
+  saveState();
+  alert('Character profile saved!');
+}
+
+function editMyCiv(name) {
+  const c = state.citizens.find(x => x.name === name && x.ownerUserId === currentUser.id);
+  if (!c) return;
+  document.getElementById('civFormTitle').textContent = `✏️ Editing Character: ${c.name}`;
+  document.getElementById('editingCivOriginalName').value = c.name;
+  document.getElementById('civName').value = c.name;
+  document.getElementById('civDob').value = c.dob || '';
+  document.getElementById('civRoleType').value = c.roleType;
+  document.getElementById('civDl').value = c.dl.includes('Suspended') ? 'Suspended / Revoked' : c.dl;
+  document.getElementById('civCwl').value = c.cwl.includes('Suspended') ? 'Suspended / Revoked' : c.cwl;
+  document.getElementById('civPilot').value = c.pilot.includes('Suspended') ? 'Suspended / Revoked' : c.pilot;
+  document.getElementById('civFwc').value = c.fwc.includes('Suspended') ? 'Suspended / Revoked' : c.fwc;
+  document.getElementById('civMmj').value = c.mmj && c.mmj.startsWith('Active') ? c.mmj : 'None';
+  handleRoleTypeChange();
+}
+
+function resetCivForm() {
+  document.getElementById('civFormTitle').textContent = '👤 Create / Edit Personal Character';
+  ['editingCivOriginalName','civName','civDob','civMedOtherText'].forEach(id => document.getElementById(id).value = '');
+  civPriorCharges = []; renderCivPriorCharges();
+}
+
+function deleteMyCiv(name) {
+  if (!confirm(`Delete your character "${name}" and all their registered vehicles/firearms?`)) return;
+  state.citizens = state.citizens.filter(c => !(c.name === name && c.ownerUserId === currentUser.id));
+  state.assets = state.assets.filter(a => a.owner.toLowerCase() !== name.toLowerCase());
+  saveState();
+}
+function registerAsset() {
+  const owner = document.getElementById('assetOwnerSelect').value;
+  const type = document.getElementById('assetType').value;
+  const model = document.getElementById('assetModel').value.trim();
+  const id = document.getElementById('assetId').value.trim().toUpperCase();
+  if (!owner || !model || !id) return alert('Select Owner and fill in Model & Plate/Serial #.');
+  const prof = state.citizens.find(c => c.name === owner);
+  if (type === 'Registered Firearm' && prof && ((prof.mmj && prof.mmj.startsWith('Active')) || prof.cwl.includes('Suspended'))) {
+    return alert('🚫 FIREARM REGISTRATION BLOCKED: Owner is prohibited from firearm possession (MMUR / Felony / Revoked CWL).');
+  }
+  const aid = 'AST-' + Date.now();
+  state.assets.unshift({ aid, owner, type, model, id });
+  awardPoints(aid, owner, 'CIV', 'Assets Registered', 1);
+  document.getElementById('assetModel').value = ''; document.getElementById('assetId').value = '';
+  saveState();
+}
+
+function removeAsset(aid) { revokePointsByRecord(aid); state.assets = state.assets.filter(a => a.aid !== aid); saveState(); }
+
+function payMyFines(name) {
+  const c = state.citizens.find(x => x.name === name && x.ownerUserId === currentUser.id);
+  if (!c || !(c.unpaidFines > 0)) return;
+  if (!confirm(`⚠️ Honor System Check: Are you sure you have paid $${c.unpaidFines.toLocaleString()} in fines in RP?`)) return;
+  awardPoints('fine_' + Date.now(), c.name, 'CIV', 'Fines Paid', 1);
+  c.unpaidFines = 0;
+  saveState();
+  alert('Fines marked as paid!');
+}
+
+function requestLicenseReinstatement(citName, field) {
+  const c = state.citizens.find(x => x.name === citName);
+  if (!c) return;
+  if (state.reinstRequests.some(r => r.citName === citName && r.field === field)) return alert('Reinstatement request already pending!');
+  const reason = (c.suspReasons && c.suspReasons[field]) ? c.suspReasons[field] : 'Suspended by LEO / DMV';
+  state.reinstRequests.unshift({ id: Date.now().toString(), citName, field, reason, fines: c.unpaidFines || 0 });
+  saveState();
+  alert(`Reinstatement request for ${field.toUpperCase()} sent to Admin Panel!`);
+}
+
+function toggleLicenseStatus(name, field) {
+  const cit = state.citizens.find(c => c.name.toLowerCase() === name.toLowerCase());
+  if (!cit) return;
+  if (!cit.suspReasons) cit.suspReasons = {};
+  if (cit[field] && cit[field].includes('Suspended')) {
+    cit[field] = 'Valid (Reinstated)';
+    delete cit.suspReasons[field];
+  } else {
+    cit[field] = 'Suspended / Revoked';
+    cit.suspReasons[field] = currentSession ? `Suspended by ${currentSession.dept} ${currentSession.callsign} (${currentSession.name})` : 'Suspended by Staff';
+  }
+  saveState();
+}
+
+function civSubmit911() {
+  const caller = document.getElementById('civCaller').value.trim() || 'Anonymous';
+  const title = document.getElementById('civCallType').value.trim();
+  const loc = document.getElementById('civCallLoc').value.trim();
+  const desc = document.getElementById('civCallDesc').value.trim();
+  if (!title || !loc) return alert('Enter Location and Emergency Type.');
+  const cid = Math.floor(1000 + Math.random() * 9000);
+  state.calls.unshift({ id: cid, status:'PENDING 911', priority:'Priority 1 (Emergency)', title:`911: ${title}`, loc, desc:`[Caller: ${caller}] ${desc}`, assigned:[] });
+  awardPoints(`911_${cid}`, caller, 'CIV', '911 Calls Placed', 2);
+  ['civCallType','civCallLoc','civCallDesc'].forEach(id => document.getElementById(id).value = '');
+  saveState();
+  alert('911 Emergency Call transmitted to Dispatch!');
+}
+function renderLookup() {
+  const q = (document.getElementById('lookupQuery')?.value || '').trim().toLowerCase();
+  const box = document.getElementById('lookupResults');
+  if (!box) return;
+  if (!q) { box.innerHTML = 'Type a registered name, plate, or serial number to search.'; return; }
+  const isFire = currentSession && currentSession.role === 'FIRE';
+  const cits = state.citizens.filter(c => c.name.toLowerCase().includes(q));
+  const asts = isFire ? [] : state.assets.filter(a => a.id.toLowerCase().includes(q) || a.owner.toLowerCase().includes(q));
+  const recs = isFire ? [] : state.arrests.filter(r => r.suspect.toLowerCase().includes(q));
+  const wars = isFire ? [] : state.bolos.filter(b => b.subject.toLowerCase().includes(q) && b.type.includes('WARRANT'));
+
+  let html = '';
+  cits.forEach(c => {
+    const licBtns = isFire ? `<small>ID Verified: ${c.name} | DOB: ${c.dob || 'N/A'}</small>` : `
+      <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:4px;">
+        <button class="btn-ghost" style="padding:3px 6px; font-size:0.74rem;" onclick="toggleLicenseStatus('${c.name}','dl')">DL: ${c.dl}</button>
+        <button class="btn-ghost" style="padding:3px 6px; font-size:0.74rem;" onclick="toggleLicenseStatus('${c.name}','cwl')">CWL: ${c.cwl}</button>
+        <button class="btn-ghost" style="padding:3px 6px; font-size:0.74rem;" onclick="toggleLicenseStatus('${c.name}','pilot')">Pilot/Boat: ${c.pilot}</button>
+        <button class="btn-ghost" style="padding:3px 6px; font-size:0.74rem;" onclick="toggleLicenseStatus('${c.name}','fwc')">FWC: ${c.fwc}</button>
+      </div>`;
+    html += `<div style="padding:10px; border-bottom:1px solid var(--border); background:#0f172a; margin-bottom:6px; border-radius:6px;">
+      <strong>${c.name}</strong> <span class="tag tag-inf">${c.roleType}</span> (DOB: ${c.dob || 'N/A'})<br>
+      <small style="color:#fde047;">Medical Alert: ${c.medCond || 'None'} | MMUR: ${c.mmj || 'None'} | Unpaid Fines: $${(c.unpaidFines||0).toLocaleString()}</small>${licBtns}</div>`;
+  });
+  wars.forEach(w => { html += `<div style="padding:6px; background:#7f1d1d; color:#fecaca; margin-bottom:4px; border-radius:4px;"><strong>🚨 WARRANT (${w.type}):</strong> ${w.charges} — ${w.details}</div>`; });
+  asts.forEach(a => { html += `<div style="padding:6px; border-bottom:1px solid var(--border);"><strong>ASSET [${a.id}]:</strong> ${a.model} (${a.type}) — Owner: <strong>${a.owner}</strong></div>`; });
+  recs.forEach(r => { html += `<div style="padding:6px; border-bottom:1px solid var(--border); color:#fca5a5;"><strong>RECORD (${r.date}):</strong> ${r.charges} — ${r.penalty}</div>`; });
+  box.innerHTML = html || 'No matching records found.';
+}
+
+function renderAdminCivEditor() {
+  const q = (document.getElementById('adminCivSearch')?.value || '').trim().toLowerCase();
+  const box = document.getElementById('adminCivEditorBox');
+  if (!box) return;
+  const c = state.citizens.find(x => x.name.toLowerCase() === q);
+  if (!c) { box.innerHTML = 'Select a registered citizen from the dropdown above.'; return; }
+  const sr = c.suspReasons || {};
+  const recs = state.arrests.map((a, idx) => ({ ...a, idx })).filter(a => a.suspect.toLowerCase() === c.name.toLowerCase());
+  const licRow = (lbl, field) => `<div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid var(--border);">
+    <div><strong>${lbl}:</strong> ${c[field]} ${sr[field] ? `<br><small style="color:#fca5a5;">Reason: ${sr[field]}</small>` : ''}</div>
+    ${c[field].includes('Suspended') ? `<button class="btn-success" style="padding:3px 7px;" onclick="adminReinstateLicense('${c.name}','${field}','')">Reinstate</button>` : `<button class="btn-warn" style="padding:3px 7px;" onclick="toggleLicenseStatus('${c.name}','${field}')">Suspend</button>`}
+  </div>`;
+  box.innerHTML = `<div style="background:#0f172a; padding:10px; border-radius:6px; border:1px solid var(--border);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <div><strong>${c.name}</strong> (DOB: ${c.dob || 'N/A'})<br><small style="color:#fde047;">Outstanding Fines: $${(c.unpaidFines||0).toLocaleString()}</small></div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn-success" style="padding:4px 8px;" onclick="pardonCitizen('${c.name}')">🕊️ Pardon All</button>
+        <button class="btn-danger" style="padding:4px 8px;" onclick="adminDeleteCitizen('${c.name}')">🗑️ Delete Civ Only</button>
+      </div>
+    </div>
+    ${licRow('Driver License', 'dl')}${licRow('Concealed Weapon (CWL)', 'cwl')}${licRow('Pilot / Boater', 'pilot')}${licRow('FWC License', 'fwc')}
+    <h4 style="margin:10px 0 4px; font-size:0.85rem;">Criminal Charges (Wiping Deducts Officer Points)</h4>
+    ${recs.map(r => `<div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid var(--border); font-size:0.8rem;"><span>${r.charges} (${r.penalty})</span><button class="btn-danger" style="padding:2px 6px;" onclick="removeSingleArrest(${r.idx})">Remove</button></div>`).join('') || '<small style="color:var(--muted)">Clean criminal record.</small>'}
+  </div>`;
+}
+
+function renderPermLeaderboard(role, btn) {
+  if (btn) { btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+  const box = document.getElementById('permLeaderboardContainer');
+  if (!box) return;
+  const stats = {};
+  state.permLedger.filter(e => e.deptRole === role).forEach(e => {
+    if (!stats[e.actorName]) stats[e.actorName] = { pts: 0, breakdown: {} };
+    stats[e.actorName].pts += e.pts;
+    stats[e.actorName].breakdown[e.category] = (stats[e.actorName].breakdown[e.category] || 0) + 1;
+  });
+  const sorted = Object.entries(stats).sort((a,b) => b[1].pts - a[1].pts);
+  box.innerHTML = `<table><thead><tr><th>Rank</th><th>Name</th><th>Activity Breakdown</th><th>All-Time Pts</th></tr></thead><tbody>` +
+    (sorted.map(([name, d], i) => `<tr><td><strong>#${i+1}</strong></td><td><strong>${name}</strong></td><td>${Object.entries(d.breakdown).map(([k,v]) => `${k}: ${v}`).join(' | ')}</td><td><strong>${d.pts}</strong></td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted)">No activity recorded yet for this department.</td></tr>') + `</tbody></table>`;
+}
+function renderAll() {
+  document.getElementById('signal100Banner')?.classList.toggle('hidden', !state.signal100);
+  const supBan = document.getElementById('supAlertBanner');
+  if (supBan) { supBan.classList.toggle('hidden', !state.supAlert); if (state.supAlert) document.getElementById('supAlertText').textContent = state.supAlert; }
+
+  const sesMap = {};
+  state.sessionLedger.forEach(e => {
+    if (!sesMap[e.actorName]) sesMap[e.actorName] = { role: e.deptRole, pts: 0 };
+    sesMap[e.actorName].pts += e.pts;
+  });
+  const sesTb = document.getElementById('sessionLeaderboardTable');
+  if (sesTb) {
+    sesTb.innerHTML = Object.entries(sesMap).sort((a,b) => b[1].pts - a[1].pts).map(([n, d], i) => `<tr><td><strong>#${i+1}</strong></td><td>${n}</td><td><span class="tag tag-inf">${d.role}</span></td><td><strong>${d.pts}</strong></td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted)">No session activity yet.</td></tr>';
+  }
+
+  const updFeed = document.getElementById('cadUpdatesFeed');
+  if (updFeed) {
+    updFeed.innerHTML = state.updates.map(u => `<div style="padding:8px; border-bottom:1px solid var(--border);"><div style="display:flex; justify-content:space-between;"><strong>${u.title}</strong><small style="color:var(--muted)">${u.date}</small></div><p style="margin:4px 0 0; font-size:0.82rem;">${u.desc}</p>${currentUser && currentUser.isAdmin ? `<button class="btn-danger" style="padding:2px 6px; font-size:0.7rem; margin-top:4px;" onclick="deleteCadUpdate('${u.id}')">Delete</button>` : ''}</div>`).join('') || '<small style="color:var(--muted)">No updates posted yet.</small>';
+  }
+
+  const pending = state.users.filter(u => u.status === 'PENDING' && !u.kicked);
+  if (document.getElementById('pendingCount')) document.getElementById('pendingCount').textContent = pending.length;
+  const pendTb = document.getElementById('pendingTable');
+  if (pendTb) {
+    pendTb.innerHTML = pending.map(u => `<tr><td><strong>${u.gamertag}</strong></td><td>${u.discord}</td><td>${u.email}</td>
+      <td class="perm-checks"><label><input type="checkbox" id="p_civ_${u.id}" checked>Civ</label><label><input type="checkbox" id="p_fire_${u.id}">Fire</label><label><input type="checkbox" id="p_disp_${u.id}">Disp</label><label><input type="checkbox" id="p_leo_${u.id}">LEO</label><label><input type="checkbox" id="p_adm_${u.id}">Admin</label></td>
+      <td><button class="btn-success" style="padding:4px 8px;" onclick="approveUser('${u.id}')">Approve</button> <button class="btn-danger" style="padding:4px 8px;" onclick="denyUser('${u.id}')">Deny</button></td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted)">No pending requests.</td></tr>';
+  }
+
+  if (document.getElementById('reinstCount')) document.getElementById('reinstCount').textContent = state.reinstRequests.length;
+  const reTb = document.getElementById('reinstTable');
+  if (reTb) {
+    reTb.innerHTML = state.reinstRequests.map(r => `<tr><td><strong>${r.citName}</strong></td><td><strong>${r.field.toUpperCase()}</strong><br><small style="color:#fca5a5;">${r.reason}</small></td><td>$${(r.fines||0).toLocaleString()}</td><td><button class="btn-success" style="padding:4px 8px;" onclick="adminReinstateLicense('${r.citName}','${r.field}','${r.id}')">Reinstate</button></td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted)">No reinstatement requests.</td></tr>';
+  }
+
+  if (document.getElementById('sugCount')) document.getElementById('sugCount').textContent = state.suggestions.length;
+  const sugBox = document.getElementById('adminSugList');
+  if (sugBox) {
+    sugBox.innerHTML = state.suggestions.map(s => `<div style="padding:8px; border-bottom:1px solid var(--border);"><strong>${s.title}</strong> <small style="color:var(--muted)">by ${s.by} (${s.date})</small><p style="margin:4px 0; font-size:0.82rem;">${s.desc}</p><button class="btn-danger" style="padding:2px 6px; font-size:0.72rem;" onclick="deleteSuggestion('${s.id}')">Dismiss</button></div>`).join('') || '<small style="color:var(--muted)">No member suggestions yet.</small>';
+  }
+
+  renderAdminUsers();
+  renderAdminCivEditor();
+  renderWriteUps();
+  const auditBox = document.getElementById('auditLogBox');
+  if (auditBox) auditBox.innerHTML = state.auditLog.map(l => `<div style="padding:3px 0; border-bottom:1px solid var(--border);">${l}</div>`).join('') || 'No audit entries.';
+  const tcAdmin = document.getElementById('adminTenCodesTable');
+  if (tcAdmin) tcAdmin.innerHTML = state.tenCodes.map((t, i) => `<tr><td><strong>${t.code}</strong></td><td>${t.meaning}</td><td><button class="btn-danger" style="padding:2px 6px;" onclick="removeTenCode(${i})">X</button></td></tr>`).join('');
+  const tcMdt = document.getElementById('mdtTenCodesTable');
+  if (tcMdt) tcMdt.innerHTML = state.tenCodes.map(t => `<tr><td><strong>${t.code}</strong></td><td>${t.meaning}</td></tr>`).join('');
+
+  if (document.getElementById('subReqCount')) document.getElementById('subReqCount').textContent = state.subRequests.length;
+  const subTb = document.getElementById('subRequestsTable');
+  if (subTb) {
+    subTb.innerHTML = state.subRequests.map(r => `<tr><td><strong>${r.officerName}</strong> (${r.callsign})</td><td>${r.dept}</td><td><span class="tag tag-sub">${r.sub}</span></td><td>${r.notes||''}</td><td><button class="btn-success" style="padding:4px 8px;" onclick="decideSubdivision('${r.id}',true)">Approve</button> <button class="btn-danger" style="padding:4px 8px;" onclick="decideSubdivision('${r.id}',false)">Deny</button></td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted)">No pending requests.</td></tr>';
+  }
+  const mySubBox = document.getElementById('mySubdivBox');
+  if (mySubBox && currentSession) {
+    const prof = state.citizens.find(c => c.name.toLowerCase() === currentSession.name.toLowerCase());
+    const subs = (prof && prof.subdivisions && prof.subdivisions.length) ? prof.subdivisions.map(s => `<span class="tag tag-sub">${s}</span>`).join(' ') : 'None yet';
+    mySubBox.innerHTML = `<strong>Approved Subdivisions:</strong><div style="margin-top:6px;">${subs}</div>`;
+  }
+
+  const canCmd = isSupervisorOrCmd();
+  const isDisp = currentSession && currentSession.role === 'DISPATCH';
+  const callsTb = document.getElementById('callsTable');
+  if (callsTb) {
+    callsTb.innerHTML = state.calls.map(c => {
+      const isPend = c.status === 'PENDING 911';
+      const ansBtn = (isPend && (isDisp || canCmd)) ? `<button class="btn-success" style="padding:3px 6px;" onclick="answerPending911(${c.id})">Answer 911</button> ` : '';
+      const attBtn = !isPend ? `<button class="btn-primary" style="padding:3px 6px;" onclick="assignSelf(${c.id},'10-97 En Route')">10-97</button> <button class="btn-warn" style="padding:3px 6px;" onclick="assignSelf(${c.id},'10-23 On Scene')">10-23</button> ` : '';
+      return `<tr><td>#${c.id}</td><td><span class="tag ${isPend?'tag-felony':'tag-inf'}">${c.status||'ACTIVE'}</span><br><small>${c.priority}</small></td><td><strong>${c.title}</strong><br><small style="color:var(--muted)">${c.desc||''}</small></td><td>${c.loc}</td><td>${c.assigned.join(', ')||'None'}</td><td>${ansBtn}${attBtn}<button class="btn-ghost" style="padding:3px 6px;" onclick="closeCall(${c.id})">Clear</button></td></tr>`;
+    }).join('') || '<tr><td colspan="6" style="color:var(--muted)">No active calls.</td></tr>';
+  }
+
+  const unitsTb = document.getElementById('unitsTable');
+  if (unitsTb) {
+    unitsTb.innerHTML = state.units.map(u => `<tr><td><strong>${u.dept}</strong></td><td>${u.callsign} (${u.name})<br>${(u.subdivisions||[]).map(s=>`<span class="tag tag-sub">${s}</span>`).join(' ')}</td><td>${u.status}</td><td>${canCmd?`<button class="btn-danger" style="padding:2px 6px;" onclick="forceClearUnit('${u.id}')">Clear</button>`:''}</td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted)">No units on duty.</td></tr>';
+  }
+  const warRow = (b) => {
+    const isPend = b.type === 'PENDING WARRANT';
+    const isAct = b.type === 'ACTIVE SIGNED WARRANT';
+    const signBtn = (isPend && canCmd) ? `<button class="btn-success" style="padding:3px 6px;" onclick="approveWarrant('${b.id}')">Sign</button> ` : '';
+    const srvBtn = (isAct && currentSession && currentSession.role === 'LEO') ? `<button class="btn-warn" style="padding:3px 6px;" onclick="serveWarrant('${b.id}')">Serve/Clear</button> ` : '';
+    return `<tr><td><span class="tag ${isPend?'tag-misd':isAct?'tag-felony':'tag-inf'}">${b.type}</span></td><td><strong>${b.subject}</strong></td><td>${b.charges||''}<br><small style="color:var(--muted)">${b.details}</small></td><td>${signBtn}${srvBtn}<button class="btn-primary" style="padding:3px 6px;" onclick="openWarrantForm('${b.id}')">Form</button> <button class="btn-ghost" style="padding:3px 6px;" onclick="removeBolo('${b.id}')">X</button></td></tr>`;
+  };
+  if (document.getElementById('bolosTable')) document.getElementById('bolosTable').innerHTML = state.bolos.map(warRow).join('') || '<tr><td colspan="4" style="color:var(--muted)">None active.</td></tr>';
+  const pendWar = state.bolos.filter(b => b.type === 'PENDING WARRANT');
+  if (document.getElementById('dhWarrantCount')) document.getElementById('dhWarrantCount').textContent = pendWar.length;
+  if (document.getElementById('dhWarrantsTable')) document.getElementById('dhWarrantsTable').innerHTML = pendWar.map(warRow).join('') || '<tr><td colspan="4" style="color:var(--muted)">No pending warrants.</td></tr>';
+
+  if (document.getElementById('arrestsTable')) document.getElementById('arrestsTable').innerHTML = state.arrests.map(a => `<tr><td>${a.time}</td><td><strong>${a.suspect}</strong></td><td>${a.charges}</td><td>${a.penalty}</td><td><button class="btn-primary" style="padding:3px 7px;" onclick="openArrestForm('${a.id}')">📄 Form</button></td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted)">No records.</td></tr>';
+  if (document.getElementById('impoundTable')) document.getElementById('impoundTable').innerHTML = state.impounds.map(i => `<tr><td><strong>${i.plate}</strong></td><td>${i.model}</td><td>${i.hold} ($${i.fee})</td><td>${i.by}</td><td><button class="btn-success" style="padding:3px 6px;" onclick="releaseImpound('${i.id}')">Release</button></td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted)">Lot empty.</td></tr>';
+  if (document.getElementById('fireReportsTable')) document.getElementById('fireReportsTable').innerHTML = state.fireReports.map(f => `<tr><td>${f.time}</td><td><strong>${f.patient}</strong></td><td>${f.injuries} → ${f.hospital}</td><td><button class="btn-primary" style="padding:3px 7px;" onclick="openFireForm('${f.id}')">📄 ePCR</button></td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted)">No reports.</td></tr>';
+
+  if (currentUser) {
+    const myCits = state.citizens.filter(c => c.ownerUserId === currentUser.id);
+    const ownerSel = document.getElementById('assetOwnerSelect');
+    if (ownerSel) ownerSel.innerHTML = myCits.map(c => `<option value="${c.name}">${c.name}</option>`).join('') || '<option value="">Create a character first</option>';
+    const myCivBox = document.getElementById('myCivList');
+    if (myCivBox) {
+      myCivBox.innerHTML = myCits.map(c => {
+        const myWars = state.bolos.filter(b => b.subject.toLowerCase() === c.name.toLowerCase() && b.type.includes('WARRANT'));
+        const suspBtns = ['dl','cwl','pilot','fwc'].filter(f => c[f] && c[f].includes('Suspended')).map(f => `<button class="btn-warn" style="padding:2px 6px; font-size:0.72rem;" onclick="requestLicenseReinstatement('${c.name}','${f}')">Request ${f.toUpperCase()} Back</button>`).join(' ');
+        const payBtn = (c.unpaidFines > 0) ? `<button class="btn-success" style="padding:2px 6px; font-size:0.72rem;" onclick="payMyFines('${c.name}')">💵 Pay Fines ($${c.unpaidFines.toLocaleString()})</button>` : '';
+        return `<div style="padding:8px; border-bottom:1px solid var(--border); background:#0f172a; margin-bottom:6px; border-radius:6px;">
+          <div style="display:flex; justify-content:space-between;"><strong>${c.name}</strong> (${c.roleType})<div><button class="btn-primary" style="padding:2px 6px; font-size:0.72rem;" onclick="editMyCiv('${c.name}')">✏️ Edit</button> <button class="btn-danger" style="padding:2px 6px; font-size:0.72rem;" onclick="deleteMyCiv('${c.name}')">🗑️ Delete</button></div></div>
+          <small style="color:var(--muted)">DL: ${c.dl} | CWL: ${c.cwl} | Fines: $${(c.unpaidFines||0).toLocaleString()}</small>
+          ${myWars.length ? `<div style="color:#fca5a5; font-size:0.76rem; margin-top:3px;">🚨 Active Warrant on File (${myWars.length})</div>` : ''}
+          <div style="margin-top:5px; display:flex; gap:4px; flex-wrap:wrap;">${payBtn}${suspBtns}</div>
+        </div>`;
+      }).join('') || '<small style="color:var(--muted)">No characters created yet.</small>';
+    }
+    const myNames = myCits.map(c => c.name.toLowerCase());
+    const myAstBox = document.getElementById('myAssetsList');
+    if (myAstBox) {
+      myAstBox.innerHTML = state.assets.filter(a => myNames.includes(a.owner.toLowerCase())).map(a => `<div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid var(--border); font-size:0.8rem;"><span><strong>[${a.id}]</strong> ${a.model} (${a.type} — ${a.owner})</span><button class="btn-danger" style="padding:2px 6px;" onclick="removeAsset('${a.aid}')">Remove</button></div>`).join('') || '<small style="color:var(--muted)">No assets registered.</small>';
+    }
+  }
+  renderPenalCode(); renderLookup(); renderPermLeaderboard('LEO');
+}
+
+function renderAdminUsers() {
+  const q = (document.getElementById('adminUserSearch')?.value || '').trim().toLowerCase();
+  const tb = document.getElementById('usersTable'); if (!tb) return;
+  const list = state.users.filter(u => u.status === 'APPROVED' && !u.kicked && (!q || u.gamertag.toLowerCase().includes(q) || u.discord.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)));
+  tb.innerHTML = list.map(u => `<tr><td><strong>${u.gamertag}</strong><br><small style="color:var(--muted)">${u.discord}</small></td><td>${u.isAdmin?'<span class="tag tag-felony">Admin</span>':''} ${u.isDeptHead?`<span class="tag tag-sub">Dept Head (${u.deptHeadOf})</span>`:''}</td><td class="perm-checks"><label><input type="checkbox" ${u.perms.civ?'checked':''} onchange="toggleUserPerm('${u.id}','civ')">Civ</label><label><input type="checkbox" ${u.perms.fire?'checked':''} onchange="toggleUserPerm('${u.id}','fire')">Fire</label><label><input type="checkbox" ${u.perms.dispatch?'checked':''} onchange="toggleUserPerm('${u.id}','dispatch')">Disp</label><label><input type="checkbox" ${u.perms.leo?'checked':''} onchange="toggleUserPerm('${u.id}','leo')">LEO</label></td><td><button class="btn-purple" style="padding:3px 6px;" onclick="toggleUserPerm('${u.id}','isDeptHead')">Dept Head</button> <button class="btn-gold" style="padding:3px 6px;" onclick="toggleUserPerm('${u.id}','isAdmin')">Admin</button> <button class="btn-danger" style="padding:3px 6px;" onclick="kickUser('${u.id}')">Kick</button></td></tr>`).join('') || '<tr><td colspan="4">No members found.</td></tr>';
+}
+
+function renderWriteUps() {
+  const q = (document.getElementById('wuSearch')?.value || '').trim().toLowerCase();
+  const box = document.getElementById('writeUpsList'); if (!box) return;
+  box.innerHTML = state.writeUps.filter(w => !q || w.target.toLowerCase().includes(q)).map(w => `<div style="padding:6px; border-bottom:1px solid var(--border);"><strong>${w.target} — ${w.severity}</strong><br><small>${w.reason}: ${w.notes} (${w.issuedBy})</small> <button class="btn-danger" style="padding:2px 6px;" onclick="removeWriteUp('${w.id}')">X</button></div>`).join('') || 'No write-ups.';
+}
+
+setInterval(() => { loadState(); }, 15000);
+loadState();
+</script>
+</body>
+</html>
