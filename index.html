@@ -970,6 +970,7 @@ function startLiveStream() {
     es.addEventListener('patch', handleStream);
   } catch (e) { console.warn('Stream fallback:', e); }
 }
+  async function saveState() {
   localStorage.setItem('esrp_cad_v4', JSON.stringify(state));
   try {
     const res = await fetch(`${FIREBASE_URL}/esrp_state.json`, {
