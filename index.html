@@ -2032,7 +2032,7 @@ function renderWriteUps() {
   box.innerHTML = state.writeUps.filter(w => !q || w.target.toLowerCase().includes(q)).map(w => `<div style="padding:6px; border-bottom:1px solid var(--border);"><strong>${w.target} — ${w.severity}</strong><br><small>${w.reason}: ${w.notes} (${w.issuedBy})</small> <button class="btn-danger" style="padding:2px 6px;" onclick="removeWriteUp('${w.id}')">X</button></div>`).join('') || 'No write-ups.';
 }
 
-setInterval(() => { loadState(); }, 15000);
+setInterval(() => { if (!document.hidden) loadState(); }, 15000);
 loadState();
 </script>
 </body>
