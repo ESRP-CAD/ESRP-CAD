@@ -531,6 +531,7 @@
         <button type="button" class="btn-primary" style="padding:5px 8px;" onclick="playTone('call')">Test New Call</button>
         <button type="button" class="btn-success" style="padding:5px 8px;" onclick="playTone('attach')">Test Attach</button>
         <button type="button" class="btn-purple" style="padding:5px 8px;" onclick="playTone('backup')">Test Backup</button>
+        <button type="button" class="btn-danger" style="padding:5px 8px;" onclick="playTone('firedrop')">Test Fire/EMS Tone Drop</button>
       </div>
     </div>
     <div class="card">
@@ -868,6 +869,10 @@ function playTone(type) {
       tone(1000, 0.09, 0.085, 'square', 0.20);
       tone(1500, 0.18, 0.085, 'square', 0.20);
       tone(2000, 0.27, 0.22, 'sine', 0.24);
+      } else if (type === 'firedrop') {
+  // Authentic Motorola Minitor VI / Quick-Call II Fire & EMS Station Tone Drop (584.8 Hz -> 855.5 Hz)
+  tone(584.8, 0, 0.95, 'sine', 0.26);
+  tone(855.5, 0.95, 2.20, 'sine', 0.28);
     } else if (type === 'submit') {
       // Motorola Single Confirmation Beep (1600 Hz)
       tone(1600, 0, 0.06, 'sine', 0.18);
@@ -935,9 +940,17 @@ function checkIncomingAudioAlerts() {
   if (state.panicAlert && state.panicAlert.id !== lastAlertIds.panic) { lastAlertIds.panic = state.panicAlert.id; playTone('panic'); }
   if (state.signal100 && !lastAlertIds.sig100) { playTone('sig100'); }
   lastAlertIds.sig100 = !!state.signal100;
-  if (state.backupAlert && state.backupAlert.id !== lastAlertIds.backup) { lastAlertIds.backup = state.backupAlert.id; playTone('backup'); }
-  if (lastAlertIds.callCount >= 0 && state.calls.length > lastAlertIds.callCount) { playTone('call'); }
+  if (state.backupAlert && state.backupAlert.id !== lastAlertIds.backup) {
+    lastAlertIds.backup = state.backupAlert.id;
+    playTone(state.backupAlert.type === 'FIRE' ? 'firedrop' : 'backup');
+  }
+  if (lastAlertIds.callCount >= 0 && state.calls.length > lastAlertIds.callCount) {
+    const newest = state.calls[0] || {};
+    const isFire = newest.dept === 'FIRE' || /fire|ems|medic|rescue|injury|mvc|crash|burn|cardiac|overdose/i.test(newest.title + ' ' + newest.desc);
+    playTone(isFire ? 'firedrop' : 'call');
+  }
   lastAlertIds.callCount = state.calls.length;
+
 }
 function applyIncomingState(data) {
   if (data) {
