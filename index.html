@@ -869,10 +869,15 @@ function playTone(type) {
       tone(1000, 0.09, 0.085, 'square', 0.20);
       tone(1500, 0.18, 0.085, 'square', 0.20);
       tone(2000, 0.27, 0.22, 'sine', 0.24);
-      } else if (type === 'firedrop') {
-  // Authentic Motorola Minitor VI / Quick-Call II Fire & EMS Station Tone Drop (584.8 Hz -> 855.5 Hz)
-  tone(584.8, 0, 0.95, 'sine', 0.26);
-  tone(855.5, 0.95, 2.20, 'sine', 0.28);
+    } else if (type === 'firedrop') {
+      // Authentic Fire/EMS 2-Tone Drop + Classic Firehouse "Bee-Doo-Bee-Doo" Hi-Lo Alert
+      tone(584.8, 0, 0.75, 'sine', 0.26);
+      tone(855.5, 0.75, 1.35, 'sine', 0.28);
+      for (let i = 0; i < 4; i++) {
+        tone(980, 2.15 + i * 0.36, 0.17, 'triangle', 0.26);
+        tone(740, 2.33 + i * 0.36, 0.17, 'triangle', 0.26);
+      }
+
     } else if (type === 'submit') {
       // Motorola Single Confirmation Beep (1600 Hz)
       tone(1600, 0, 0.06, 'sine', 0.18);
