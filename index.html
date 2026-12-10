@@ -1880,20 +1880,42 @@ async function submitArrest() {
   const jail = document.getElementById('arrJail').value.trim();
   const bail = document.getElementById('arrBail').value;
   const licAction = document.getElementById('arrLicAction').value;
-  const notes = document.getElementById('arrNotes').value.trim();
-  if (!suspect || !selectedCharges.length) return alert('Enter Suspect Name and at least 1 Florida Statute charge.');
+  let notes = document.getElementById('arrNotes').value.trim();
+  if (!suspect) return alert('Enter Suspect Name.');
   const cit = state.citizens.find(c => c.name.toLowerCase() === suspect.toLowerCase());
   if (!cit) return alert('Suspect must be a registered Citizen character.');
+
+  const activeWarrants = type === 'Arrest Report'
+    ? state.bolos.filter(b => b.subject.toLowerCase() === cit.name.toLowerCase())
+    : [];
+
+  if (!selectedCharges.length && !activeWarrants.length) {
+    return alert('Add at least 1 Florida Statute charge (or select a suspect with an active warrant).');
+  }
+
   if (licAction !== 'None') cit[licAction] = 'Suspended / Revoked';
   const id = 'LE-' + Math.floor(1000 + Math.random() * 9000);
-  const chargesStr = selectedCharges.map(c => `${c.code} ${c.name}`).join(', ');
+  let chargesStr = selectedCharges.map(c => `${c.code} ${c.name}`).join(', ');
+
+  if (activeWarrants.length) {
+    const warrantSummary = activeWarrants.map(w => `[WARRANT SERVED #${w.id}: ${w.charges}]`).join(', ');
+    chargesStr = chargesStr ? `${chargesStr} | ${warrantSummary}` : warrantSummary;
+    const warrantNote = `Executed & cleared active warrant(s): ` + activeWarrants.map(w => `#${w.id} (${w.type} — ${w.charges}; Issued by ${w.issuer||'Court'})`).join('; ');
+    notes = notes ? `${notes}\n\n${warrantNote}` : warrantNote;
+    state.bolos = state.bolos.filter(b => b.subject.toLowerCase() !== cit.name.toLowerCase());
+    logAudit(`Warrant(s) for ${cit.name} served & attached to ${id}`);
+  }
+
   state.arrests.unshift({ id, time: new Date().toLocaleTimeString(), type, suspect: cit.name, dob: dob || cit.dob, charges: chargesStr, fine, jail, bail, notes, officer: currentSession ? `${currentSession.callsign} (${currentSession.charName})` : currentUser.gamertag });
   if (currentSession) awardPoints(id, currentSession.actorName, currentSession.role, type, 2);
   selectedCharges = []; updateSelectedChargesUI();
   ['arrSuspect','arrDob','arrNotes'].forEach(x => document.getElementById(x).value = '');
   await saveState();
-  showToast(`✅ ${id} Certified & Filed (+2 Pts)`);
+  showToast(activeWarrants.length
+    ? `✅ ${id} Filed + ${activeWarrants.length} Warrant(s) Served & Attached (+2 Pts)`
+    : `✅ ${id} Certified & Filed (+2 Pts)`);
 }
+
 async function createBolo() {
   const type = document.getElementById('boloType').value;
   const subject = document.getElementById('boloSubject').value.trim();
