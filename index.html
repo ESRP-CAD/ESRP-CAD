@@ -1590,8 +1590,6 @@ async function enterMdt(role) {
       b.classList.toggle('hidden', role === 'TOW' || (oc.includes('tabFireReport') && role !== 'FIRE'));
     }
   });
-
-  });
   document.getElementById('dispatchCreateCard').classList.toggle('hidden', role !== 'DISPATCH' && !currentUser.isMainOps && !currentUser.isStaff);
   document.getElementById('sig100Btn').classList.toggle('hidden', role !== 'DISPATCH' && !currentUser.isDeptHead && !currentUser.isStaff && !currentUser.isMainOps);
   document.getElementById('supAlertSender').classList.toggle('hidden', !currentUser.isDeptHead && !currentUser.isStaff && !currentUser.isMainOps && !(currentUser.subdivisions || []).includes('Supervisor / Command'));
