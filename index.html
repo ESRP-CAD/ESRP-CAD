@@ -154,6 +154,41 @@
     .paper-form .ac-item { border-bottom: 1px solid #cbd5e1; color: #0f172a; }
     .paper-form .ac-item:hover { background: #e2e8f0; }
     .paper-form .of-box { background: #ffffff !important; border: 1.5px solid #0f172a !important; color: #0f172a !important; }
+      /* FLORIDA / STATE OF LEONIDA DRIVER LICENSE CARD */
+    .fl-dl-card {
+      background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 55%, #fef3c7 100%);
+      color: #0f172a;
+      border: 2px solid #0284c7;
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+      font-family: Arial, Helvetica, sans-serif;
+      position: relative;
+      overflow: hidden;
+    }
+    .fl-dl-top {
+      background: linear-gradient(90deg, #0369a1, #0d9488);
+      color: #ffffff;
+      margin: -12px -14px 10px -14px;
+      padding: 6px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #f59e0b;
+    }
+    .fl-dl-body { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: start; }
+    .fl-dl-photo {
+      width: 84px; height: 102px;
+      background: linear-gradient(180deg, #bae6fd, #7dd3fc);
+      border: 1.5px solid #0369a1;
+      border-radius: 6px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #0369a1; font-weight: 800; font-size: 0.65rem; text-align: center;
+    }
+    .fl-dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; font-size: 0.78rem; }
+    .fl-dl-field small { display: block; font-size: 0.62rem; font-weight: 800; color: #0369a1; text-transform: uppercase; letter-spacing: 0.4px; }
+    .fl-dl-field strong { color: #0f172a; font-size: 0.84rem; }
+    .fl-dl-sig { font-family: 'Brush Script MT', Georgia, cursive; font-style: italic; font-size: 1.05rem; color: #1e293b; border-top: 1px solid #94a3b8; margin-top: 6px; padding-top: 3px; display: flex; justify-content: space-between; align-items: center; }
   </style>
 </head>
 <body>
@@ -1642,31 +1677,128 @@ function selectCitAC(inputId, listId, name, dob) {
   if (inputId === 'arrSuspect' && dob) document.getElementById('arrDob').value = dob;
 }
 
+let _ncicTimer = null, _lastSpokenNcic = '';
+function speakNcicAlert(flags) {
+  if (audioMuted || !flags.length) return;
+  playTone(flags.includes('Wanted') ? 'panic' : 'attach');
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance('NCIC Alert. ' + flags.join('. '));
+    u.rate = 1.05;
+    u.pitch = 0.95;
+    setTimeout(() => window.speechSynthesis.speak(u), 280);
+  }
+}
+
+function quickNcicLookup(term) {
+  const inp = document.getElementById('lookupQuery');
+  inp.value = term;
+  _lastSpokenNcic = '';
+  renderLookup();
+}
+
+function quickCiteCitizen(name, dob) {
+  document.getElementById('arrSuspect').value = name;
+  document.getElementById('arrDob').value = dob || '';
+  const btn = [...document.querySelectorAll('#mdtTabs .tab-btn')].find(b => b.textContent.includes('Arrest'));
+  showTab('tabArrest', btn);
+  showToast(`📝 Loaded ${name} into Form LE-104`);
+}
+
+function makeFlDlNum(name) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = ((h << 5) - h) + name.charCodeAt(i);
+  const n = Math.abs(h).toString().padStart(9, '4');
+  return `${(name[0]||'L').toUpperCase()}${n.slice(0,3)}-${n.slice(3,6)}-${n.slice(6,8)}-${n.slice(0,3)}-0`;
+}
+
 function renderLookup() {
   const q = document.getElementById('lookupQuery').value.trim().toLowerCase();
   const box = document.getElementById('lookupResults');
   const hitBox = document.getElementById('boloHitAlert');
-  if (!q) { box.innerHTML = 'Type a registered name, plate, or serial number to search.'; hitBox.classList.add('hidden'); return; }
+  if (!q) { box.innerHTML = 'Type a registered name, plate, or serial number to search.'; hitBox.classList.add('hidden'); _lastSpokenNcic = ''; return; }
 
   const boloHits = state.bolos.filter(b => b.subject.toLowerCase().includes(q) || (b.charges||'').toLowerCase().includes(q));
   if (boloHits.length) {
     hitBox.classList.remove('hidden');
-    hitBox.innerHTML = `🚨 ACTIVE BOLO / WARRANT HIT (${boloHits.length}): ` + boloHits.map(b => `[${b.type}] ${b.subject} — ${b.charges}`).join(' | ');
+    hitBox.innerHTML = `🚨 ACTIVE BOLO / WARRANT HIT (${boloHits.length}): ` + boloHits.map(b => `[${b.type}] ${b.subject} — ${b.charges} <button class="btn-ghost" style="padding:2px 6px; margin-left:6px;" onclick="viewOfficialForm('WARRANT','${b.id}')">View Warrant</button>`).join(' | ');
   } else hitBox.classList.add('hidden');
 
   const cits = state.citizens.filter(c => c.name.toLowerCase().includes(q));
   const asts = state.assets.filter(a => a.identifier.toLowerCase().includes(q) || a.ownerName.toLowerCase().includes(q) || a.model.toLowerCase().includes(q));
+
+  clearTimeout(_ncicTimer);
+  _ncicTimer = setTimeout(() => {
+    const key = q + '|' + cits.map(c => c.id).join(',');
+    if (key === _lastSpokenNcic) return;
+    const flags = [];
+    if (boloHits.length) flags.push('Wanted');
+    if (cits.some(c => c.cwl === 'Valid CWL')) flags.push('Concealed weapons permit');
+    if (cits.some(c => c.dl && c.dl !== 'Valid')) flags.push('Suspended driver license');
+    if (flags.length) { _lastSpokenNcic = key; speakNcicAlert(flags); }
+  }, 550);
+
   let html = '';
   cits.forEach(c => {
+    const ownedAssets = state.assets.filter(a => a.ownerName.toLowerCase() === c.name.toLowerCase());
     const priors = state.arrests.filter(a => a.suspect.toLowerCase() === c.name.toLowerCase());
-    html += `<div class="card" style="margin-bottom:8px;"><strong>🪪 ${c.name}</strong> (DOB: ${c.dob}) • DL: <span class="tag ${c.dl==='Valid'?'tag-ok':'tag-felony'}">${c.dl}</span> • CWL: <span class="tag tag-inf">${c.cwl}</span><br><small>Pilot/Boat: ${c.pilot} | FWC: ${c.fwc} | Medical: ${c.medCond||'None'} | MMUR: ${c.mmj||'None'}</small><br><small>Prior Records: ${priors.length ? priors.map(p => p.charges).join('; ') : 'Clean Record'}</small></div>`;
+    const citBolos = state.bolos.filter(b => b.subject.toLowerCase() === c.name.toLowerCase());
+    const dlOk = c.dl === 'Valid';
+    const hasCcw = c.cwl === 'Valid CWL';
+
+    html += `<div class="card" style="border:1.5px solid #0284c7; margin-bottom:12px;">
+      <div class="grid-2" style="align-items:start;">
+        <div class="fl-dl-card">
+          <div class="fl-dl-top">
+            <div><strong style="font-size:0.95rem; letter-spacing:0.8px;">FLORIDA • STATE OF LEONIDA</strong><br><small style="font-size:0.65rem; opacity:0.9;">DRIVER LICENSE • CLASS E</small></div>
+            <span style="background:${dlOk?'#16a34a':'#dc2626'}; color:#fff; font-weight:800; font-size:0.7rem; padding:3px 8px; border-radius:4px;">${c.dl.toUpperCase()}</span>
+          </div>
+          <div class="fl-dl-body">
+            <div class="fl-dl-photo"><span style="font-size:2.2rem;">👤</span>FL DMV<br>VERIFIED</div>
+            <div class="fl-dl-grid">
+              <div class="fl-dl-field"><small>DL Number</small><strong style="color:#b91c1c;">${makeFlDlNum(c.name)}</strong></div>
+              <div class="fl-dl-field"><small>Date of Birth</small><strong>${c.dob||'N/A'}</strong></div>
+              <div class="fl-dl-field" style="grid-column:span 2;"><small>Full Legal Name</small><strong style="font-size:0.95rem;">${c.name.toUpperCase()}</strong></div>
+              <div class="fl-dl-field"><small>Concealed Weapon (CWL)</small><strong style="color:${hasCcw?'#b45309':'#475569'};">${c.cwl||'None'}</strong></div>
+              <div class="fl-dl-field"><small>Endorsements</small><strong>${c.pilot||'None'} / FWC: ${c.fwc||'None'}</strong></div>
+              <div class="fl-dl-field" style="grid-column:span 2;"><small>Medical / MMUR Alerts</small><strong>${c.medCond||'None'} ${c.mmj && c.mmj!=='None' ? '• 🌿 '+c.mmj : ''}</strong></div>
+            </div>
+          </div>
+          <div class="fl-dl-sig"><span>${c.name}</span><small style="font-family:Arial; font-style:normal; font-size:0.65rem; color:#475569;">UNPAID FINES: $${(c.fines||0).toLocaleString()}</small></div>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="color:#93c5fd;">🗂️ FCIC / NCIC DOSSIER</strong>
+            <button class="btn-danger" style="padding:4px 9px; font-size:0.76rem;" onclick="quickCiteCitizen('${c.name.replace(/'/g,"\\'")}','${c.dob||''}')">📝 Cite / Arrest</button>
+          </div>
+          <div class="of-box" style="margin-bottom:8px;">
+            <label style="margin-top:0;">🚗 Registered Vehicles, Vessels & Firearms (${ownedAssets.length})</label>
+            ${ownedAssets.length ? ownedAssets.map(a => {
+              const imp = state.impounds.find(i => i.plate.toLowerCase() === a.identifier.toLowerCase());
+              const vehBolo = state.bolos.find(b => b.subject.toLowerCase().includes(a.identifier.toLowerCase()));
+              return `<div style="padding:5px 0; border-bottom:1px solid var(--border); font-size:0.82rem; display:flex; justify-content:space-between; align-items:center;"><span><strong>${a.type}:</strong> ${a.model} • <span class="tag tag-inf">${a.identifier}</span></span><span>${imp?'<span class="tag tag-felony">IMPOUNDED</span>':''} ${vehBolo?'<span class="tag tag-felony">BOLO</span>':''}</span></div>`;
+            }).join('') : '<small style="color:var(--muted);">No registered vehicles or firearms on file.</small>'}
+          </div>
+          <div class="of-box">
+            <label style="margin-top:0;">⚖️ Warrants & Prior Criminal / Traffic History (${citBolos.length + priors.length})</label>
+            ${citBolos.map(b => `<div style="color:#fca5a5; font-size:0.82rem; margin-bottom:4px;">🚨 <strong>[${b.type}]</strong> ${b.charges} <button class="btn-ghost" style="padding:1px 5px;" onclick="viewOfficialForm('WARRANT','${b.id}')">Form</button></div>`).join('')}
+            ${priors.length ? priors.map(p => `<div style="font-size:0.8rem; padding:3px 0; border-bottom:1px solid var(--border);">• [${p.type}] ${p.charges} ($${p.fine}) <button class="btn-ghost" style="padding:1px 5px;" onclick="viewOfficialForm('ARREST','${p.id}')">Form</button></div>`).join('') : (!citBolos.length ? '<small style="color:#86efac;">✓ Clean NCIC Criminal & Traffic Record</small>' : '')}
+          </div>
+        </div>
+      </div>
+    </div>`;
   });
-  asts.forEach(a => {
+
+  const extraAsts = asts.filter(a => !cits.some(c => c.name.toLowerCase() === a.ownerName.toLowerCase()));
+  extraAsts.forEach(a => {
     const imp = state.impounds.find(i => i.plate.toLowerCase() === a.identifier.toLowerCase());
-    html += `<div class="card" style="margin-bottom:8px;"><strong>🔑 ${a.type}: ${a.model}</strong> • ID/Plate: <span class="tag tag-inf">${a.identifier}</span> • Owner: <strong>${a.ownerName}</strong> ${imp ? '<span class="tag tag-felony">IMPOUNDED</span>' : ''}</div>`;
+    html += `<div class="card" style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;"><div><strong>🔑 ${a.type}: ${a.model}</strong> • ID/Plate: <span class="tag tag-inf">${a.identifier}</span> • Registered Owner: <strong>${a.ownerName}</strong> ${imp ? '<span class="tag tag-felony">IMPOUNDED</span>' : ''}</div><button class="btn-primary" style="padding:4px 9px; font-size:0.76rem;" onclick="quickNcicLookup('${a.ownerName.replace(/'/g,"\\'")}')">🪪 Run Owner DL</button></div>`;
   });
+
   box.innerHTML = html || 'No matching NCIC records found.';
 }
+
 
 function renderPenalCode() {
   const q = document.getElementById('penalSearch').value.trim().toLowerCase();
