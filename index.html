@@ -286,7 +286,8 @@
         <label>Call Type</label><input id="callTitle" placeholder="e.g. Armed Robbery / MVC">
         <label>Location / Postal</label><input id="callLoc" placeholder="e.g. Postal 304 / Ocean Dr">
         <label>Priority</label><select id="callPriority"><option>Priority 1 (Emergency)</option><option>Priority 2 (Urgent)</option><option>Priority 3 (Routine)</option></select>
-        <label>Assign Units</label><input id="callAssign" placeholder="e.g. 1A-12, Rescue 1">
+        <label>Assign Units</label><div id="callAssignCheckboxes" class="perm-checks" style="margin-bottom:6px; background:#0f172a; padding:6px; border-radius:6px; border:1px solid var(--border);"><small style="color:var(--muted);">No units on duty.</small></div>
+
         <label>Notes</label><textarea id="callDesc" rows="2"></textarea>
         <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="createCall()">Dispatch Call</button>
       </div>
@@ -1390,18 +1391,32 @@ async function createCall() {
   const title = document.getElementById('callTitle').value.trim();
   const loc = document.getElementById('callLoc').value.trim();
   const priority = document.getElementById('callPriority').value;
-  const assignRaw = document.getElementById('callAssign').value.trim();
+  const units = [...document.querySelectorAll('.disp-create-unit-cb:checked')].map(cb => cb.value);
   const desc = document.getElementById('callDesc').value.trim();
   if (!title || !loc) return alert('Enter Call Type and Location.');
   const id = 'CAD-' + Math.floor(100 + Math.random() * 900);
-  const units = assignRaw ? assignRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
   state.calls.unshift({ id, status: 'ACTIVE', title, loc, priority, units, desc, time: new Date().toLocaleTimeString(), dept: 'DISPATCH' });
+  units.forEach(cs => { const u = state.units.find(x => x.callsign === cs); if (u) u.status = '10-97 En Route'; });
   if (currentSession) awardPoints(id, currentSession.actorName, currentSession.role, 'Dispatch Call', 1);
   if (currentSession && units.includes(currentSession.callsign)) playTone('attach');
-  ['callTitle','callLoc','callAssign','callDesc'].forEach(x => document.getElementById(x).value = '');
+  ['callTitle','callLoc','callDesc'].forEach(x => document.getElementById(x).value = '');
   await saveState();
   showToast(`📞 Dispatched ${id} (+1 Pt)`);
 }
+
+async function dispatchAssignUnit(callId, callsign) {
+  if (!callsign) return;
+  const c = state.calls.find(x => x.id === callId);
+  if (!c) return;
+  if (!c.units) c.units = [];
+  if (!c.units.includes(callsign)) c.units.push(callsign);
+  if (c.status === 'PENDING 911') c.status = 'ACTIVE';
+  const u = state.units.find(x => x.callsign === callsign);
+  if (u) u.status = '10-97 En Route';
+  await saveState();
+  showToast(`🎧 Assigned ${callsign} to ${callId}`);
+}
+
 
 async function answer911Call(callId) {
   const c = state.calls.find(x => x.id === callId);
@@ -2007,6 +2022,8 @@ function renderAll() {
     <td>${(c.units||[]).join(', ')||'None'}</td>
     <td>
       ${c.status==='PENDING 911' ? `<button class="btn-warn" style="padding:3px 7px;" onclick="answer911Call('${c.id}')">Answer 911</button>` : `<button class="btn-primary" style="padding:3px 7px;" onclick="attachToCall('${c.id}')">Attach</button>`}
+            ${(currentSession && (currentSession.role === 'DISPATCH' || currentUser.isMainOps || currentUser.isStaff)) ? `<select style="width:auto; padding:3px 6px; font-size:0.76rem;" onchange="dispatchAssignUnit('${c.id}', this.value); this.value='';"><option value="">+ Assign Unit</option>${state.units.filter(u => u.role !== 'DISPATCH').map(u => `<option value="${u.callsign}">${u.callsign} (${u.dept})</option>`).join('')}</select>` : ''}
+
       <button class="btn-ghost" style="padding:3px 7px;" onclick="archiveCall('${c.id}')">📁 Archive</button>
     </td></tr>`).join('');
 
@@ -2020,6 +2037,11 @@ function renderAll() {
   }
 
   document.getElementById('unitsTable').innerHTML = state.units.map(u => `<tr><td>${u.dept}</td><td><strong>${u.callsign}</strong> (${u.name})<br>${(u.subs||[]).map(s=>`<span class="tag tag-sub">${s}</span>`).join(' ')}</td><td><span class="tag tag-inf">${u.status}</span></td><td>${u.role}</td></tr>`).join('');
+    const activeFieldUnits = state.units.filter(u => u.role !== 'DISPATCH');
+  document.getElementById('callAssignCheckboxes').innerHTML = activeFieldUnits.length
+    ? activeFieldUnits.map(u => `<label><input type="checkbox" class="disp-create-unit-cb" value="${u.callsign}"> ${u.callsign} (${u.dept})</label>`).join('')
+    : '<small style="color:var(--muted);">No LEO or Fire/EMS units on duty.</small>';
+
   document.getElementById('arrestsTable').innerHTML = state.arrests.slice(0, 15).map(a => `<tr><td>${a.time}</td><td><strong>${a.suspect}</strong></td><td>${a.charges}</td><td>$${a.fine} / ${a.jail}</td><td><button class="btn-ghost" style="padding:2px 6px;" onclick="viewOfficialForm('ARREST','${a.id}')">Form</button></td></tr>`).join('');
   document.getElementById('bolosTable').innerHTML = state.bolos.map(b => `<tr><td><span class="tag ${b.status.includes('PENDING')?'tag-misd':'tag-felony'}">${b.status}</span></td><td><strong>${b.subject}</strong></td><td>${b.charges}<br><small>${b.details||''}</small></td><td><button class="btn-success" style="padding:3px 6px;" onclick="clearBolo('${b.id}')">Clear</button></td></tr>`).join('');
   document.getElementById('impoundTable').innerHTML = state.impounds.map(i => `<tr><td><strong>${i.plate}</strong></td><td>${i.model}</td><td>${i.hold} ($${i.fee})</td><td>${i.officer}</td><td><button class="btn-success" style="padding:3px 6px;" onclick="releaseImpound('${i.id}')">Release</button></td></tr>`).join('');
