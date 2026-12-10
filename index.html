@@ -205,6 +205,7 @@
   <span id="panicText">🆘 EMERGENCY PANIC BUTTON ACTIVATED</span>
   <button class="btn-ghost" style="padding:4px 8px;" onclick="clearPanic()">Clear Panic</button>
 </div>
+  <div id="impoundAlertBanner" class="alert-banner alert-1099 hidden" style="background:#b45309; border-bottom:2px solid #f59e0b;"><span>🚨 IMPOUND LOT SECURITY BREACH — VEHICLE BROKEN OUT OF STORAGE</span><button class="btn-ghost" onclick="dismissImpoundAlert()">Acknowledge</button></div>
 <div id="backupBanner" class="alert-bar backup-bar hidden">
   <span id="backupText">🚓 BACKUP REQUESTED</span>
   <div style="display:flex; gap:6px;">
@@ -302,6 +303,16 @@
       <label>Console ID</label><input id="dispCallsign" placeholder="e.g. Dispatch-1">
       <button class="btn-warn" style="width:100%; margin-top:12px;" onclick="enterMdt('DISPATCH')">Open Dispatch Console</button>
     </div>
+        <div class="card">
+      <h3>🚛 Tow & Recovery CAD</h3>
+      <label>Select Character Profile (Required)</label>
+      <select id="towCharSelect"></select>
+      <label>Approved Tow Company</label>
+      <select id="towCompanySelect"><option value="Leonida State / DOT Towing">Leonida State / DOT Towing</option></select>
+      <label>Truck / Unit #</label>
+      <input id="towCallsignInput" placeholder="e.g. TOW-12">
+      <button class="btn-warn" style="width:100%; margin-top:10px;" onclick="enterMdt('TOW')">Go On Duty (Tow & Recovery)</button>
+    </div>
     <div id="cardCiv" class="card">
       <h3>🪪 Civilian & Character Portal</h3>
       <p style="font-size:0.84rem; color:var(--muted);">Create Responder or Civilian characters, register vehicles & firearms, pay fines, and call 911.</p>
@@ -357,6 +368,11 @@
       <button class="btn-danger" onclick="triggerCode99()">🚨 10-99</button>
       <button class="btn-danger" style="background:#991b1b;" onclick="triggerPanic()">🆘 PANIC</button>
       <button id="sig100Btn" class="btn-warn hidden" onclick="toggleSignal100()">📻 Signal 100</button>
+      <button class="btn-warn tow-only hidden" onclick="setUnitStatus('10-97 En Route to Hook')">10-97 Hook</button>
+      <button class="btn-warn tow-only hidden" onclick="setUnitStatus('10-23 Winching / Recovery')">10-23 Winch</button>
+      <button class="btn-primary tow-only hidden" onclick="setUnitStatus('In Tow to Lot')">In Tow</button>
+      <button id="mdtReqTowBtn" class="btn-warn" onclick="openTowRequestModal()">🚛 Request Tow</button>
+
       <button class="btn-ghost" onclick="goOffDuty()">10-7 Off Duty</button>
     </div>
   </div>
@@ -373,6 +389,7 @@
     <button class="tab-btn fire-only" onclick="showTab('tabFireReport', this)">EMS Run / ePCR</button>
     <button class="tab-btn" onclick="showTab('tabSubdiv', this)">Subdivisions</button>
     <button class="tab-btn" onclick="showTab('tabCodes', this)">10-Codes</button>
+    <button class="tab-btn tow-only hidden" onclick="showTab('tabTowForm', this)">🚛 Tow Sheet (TOW-101)</button>
   </div>
 
   <div id="tabCalls" class="mdt-tab">
@@ -616,6 +633,49 @@
       <div class="card"><h3>🪪 Your Active Subdivisions</h3><div id="mySubdivBox" style="font-size:0.86rem; color:var(--muted);">None approved yet.</div></div>
     </div>
   </div>
+  <div id="tabTowForm" class="mdt-tab hidden">
+    <div class="grid-2">
+      <div class="card paper-form">
+        <div class="paper-header">
+          <div><strong>STATE OF LEONIDA — COMMERCIAL TOW & RECOVERY</strong><br><small>ROADSIDE ASSIST & IMPOUND INVOICE • FORM TOW-101</small></div>
+          <span class="paper-stamp">DOT / TOW</span>
+        </div>
+        <div class="paper-sec">
+          <div class="paper-sec-title">SECTION I — VEHICLE, OWNER & DISPATCH DETAILS</div>
+          <div class="grid-2">
+            <div><label>License Plate / VIN</label><input id="towFormPlate" placeholder="e.g. LEONIDA1"></div>
+            <div><label>Registered Owner</label><input id="towFormOwner" placeholder="Owner Full Name"></div>
+          </div>
+          <div class="grid-2">
+            <div><label>Vehicle Year / Make / Model / Color</label><input id="towFormModel" placeholder="e.g. Red Vapid Dominator"></div>
+            <div><label>Pickup Postal / Location</label><input id="towFormLoc" placeholder="e.g. Postal 304 / Ocean Dr"></div>
+          </div>
+          <div class="grid-2">
+            <div><label>Service Classification</label><select id="towFormType"><option value="Roadside Breakdown / Assist">Roadside Breakdown / Assist</option><option value="Collision / Accident Recovery">Collision / Accident Recovery</option><option value="Law Enforcement Impound">Law Enforcement Impound</option></select></div>
+            <div><label>Total Tow / Storage Fee ($)</label><input id="towFormFee" type="number" value="350"></div>
+          </div>
+        </div>
+        <div class="paper-sec">
+          <div class="paper-sec-title">SECTION II — PRE-TOW VEHICLE INSPECTION CHECKLIST</div>
+          <div class="grid-2" style="font-size:0.78rem; font-weight:700;">
+            <label><input type="checkbox" class="tow-chk" value="Front/Rear Bumper Damage"> Front / Rear Bumper Damage</label>
+            <label><input type="checkbox" class="tow-chk" value="Broken Windows / Glass"> Broken Windows / Glass</label>
+            <label><input type="checkbox" class="tow-chk" value="Flat / Missing Tires"> Flat / Missing Tires</label>
+            <label><input type="checkbox" class="tow-chk" value="Keys Present with Driver"> Keys Present with Driver</label>
+            <label><input type="checkbox" class="tow-chk" value="Locked / Dollies Required"> Locked / Dollies Required</label>
+            <label><input type="checkbox" class="tow-chk" value="Heavy Winch-Out Performed"> Heavy Winch-Out Performed</label>
+          </div>
+          <label>Operator Condition & Tow Notes</label>
+          <textarea id="towFormNotes" rows="2" placeholder="Document existing damage, drop-off shop/lot, or requesting officer callsign..."></textarea>
+          <div style="margin-top:8px; padding:6px 8px; background:#fef3c7; border:1px solid #b45309;">
+            <label style="margin:0; color:#92400e !important;"><input type="checkbox" id="towFormImpoundChk"> 🚛 DELIVER TO IMPOUND LOT (Auto-logs vehicle into Active Impound Lot)</label>
+          </div>
+        </div>
+        <button class="btn-warn" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="submitTowForm()">✍️ SIGN & FILE OFFICIAL FORM TOW-101 (+2 PTS)</button>
+      </div>
+      <div class="card"><h3>📋 Recent Tow & Recovery Logs</h3><table><thead><tr><th>Time</th><th>Plate / Vehicle</th><th>Service</th><th>Fee</th><th>Form</th></tr></thead><tbody id="towLogsTable"></tbody></table></div>
+    </div>
+  </div>
 
   <div id="tabCodes" class="mdt-tab hidden">
     <div class="card"><h3>📻 Statewide 10-Codes & Radio Signals</h3><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody id="mdtTenCodesTable"></tbody></table></div>
@@ -673,6 +733,43 @@
       <button class="btn-danger" style="width:100%; margin-top:10px;" onclick="submit911Call()">Transmit 911 Call</button>
     </div>
   </div>
+      <div class="card" style="margin-top:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0;">🅿️ Active State Impound Lot</h3>
+        <button id="civReqTowBtn" class="btn-warn" onclick="openTowRequestModal()">🚛 Request Roadside Tow</button>
+      </div>
+      <table><thead><tr><th>Plate</th><th>Vehicle</th><th>Owner</th><th>Hold / Fee</th><th>Owner Actions</th></tr></thead><tbody id="civImpoundTable"></tbody></table>
+    </div>
+    <div class="card paper-form" style="margin-top:14px;">
+      <div class="paper-header">
+        <div><strong>STATE OF LEONIDA — DEPT. OF TRANSPORTATION</strong><br><small>COMMERCIAL TOW CARRIER APPLICATION • FORM DOT-301</small></div>
+        <span class="paper-stamp">DOT PERMIT</span>
+      </div>
+      <div class="paper-sec">
+        <div class="paper-sec-title">SECTION I — CARRIER & APPLICANT INFORMATION</div>
+        <div class="grid-2">
+          <div><label>Applicant Character Name</label><select id="dotOwnerSelect"></select></div>
+          <div><label>Proposed Tow Company Name</label><input id="dotCompName" placeholder="e.g. Vice City Hook & Book LLC"></div>
+        </div>
+        <div class="grid-2">
+          <div><label>DOT / MC Carrier #</label><input id="dotNumber" placeholder="e.g. FL-DOT-8841"></div>
+          <div><label>Yard / Garage Location</label><input id="dotYardLoc" placeholder="e.g. Postal 402 / La Mesa"></div>
+        </div>
+      </div>
+      <div class="paper-sec">
+        <div class="paper-sec-title">SECTION II — FLEET EQUIPMENT & ROTATION CAPABILITIES</div>
+        <div class="grid-2" style="font-size:0.78rem; font-weight:700;">
+          <label><input type="checkbox" class="dot-chk" value="Flatbed / Rollback Carrier"> Flatbed / Rollback Carrier</label>
+          <label><input type="checkbox" class="dot-chk" value="Heavy-Duty Wrecker"> Heavy-Duty Wrecker</label>
+          <label><input type="checkbox" class="dot-chk" value="24/7 Police Rotation"> 24/7 Police Impound Rotation</label>
+          <label><input type="checkbox" class="dot-chk" value="Secure Fenced Impound Yard"> Secure Fenced Impound Yard</label>
+        </div>
+        <label>Business & Fleet Notes</label>
+        <textarea id="dotNotes" rows="2" placeholder="Describe fleet trucks, response zones, and insurance..."></textarea>
+      </div>
+      <button class="btn-primary" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="submitTowCompanyApp()">✍️ SUBMIT FORM DOT-301 FOR STAFF APPROVAL</button>
+    </div>
+
 </div>
 
 <div id="mainOpsScreen" class="container hidden">
@@ -733,6 +830,11 @@
 
 <div id="staffScreen" class="container hidden">
   <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+      <h3>🚛 Pending Tow Company Applications (Form DOT-301)</h3>
+      <table><thead><tr><th>Company</th><th>Applicant / DOT #</th><th>Fleet Capabilities</th><th>Actions</th></tr></thead><tbody id="pendingTowCompsTable"></tbody></table>
+    </div>
+
     <div class="card">
       <h3>✅ Pending Access Approvals (<span id="pendingCount">0</span>)</h3>
       <table><thead><tr><th>Gamertag</th><th>Discord</th><th>Initial Depts</th><th>Action</th></tr></thead><tbody id="pendingTable"></tbody></table>
@@ -867,6 +969,28 @@
     <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">Civilian access is unlocked for everyone. Check the agencies or dispatch portals you want to join—Department Heads will approve or deny each selection.</p>
     <div id="deptSignupChecklist" style="max-height:380px; overflow-y:auto;"></div>
     <button class="btn-success" style="width:100%; margin-top:12px;" onclick="submitDeptSignup()">Submit Department / Agency Application</button>
+  </div>
+</div>
+<div id="towRequestModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:460px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:10px;">
+      <strong>🚛 Request Tow & Recovery Unit</strong>
+      <button class="btn-ghost" style="padding:3px 8px;" onclick="closeTowRequestModal()">✕</button>
+    </div>
+    <label>Service / Tow Classification</label>
+    <select id="reqTowType">
+      <option value="Roadside Assist / Breakdown">Roadside Assist / Breakdown</option>
+      <option value="Accident / Collision Recovery">Accident / Collision Recovery</option>
+      <option value="Law Enforcement Standard Impound">Law Enforcement Standard Impound</option>
+      <option value="Law Enforcement 24-Hr / Evidentiary Hold">Law Enforcement 24-Hr / Evidentiary Hold</option>
+    </select>
+    <label>Pickup Postal / Location</label>
+    <input id="reqTowLoc" placeholder="e.g. Postal 215 / Northbound I-95">
+    <label>License Plate & Vehicle Description</label>
+    <input id="reqTowVeh" placeholder="e.g. Plate: ABC123 • Black Gauntlet">
+    <label>Additional Notes / Hazards</label>
+    <input id="reqTowNotes" placeholder="e.g. Blocking right lane, keys inside">
+    <button class="btn-warn" style="width:100%; margin-top:12px;" onclick="submitTowRequest()">🚛 Transmit Tow Request</button>
   </div>
 </div>
 
@@ -1430,11 +1554,16 @@ async function enterMdt(role) {
     charName = document.getElementById('fireCharSelect').value;
     dept = document.getElementById('fireDept').value;
     callsign = document.getElementById('fireCallsign').value.trim();
+  } else if (role === 'TOW') {
+    charName = document.getElementById('towCharSelect').value;
+    dept = document.getElementById('towCompanySelect').value || 'Leonida State / DOT Towing';
+    callsign = document.getElementById('towCallsignInput').value.trim();
   } else {
     charName = document.getElementById('dispCharSelect').value;
     dept = 'DISPATCH';
     callsign = document.getElementById('dispCallsign').value.trim() || 'Dispatch-1';
   }
+
   if (!charName) return alert('You must create and select a character profile in the Civilian Portal before going on duty!');
   if (!callsign) return alert('Enter a Callsign / Unit # first.');
 
@@ -1450,6 +1579,13 @@ async function enterMdt(role) {
   document.querySelectorAll('.leo-only').forEach(el => el.classList.toggle('hidden', role !== 'LEO' && role !== 'DISPATCH'));
   document.querySelectorAll('.fire-only').forEach(el => el.classList.toggle('hidden', role !== 'FIRE'));
   document.querySelectorAll('.field-only').forEach(el => el.classList.toggle('hidden', role === 'DISPATCH'));
+    document.querySelectorAll('.tow-only').forEach(el => el.classList.toggle('hidden', role !== 'TOW'));
+  document.querySelectorAll('#mdtTabs .tab-btn').forEach(b => {
+    const oc = b.getAttribute('onclick') || '';
+    if (oc.includes('tabPenal') || oc.includes('tabArrest') || oc.includes('tabBolos') || oc.includes('tabFireReport') || oc.includes('tabSubdiv')) {
+      b.classList.toggle('hidden', role === 'TOW' || (oc.includes('tabFireReport') && role !== 'FIRE'));
+    }
+  });
   document.getElementById('dispatchCreateCard').classList.toggle('hidden', role !== 'DISPATCH' && !currentUser.isMainOps && !currentUser.isStaff);
   document.getElementById('sig100Btn').classList.toggle('hidden', role !== 'DISPATCH' && !currentUser.isDeptHead && !currentUser.isStaff && !currentUser.isMainOps);
   document.getElementById('supAlertSender').classList.toggle('hidden', !currentUser.isDeptHead && !currentUser.isStaff && !currentUser.isMainOps && !(currentUser.subdivisions || []).includes('Supervisor / Command'));
@@ -2366,10 +2502,17 @@ function viewOfficialForm(type, id) {
     if (!r) return;
     document.getElementById('ofModalTitle').textContent = `LEONIDA DMV — VEHICLE IMPOUND RECEIPT (FORM DMV-402)`;
     document.getElementById('ofModalSub').textContent = `Storage Receipt #: ${r.id}`;
-    html = seal + `<div class="of-grid"><div class="of-box"><label>License Plate</label><strong>${r.plate}</strong></div><div class="of-box"><label>Vehicle Description</label>${r.model}</div><div class="of-box"><label>Registered Owner</label>${r.owner||'Unknown / Unregistered'}</div><div class="of-box"><label>Hold Classification & Release Fee</label>${r.hold} • <strong>$${(r.fee||0).toLocaleString()}</strong></div></div><div class="of-box" style="margin-bottom:8px;"><label>Statutory Tow Reason</label>${r.reason||'Impounded per Florida Statute.'}</div><div class="of-box"><label>Impounding Officer</label><strong>${r.officer}</strong> — Authorized Tow Lot Seal</div>`;
+     html = seal + `<div class="of-grid"><div class="of-box"><label>License Plate</label><strong>${r.plate}</strong></div><div class="of-box"><label>Vehicle Description</label>${r.model}</div><div class="of-box"><label>Registered Owner</label>${r.owner||'Unknown / Unregistered'}</div><div class="of-box"><label>Hold Classification & Release Fee</label>${r.hold} • <strong>$${(r.fee||0).toLocaleString()}</strong></div></div><div class="of-box" style="margin-bottom:8px;"><label>Statutory Tow Reason</label>${r.reason||'Impounded per Florida Statute.'}</div><div class="of-box"><label>Impounding Officer</label><strong>${r.officer}</strong> — Authorized Tow Lot Seal</div>`;
+  } else if (type === 'TOW') {
+    const r = (state.towReports || []).find(x => x.id === id);
+    if (!r) return;
+    document.getElementById('ofModalTitle').textContent = `LEONIDA DOT — TOW & RECOVERY INVOICE (FORM TOW-101)`;
+    document.getElementById('ofModalSub').textContent = `Invoice #: ${r.id} • Logged at ${r.time}`;
+    html = seal + `<div class="of-grid"><div class="of-box"><label>License Plate</label><strong>${r.plate}</strong></div><div class="of-box"><label>Vehicle Description</label>${r.model}</div><div class="of-box"><label>Registered Owner</label>${r.owner}</div><div class="of-box"><label>Service & Total Fee</label>${r.type} • <strong>$${(r.fee||0).toLocaleString()}</strong></div></div><div class="of-box" style="margin-bottom:8px;"><label>Pre-Tow Inspection Checklist</label>${r.checks}</div><div class="of-box" style="margin-bottom:8px;"><label>Operator Notes & Destination</label>${r.notes||'Standard recovery.'} ${r.toImpound ? '<strong>[DELIVERED TO IMPOUND LOT]</strong>' : ''}</div><div class="of-box"><label>Certifying Tow Operator & Carrier</label><strong>${r.operator}</strong></div>`;
   } else if (type === 'WRITEUP') {
     const r = state.writeUps.find(x => x.id === id);
     if (!r) return;
+urn;
     document.getElementById('ofModalTitle').textContent = `DEPARTMENT COMMAND — IC DISCIPLINARY NOTICE (FORM IA-501)`;
     document.getElementById('ofModalSub').textContent = `Internal File #: ${r.id} • Date: ${r.date}`;
     html = seal + `<div class="of-grid"><div class="of-box"><label>Officer / Unit Cited</label><strong>${r.target}</strong></div><div class="of-box"><label>Disciplinary Action</label><span class="tag tag-felony">${r.severity}</span></div></div><div class="of-box" style="margin-bottom:8px;"><label>In-Character Policy / SOP Violation</label><strong>${r.reason}</strong></div><div class="of-box" style="margin-bottom:8px;"><label>Supervisor Findings & Notes</label>${r.notes||'Placed in personnel file.'}</div><div class="of-box"><label>Issuing Command Supervisor</label><strong>${r.by}</strong></div>`;
@@ -2390,11 +2533,205 @@ function renderPermLeaderboard(dept, btn) {
     ? `<table><thead><tr><th>Rank</th><th>Member</th><th>All-Time Pts</th></tr></thead><tbody>${sorted.map(([n, p], i) => `<tr><td>#${i+1}</td><td><strong>${n}</strong></td><td>${p}</td></tr>`).join('')}</tbody></table>`
     : '<small style="color:var(--muted);">No all-time records logged for this department yet.</small>';
 }
+function ensureTowState() {
+  if (!state.towCompanies) state.towCompanies = ['Leonida State / DOT Towing'];
+  if (!state.pendingTowCompanies) state.pendingTowCompanies = [];
+  if (!state.towReports) state.towReports = [];
+}
+
+function populateTowDropdowns() {
+  ensureTowState();
+  const myChars = currentUser ? state.citizens.filter(c => c.ownerId === currentUser.id) : [];
+  const charOpts = myChars.length ? myChars.map(c => `<option value="${c.name}">${c.name}</option>`).join('') : '<option value="">Create a character first</option>';
+  const towCharSel = document.getElementById('towCharSelect');
+  const dotOwnerSel = document.getElementById('dotOwnerSelect');
+  if (towCharSel) towCharSel.innerHTML = charOpts;
+  if (dotOwnerSel) dotOwnerSel.innerHTML = charOpts;
+
+  const compSel = document.getElementById('towCompanySelect');
+  if (compSel) {
+    const cur = compSel.value;
+    const list = ['Leonida State / DOT Towing', ...state.towCompanies.filter(x => x !== 'Leonida State / DOT Towing')];
+    compSel.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+    if (list.includes(cur)) compSel.value = cur;
+  }
+}
+
+async function submitTowCompanyApp() {
+  ensureTowState();
+  const owner = document.getElementById('dotOwnerSelect').value;
+  const name = document.getElementById('dotCompName').value.trim();
+  const dotNum = document.getElementById('dotNumber').value.trim();
+  const yard = document.getElementById('dotYardLoc').value.trim();
+  const notes = document.getElementById('dotNotes').value.trim();
+  const caps = [...document.querySelectorAll('.dot-chk:checked')].map(c => c.value);
+  if (!owner) return alert('Create a Civilian character first before registering a Tow Company.');
+  if (!name) return alert('Enter a Proposed Tow Company Name.');
+  state.pendingTowCompanies.unshift({ id: 'DOT-' + Math.floor(100 + Math.random() * 900), owner, name, dotNum: dotNum || 'Pending DOT#', yard: yard || 'Leonida', caps: caps.join(', ') || 'Standard Tow', notes });
+  ['dotCompName', 'dotNumber', 'dotYardLoc', 'dotNotes'].forEach(id => document.getElementById(id).value = '');
+  document.querySelectorAll('.dot-chk').forEach(c => c.checked = false);
+  await saveState();
+  showToast('🚛 Form DOT-301 submitted for Staff approval!');
+}
+
+async function approveTowCompany(id) {
+  ensureTowState();
+  const idx = state.pendingTowCompanies.findIndex(x => x.id === id);
+  if (idx === -1) return;
+  const app = state.pendingTowCompanies.splice(idx, 1)[0];
+  if (!state.towCompanies.includes(app.name)) state.towCompanies.push(app.name);
+  logAudit(`${currentUser.gamertag} approved Tow Company: ${app.name} (${app.owner})`);
+  await saveState();
+  showToast(`✅ Approved Tow Company: ${app.name}`);
+}
+
+async function denyTowCompany(id) {
+  ensureTowState();
+  state.pendingTowCompanies = state.pendingTowCompanies.filter(x => x.id !== id);
+  await saveState();
+  showToast('❌ Tow Company application denied.');
+}
+
+function openTowRequestModal() {
+  const activeTow = state.units.some(u => u.role === 'TOW' && (u.status === '10-8 Available' || u.status === '10-6 Busy'));
+  if (!activeTow) return alert('No active Tow & Recovery units (10-8 or 10-6) are currently on duty.');
+  document.getElementById('towRequestModal').classList.remove('hidden');
+}
+
+function closeTowRequestModal() {
+  document.getElementById('towRequestModal').classList.add('hidden');
+}
+
+async function submitTowRequest() {
+  const type = document.getElementById('reqTowType').value;
+  const loc = document.getElementById('reqTowLoc').value.trim();
+  const veh = document.getElementById('reqTowVeh').value.trim();
+  const notes = document.getElementById('reqTowNotes').value.trim();
+  if (!loc || !veh) return alert('Enter both Pickup Location and Vehicle/Plate details.');
+  const isCiv = !currentSession;
+  const sender = currentSession ? `${currentSession.callsign} (${currentSession.dept})` : 'Civilian Roadside Caller';
+  const id = 'TOW-' + Math.floor(100 + Math.random() * 900);
+  state.calls.unshift({
+    id,
+    time: new Date().toLocaleTimeString(),
+    status: 'ACTIVE',
+    title: `🚛 TOW REQUEST: ${type}`,
+    desc: `${veh} • Req by ${sender}${notes ? ' • ' + notes : ''}`,
+    loc,
+    units: [],
+    towOnly: true,
+    civTow: isCiv
+  });
+  ['reqTowLoc', 'reqTowVeh', 'reqTowNotes'].forEach(x => document.getElementById(x).value = '');
+  closeTowRequestModal();
+  playTone('newcall');
+  await saveState();
+  showToast(`🚛 Tow Request ${id} transmitted!`);
+}
+  async function submitTowForm() {
+  ensureTowState();
+  const plate = document.getElementById('towFormPlate').value.trim().toUpperCase();
+  const owner = document.getElementById('towFormOwner').value.trim() || 'Unknown / Unregistered';
+  const model = document.getElementById('towFormModel').value.trim();
+  const loc = document.getElementById('towFormLoc').value.trim();
+  const type = document.getElementById('towFormType').value;
+  const fee = parseInt(document.getElementById('towFormFee').value || '350', 10);
+  const notes = document.getElementById('towFormNotes').value.trim();
+  const toImpound = document.getElementById('towFormImpoundChk').checked;
+  const checks = [...document.querySelectorAll('.tow-chk:checked')].map(c => c.value);
+  if (!plate || !model) return alert('Enter License Plate and Vehicle Description.');
+  const id = 'TOW-' + Math.floor(1000 + Math.random() * 9000);
+  const operator = currentSession ? `${currentSession.callsign} [${currentSession.dept}] (${currentSession.charName})` : currentUser.gamertag;
+  state.towReports.unshift({ id, time: new Date().toLocaleTimeString(), plate, owner, model, loc, type, fee, checks: checks.join(', ') || 'No pre-existing damage noted', notes, toImpound, operator });
+  if (toImpound) {
+    state.impounds.unshift({ id: 'IMP-' + Math.floor(1000 + Math.random() * 9000), plate, model, owner, hold: 'Standard Tow (Pay Fee)', fee, reason: `${type} (${id})`, officer: operator });
+  }
+  if (currentSession) awardPoints(id, currentSession.actorName, 'TOW', 'Tow & Recovery Sheet', 2);
+  ['towFormPlate', 'towFormOwner', 'towFormModel', 'towFormLoc', 'towFormNotes'].forEach(x => document.getElementById(x).value = '');
+  document.querySelectorAll('.tow-chk').forEach(c => c.checked = false);
+  document.getElementById('towFormImpoundChk').checked = false;
+  await saveState();
+  showToast(toImpound ? `✅ ${id} Filed + Vehicle Logged into Impound Lot (+2 Pts)` : `✅ ${id} Certified & Filed (+2 Pts)`);
+}
+
+async function payImpoundRelease(id) {
+  const idx = state.impounds.findIndex(i => i.id === id);
+  if (idx === -1) return;
+  const imp = state.impounds[idx];
+  if (imp.hold && !imp.hold.includes('Standard')) return alert('This vehicle is under a Police / Evidentiary Hold and cannot be released yet.');
+  state.impounds.splice(idx, 1);
+  logAudit(`Citizen ${currentUser.gamertag} paid $${imp.fee} impound release for ${imp.plate}`);
+  await saveState();
+  showToast(`💵 Paid $${imp.fee} release fee — ${imp.plate} released from impound!`);
+}
+
+async function breakOutImpound(id) {
+  const idx = state.impounds.findIndex(i => i.id === id);
+  if (idx === -1) return;
+  const imp = state.impounds.splice(idx, 1)[0];
+  const boloId = 'DOJ-' + Math.floor(1000 + Math.random() * 9000);
+  state.bolos.unshift({
+    id: boloId,
+    type: 'BOLO - VEHICLE',
+    status: 'ACTIVE BOLO',
+    subject: `${imp.plate} (${imp.model})`,
+    charges: 'F.S. 812.014 Grand Theft Auto / Impound Lot Security Breach',
+    details: `STOLEN FROM IMPOUND LOT • Registered Owner: ${imp.owner} • Original Hold: ${imp.hold}`,
+    issuer: 'AUTOMATED IMPOUND SECURITY SYSTEM'
+  });
+  state.impoundAlert = { id: Date.now(), plate: imp.plate, model: imp.model, owner: imp.owner };
+  logAudit(`🚨 IMPOUND BREAK-OUT: ${imp.plate} (${imp.model}) stolen from lot — Auto-BOLO ${boloId} issued`);
+  await saveState();
+  showToast(`🔓 Broke ${imp.plate} out of impound — Auto-BOLO issued!`);
+}
+
+async function dismissImpoundAlert() {
+  state.impoundAlert = null;
+  await saveState();
+}
 
 function renderAll() {
   if (!currentUser) return;
+  ensureTowState();
+populateTowDropdowns();
+const hasActiveTow = state.units.some(u => u.role === 'TOW' && (u.status === '10-8 Available' || u.status === '10-6 Busy'));
+['mdtReqTowBtn', 'civReqTowBtn'].forEach(btnId => {
+  const b = document.getElementById(btnId);
+  if (!b) return;
+  b.disabled = !hasActiveTow;
+  b.style.opacity = hasActiveTow ? '1' : '0.45';
+  b.textContent = hasActiveTow ? (btnId === 'civReqTowBtn' ? '🚛 Request Roadside Tow' : '🚛 Request Tow') : '🚫 No Active Tow';
+});
+const impBanner = document.getElementById('impoundAlertBanner');
+if (impBanner) {
+  const showBreach = state.impoundAlert && currentSession && (currentSession.role === 'LEO' || currentSession.role === 'DISPATCH');
+  impBanner.classList.toggle('hidden', !showBreach);
+  if (showBreach) impBanner.querySelector('span').textContent = `🚨 IMPOUND LOT SECURITY BREACH — ${state.impoundAlert.plate} (${state.impoundAlert.model}) BROKEN OUT OF LOT! AUTO-BOLO ACTIVE`;
+}
+const myCharNames = state.citizens.filter(c => c.ownerId === currentUser.id).map(c => c.name.toLowerCase());
+const civImpTbl = document.getElementById('civImpoundTable');
+if (civImpTbl) {
+  civImpTbl.innerHTML = state.impounds.map(i => {
+    const isMine = myCharNames.includes((i.owner || '').toLowerCase());
+    const canPay = isMine && (!i.hold || i.hold.includes('Standard'));
+    return `<tr><td><strong>${i.plate}</strong></td><td>${i.model}</td><td>${i.owner||'Unknown'}</td><td>${i.hold} ($${i.fee})</td><td>${isMine ? `${canPay ? `<button class="btn-success" style="padding:3px 7px;" onclick="payImpoundRelease('${i.id}')">💵 Pay $${i.fee}</button>` : '<span class="tag tag-felony">HOLD LOCKED</span>'} <button class="btn-danger" style="padding:3px 7px;" onclick="breakOutImpound('${i.id}')">🔓 Break Out</button>` : '<small style="color:var(--muted);">View Only</small>'}</td></tr>`;
+  }).join('') || '<tr><td colspan="5" style="color:var(--muted);">No vehicles currently in the State Impound Lot.</td></tr>';
+}
+const towLogsTbl = document.getElementById('towLogsTable');
+if (towLogsTbl) {
+  towLogsTbl.innerHTML = (state.towReports || []).slice(0, 15).map(r => `<tr><td>${r.time}</td><td><strong>${r.plate}</strong> (${r.model})</td><td>${r.type}</td><td>$${r.fee}</td><td><button class="btn-ghost" style="padding:2px 6px;" onclick="viewOfficialForm('TOW','${r.id}')">Form</button></td></tr>`).join('');
+}
+const pendTowTbl = document.getElementById('pendingTowCompsTable');
+if (pendTowTbl) {
+  pendTowTbl.innerHTML = (state.pendingTowCompanies || []).map(p => `<tr><td><strong>${p.name}</strong></td><td>${p.owner} (${p.dotNum})</td><td>${p.caps}</td><td><button class="btn-success" style="padding:3px 7px;" onclick="approveTowCompany('${p.id}')">Approve</button> <button class="btn-danger" style="padding:3px 7px;" onclick="denyTowCompany('${p.id}')">Deny</button></td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted);">No pending Tow Company applications.</td></tr>';
+}
+
   const dispOnline = state.units.some(u => u.role === 'DISPATCH');
-  const visibleCalls = state.calls.filter(c => c.status !== 'PENDING 911' || dispOnline || (currentSession && (currentSession.role === 'DISPATCH' || currentSession.role === 'LEO' || currentSession.role === 'FIRE')));
+const visibleCalls = state.calls.filter(c => {
+  if (c.civTow) return currentSession && currentSession.role === 'TOW';
+  if (c.towOnly) return currentSession && (currentSession.role === 'TOW' || currentSession.role === 'DISPATCH');
+  return c.status !== 'PENDING 911' || dispOnline || (currentSession && (currentSession.role === 'DISPATCH' || currentSession.role === 'LEO' || currentSession.role === 'FIRE'));
+});
   document.getElementById('callsTable').innerHTML = visibleCalls.map(c => `<tr>
     <td><strong>${c.id}</strong></td>
     <td><span class="tag ${c.status==='PENDING 911'?'tag-felony':'tag-inf'}">${c.status}</span></td>
