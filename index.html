@@ -83,6 +83,77 @@
     .perm-checks input { width: auto; }
     .chat-box { max-height: 300px; overflow-y: auto; background: #0f172a; border: 1px solid var(--border); border-radius: 6px; padding: 10px; margin-bottom: 8px; }
     .chat-msg { padding: 6px 8px; border-bottom: 1px solid var(--border); font-size: 0.83rem; }
+        /* REAL PRINTED GOVERNMENT PAPER FORM STYLING */
+    .paper-form {
+      background: #f8fafc !important;
+      color: #0f172a !important;
+      border: 2px solid #0f172a !important;
+      border-radius: 3px !important;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+      font-family: 'Courier New', Courier, monospace;
+      padding: 16px !important;
+    }
+    .paper-header {
+      border-bottom: 3px double #0f172a;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-transform: uppercase;
+    }
+    .paper-header strong { font-family: Georgia, 'Times New Roman', serif; font-size: 1.05rem; color: #0f172a !important; letter-spacing: 0.4px; }
+    .paper-header small { color: #334155 !important; font-weight: 700; font-size: 0.72rem; }
+    .paper-stamp {
+      border: 2px solid #b91c1c;
+      color: #b91c1c;
+      font-weight: 900;
+      font-size: 0.7rem;
+      padding: 3px 7px;
+      transform: rotate(-2deg);
+      letter-spacing: 1px;
+    }
+    .paper-sec {
+      border: 1.5px solid #0f172a;
+      background: #ffffff;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+    .paper-sec-title {
+      background: #0f172a;
+      color: #ffffff !important;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 7px;
+      margin: -8px -10px 8px -10px;
+      letter-spacing: 0.6px;
+    }
+    .paper-form label {
+      color: #1e293b !important;
+      font-size: 0.7rem !important;
+      font-weight: 800 !important;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-top: 5px;
+    }
+    .paper-form input, .paper-form select, .paper-form textarea {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border: none !important;
+      border-bottom: 1.5px solid #0f172a !important;
+      border-radius: 0 !important;
+      font-family: 'Courier New', Courier, monospace !important;
+      font-weight: 700;
+      padding: 5px 6px !important;
+    }
+    .paper-form input:focus, .paper-form select:focus, .paper-form textarea:focus {
+      background: #fef9c3 !important;
+      outline: none;
+    }
+    .paper-form .ac-list { background: #ffffff; border: 1.5px solid #0f172a; color: #0f172a; }
+    .paper-form .ac-item { border-bottom: 1px solid #cbd5e1; color: #0f172a; }
+    .paper-form .ac-item:hover { background: #e2e8f0; }
+    .paper-form .of-box { background: #ffffff !important; border: 1.5px solid #0f172a !important; color: #0f172a !important; }
   </style>
 </head>
 <body>
@@ -375,11 +446,34 @@
   </div>
   <div id="tabArrest" class="mdt-tab hidden">
     <div class="grid-2">
-            <div class="card" style="border:2px solid #334155; background:#0b1220;">
-        <div style="background:#020617; border:1px solid var(--blue); border-radius:6px; padding:10px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
-          <div><strong style="color:#93c5fd; font-size:0.95rem;">🏛️ STATE OF LEONIDA — UNIFORM ARREST / CITATION</strong><br><small style="color:var(--muted);">DEPARTMENT OF LAW ENFORCEMENT • OFFICIAL FORM LE-104</small></div>
-          <span class="tag tag-inf">OFFICIAL RECORD</span>
+      <div class="card paper-form">
+        <div class="paper-header">
+          <div><strong>STATE OF LEONIDA — UNIFORM ARREST / CITATION</strong><br><small>DEPARTMENT OF LAW ENFORCEMENT • OFFICIAL FORM LE-104</small></div>
+          <span class="paper-stamp">OFFICIAL COPY</span>
         </div>
+        <div class="paper-sec">
+          <div class="paper-sec-title">SECTION I — CLASSIFICATION & DEFENDANT IDENTIFICATION</div>
+          <div class="grid-2">
+            <div><label>Document Classification</label><select id="arrType"><option value="Arrest Report">Arrest Report (Booking)</option><option value="Traffic Citation">Uniform Traffic Citation (UTC)</option><option value="Written Warning">Written Warning</option></select></div>
+            <div><label>Date of Birth</label><input id="arrDob" placeholder="MM/DD/YYYY"></div>
+          </div>
+          <label>Defendant Full Legal Name (Registered Citizen)</label>
+          <div class="ac-wrap"><input id="arrSuspect" placeholder="Start typing registered citizen..." oninput="filterCitAC('arrSuspect','arrSuspectAC')" autocomplete="off"><div id="arrSuspectAC" class="ac-list hidden"></div></div>
+        </div>
+        <div class="paper-sec">
+          <div class="paper-sec-title">SECTION II — FLORIDA STATUTES & ASSESSED PENALTIES</div>
+          <div style="display:flex; gap:6px;"><input id="chargeSearchInput" placeholder="Filter statute..." oninput="filterChargeDropdown()"><select id="chargeSelect"></select><button class="btn-primary" type="button" onclick="addSelectedCharge()">+ Add</button></div>
+          <div id="selectedChargesBox" style="margin:8px 0; padding:8px; background:#f1f5f9; border:1px dashed #0f172a; min-height:36px; font-size:0.8rem; color:#334155;">No statutes attached yet.</div>
+          <div class="grid-2"><div><label>Total Fine ($)</label><input id="arrFine" type="number" value="0"></div><div><label>Statutory Sentence</label><input id="arrJail" value="0 Months / Citation"></div></div>
+          <div class="grid-2"><div><label>Bond / Bail Disposition</label><select id="arrBail"><option>Eligible for Bond</option><option>No Bond (Hold for Court)</option><option>Released on Citation / ROR</option></select></div><div><label>DMV / License Action</label><select id="arrLicAction"><option value="None">No License Action</option><option value="dl">Suspend Driver License</option><option value="cwl">Revoke CWL (Weapons)</option><option value="pilot">Suspend Pilot/Boater</option><option value="fwc">Suspend FWC License</option></select></div></div>
+        </div>
+        <div class="paper-sec">
+          <div class="paper-sec-title">SECTION III — SWORN PROBABLE CAUSE AFFIDAVIT</div>
+          <textarea id="arrNotes" rows="3" placeholder="Under penalty of perjury, state facts establishing probable cause..."></textarea>
+        </div>
+        <button class="btn-danger" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="submitArrest()">✍️ SIGN & CERTIFY OFFICIAL FORM LE-104 (+2 PTS)</button>
+      </div>
+
         <div class="of-box" style="margin-bottom:8px;">
           <label style="margin-top:0; color:#93c5fd;">SECTION I — CLASSIFICATION & DEFENDANT IDENTIFICATION</label>
           <div class="grid-2">
@@ -409,11 +503,24 @@
 
   <div id="tabBolos" class="mdt-tab hidden">
     <div class="grid-2">
-           <div class="card" style="border:2px solid #334155; background:#0b1220;">
-        <div style="background:#020617; border:1px solid var(--gold); border-radius:6px; padding:10px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
-          <div><strong style="color:#fde68a; font-size:0.95rem;">⚖️ STATE OF LEONIDA — CIRCUIT COURT & DOJ</strong><br><small style="color:var(--muted);">WARRANT & STATEWIDE BOLO BULLETIN • FORM DOJ-201</small></div>
-          <span class="tag tag-misd">NCIC / DOA</span>
+                 <div class="card paper-form">
+        <div class="paper-header">
+          <div><strong>STATE OF LEONIDA — CIRCUIT COURT & DOJ</strong><br><small>WARRANT & STATEWIDE BOLO BULLETIN • FORM DOJ-201</small></div>
+          <span class="paper-stamp">NCIC / DOA</span>
         </div>
+        <div class="paper-sec">
+          <div class="paper-sec-title">SECTION I — BULLETIN CLASSIFICATION & TARGET</div>
+          <label>Entry Classification</label><select id="boloType"><option value="PENDING WARRANT">Judicial Arrest Warrant (Requires Command Sign-off)</option><option value="BOLO - PERSON">BOLO - Wanted / Missing Person</option><option value="BOLO - VEHICLE">BOLO - Stolen / Wanted Vehicle</option></select>
+          <label>Wanted Subject Full Name or License Plate</label><div class="ac-wrap"><input id="boloSubject" oninput="filterCitAC('boloSubject','boloSubjectAC')" autocomplete="off"><div id="boloSubjectAC" class="ac-list hidden"></div></div>
+        </div>
+        <div class="paper-sec">
+          <div class="paper-sec-title">SECTION II — ALLEGED OFFENSES & IDENTIFYING DETAILS</div>
+          <label>Florida Statutes / Charges</label><input id="boloCharges" placeholder="e.g. F.S. 812.13 Armed Robbery, Fleeing">
+          <label>Physical / Vehicle Description & Last Known Location</label><textarea id="boloDetails" rows="3" placeholder="Include clothing, vehicle color/model, weapon warnings, last seen postal..."></textarea>
+        </div>
+        <button class="btn-warn" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="createBolo()">✍️ TRANSMIT OFFICIAL FORM DOJ-201 (+2 PTS)</button>
+      </div>
+
         <div class="of-box" style="margin-bottom:8px;">
           <label style="margin-top:0; color:#fde68a;">SECTION I — BULLETIN CLASSIFICATION & TARGET</label>
           <label>Entry Classification</label><select id="boloType"><option value="PENDING WARRANT">Judicial Arrest Warrant (Requires Command Sign-off)</option><option value="BOLO - PERSON">BOLO - Wanted / Missing Person</option><option value="BOLO - VEHICLE">BOLO - Stolen / Wanted Vehicle</option></select>
@@ -433,11 +540,27 @@
 
   <div id="tabImpound" class="mdt-tab hidden">
     <div class="grid-2">
-            <div class="card" style="border:2px solid #334155; background:#0b1220;">
-        <div style="background:#020617; border:1px solid var(--blue); border-radius:6px; padding:10px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
-          <div><strong style="color:#93c5fd; font-size:0.95rem;">🚛 LEONIDA DEPT. OF MOTOR VEHICLES</strong><br><small style="color:var(--muted);">OFFICIAL VEHICLE IMPOUND & STORAGE RECEIPT • FORM DMV-402</small></div>
-          <span class="tag tag-inf">TOW SEAL</span>
+                  <div class="card paper-form">
+        <div class="paper-header">
+          <div><strong>LEONIDA DEPT. OF MOTOR VEHICLES</strong><br><small>VEHICLE IMPOUND & STORAGE RECEIPT • FORM DMV-402</small></div>
+          <span class="paper-stamp">TOW RELEASE</span>
         </div>
+        <div class="paper-sec">
+          <div class="paper-sec-title">SECTION I — VEHICLE & REGISTERED OWNER</div>
+          <div class="grid-2">
+            <div><label>License Plate</label><input id="impPlate" placeholder="e.g. LEONIDA1"></div>
+            <div><label>Registered Owner</label><input id="impOwner" placeholder="Owner Name"></div>
+          </div>
+          <label>Vehicle Year / Make / Model / Color</label><input id="impModel" placeholder="e.g. Black Bravado Buffalo STX">
+        </div>
+        <div class="paper-sec">
+          <div class="paper-sec-title">SECTION II — STATUTORY TOW AUTHORITY & HOLD RELEASE</div>
+          <label>Statutory Tow Reason</label><input id="impReason" placeholder="e.g. F.S. 316.1935 Felony Evading / Uninsured">
+          <div class="grid-2"><div><label>Hold Classification</label><select id="impHold"><option>Standard Tow (Pay Fee)</option><option>24-Hour Police Hold</option><option>Evidentiary / Forensics Hold</option></select></div><div><label>Storage / Release Fee ($)</label><input id="impFee" type="number" value="500"></div></div>
+        </div>
+        <button class="btn-primary" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="createImpound()">✍️ CERTIFY IMPOUND FORM DMV-402 (+1 PT)</button>
+      </div>
+
         <div class="of-box" style="margin-bottom:8px;">
           <label style="margin-top:0; color:#93c5fd;">SECTION I — VEHICLE & REGISTERED OWNER</label>
           <div class="grid-2">
@@ -461,11 +584,27 @@
 
   <div id="tabFireReport" class="mdt-tab hidden">
     <div class="grid-2">
-            <div class="card" style="border:2px solid #334155; background:#0b1220;">
-        <div style="background:#020617; border:1px solid #dc2626; border-radius:6px; padding:10px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
-          <div><strong style="color:#fca5a5; font-size:0.95rem;">🚑 LEONIDA FIRE / EMS — PATIENT CARE REPORT</strong><br><small style="color:var(--muted);">STATE BUREAU OF EMERGENCY MEDICAL SERVICES • ePCR FORM FR-305</small></div>
-          <span class="tag tag-felony">HIPAA / EMS</span>
+                  <div class="card paper-form">
+        <div class="paper-header">
+          <div><strong>LEONIDA FIRE / EMS — PATIENT CARE REPORT</strong><br><small>STATE BUREAU OF EMERGENCY MEDICAL SERVICES • ePCR FORM FR-305</small></div>
+          <span class="paper-stamp">HIPAA / EMS</span>
         </div>
+        <div class="paper-sec">
+          <div class="paper-sec-title">SECTION I — PATIENT IDENTIFICATION & DISPOSITION</div>
+          <div class="grid-2">
+            <div><label>Patient Full Legal Name</label><div class="ac-wrap"><input id="emsPatient" oninput="filterCitAC('emsPatient','emsPatientAC')" autocomplete="off"><div id="emsPatientAC" class="ac-list hidden"></div></div></div>
+            <div><label>Transport Destination / Disposition</label><select id="emsHospital"><option>Vice City General Hospital</option><option>Leonida Regional Medical Center</option><option>Treated & Released on Scene (AMA)</option><option>Deceased on Scene / Coroner</option></select></div>
+          </div>
+        </div>
+        <div class="paper-sec">
+          <div class="paper-sec-title">SECTION II — CLINICAL ASSESSMENT & INTERVENTIONS</div>
+          <label>Chief Complaint / Mechanism of Injury</label><input id="emsInjuries" placeholder="e.g. GSW to left shoulder, MVC blunt trauma">
+          <label>Vitals, ALS/BLS Procedures & Medications Administered</label><textarea id="emsTreatment" rows="3" placeholder="Document vitals (BP, HR, SpO2), tourniquet/IV/airway, medications..."></textarea>
+        </div>
+        <button class="btn-danger" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="submitFireReport()">✍️ SIGN & FILE ePCR FORM FR-305 (+2 PTS)</button>
+      </div>
+
+
         <div class="of-box" style="margin-bottom:8px;">
           <label style="margin-top:0; color:#fca5a5;">SECTION I — PATIENT IDENTIFICATION & DISPOSITION</label>
           <div class="grid-2">
@@ -693,11 +832,26 @@
     </div>
   </div>
   <div class="grid-2">
-        <div class="card" style="border:2px solid #334155; background:#0b1220;">
-      <div style="background:#020617; border:1px solid #dc2626; border-radius:6px; padding:10px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
-        <div><strong style="color:#fca5a5; font-size:0.95rem;">⚠️ DEPARTMENT COMMAND — IC DISCIPLINARY NOTICE</strong><br><small style="color:var(--muted);">INTERNAL AFFAIRS & PERSONNEL BUREAU • FORM IA-501</small></div>
-        <span class="tag tag-felony">COMMAND SEAL</span>
+            <div class="card paper-form">
+      <div class="paper-header">
+        <div><strong>DEPARTMENT COMMAND — IC DISCIPLINARY NOTICE</strong><br><small>INTERNAL AFFAIRS & PERSONNEL BUREAU • FORM IA-501</small></div>
+        <span class="paper-stamp">COMMAND SEAL</span>
       </div>
+      <div class="paper-sec">
+        <div class="paper-sec-title">SECTION I — PERSONNEL CITED & DISCIPLINARY ACTION</div>
+        <div class="grid-2">
+          <div><label>Officer / Unit Full Name</label><div class="ac-wrap"><input id="wuTarget" oninput="filterCitAC('wuTarget','wuTargetAC')" autocomplete="off"><div id="wuTargetAC" class="ac-list hidden"></div></div></div>
+          <div><label>Disciplinary Action Level</label><select id="wuSeverity"><option>Verbal Counseling</option><option>Written Reprimand</option><option>Suspension</option><option>Demotion / Termination</option></select></div>
+        </div>
+      </div>
+      <div class="paper-sec">
+        <div class="paper-sec-title">SECTION II — POLICY / SOP VIOLATION & SUPERVISOR FINDINGS</div>
+        <label>In-Character Policy / SOP Violation</label><input id="wuReason" placeholder="e.g. Unauthorized Pursuit / SOP Violation">
+        <label>Command Investigation & Findings</label><textarea id="wuNotes" rows="2" placeholder="Document policy breach, witness units, and corrective action..."></textarea>
+      </div>
+      <button class="btn-danger" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="issueWriteUp()">✍️ SIGN & FILE OFFICIAL FORM IA-501</button>
+    </div>
+
       <div class="of-box" style="margin-bottom:8px;">
         <label style="margin-top:0; color:#fca5a5;">SECTION I — PERSONNEL CITED & DISCIPLINARY ACTION</label>
         <div class="grid-2">
@@ -763,7 +917,7 @@
 </div>
 
 <div id="officialFormModal" class="modal-backdrop hidden">
-  <div class="modal-box">
+  <div class="modal-box paper-form">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--blue); padding-bottom:8px; margin-bottom:12px;">
       <div><strong id="ofModalTitle" style="font-size:1.05rem;">STATE OF LEONIDA — OFFICIAL RECORD</strong><br><small id="ofModalSub" style="color:var(--muted);"></small></div>
       <div style="display:flex; gap:6px;"><button class="btn-primary" onclick="window.print()">🖨️ Print</button><button class="btn-danger" onclick="closeOfficialForm()">✕ Close</button></div>
@@ -2065,18 +2219,38 @@ async function clearSessionData() {
 }
 function viewOfficialForm(type, id) {
   let html = '';
+  const seal = `<div style="background:#f1f5f9; border:1.5px solid #0f172a; padding:6px 10px; margin-bottom:10px; font-size:0.75rem; color:#0f172a; font-weight:800; display:flex; justify-content:space-between;"><span>🏛️ STATE OF LEONIDA • OFFICIAL ELECTRONIC RECORD</span><span>VERIFIED CAD TRANSMISSION</span></div>`;
+
   if (type === 'ARREST') {
     const r = state.arrests.find(x => x.id === id);
     if (!r) return;
-    document.getElementById('ofModalTitle').textContent = `STATE OF LEONIDA — ${r.type.toUpperCase()} (${r.id})`;
-    document.getElementById('ofModalSub').textContent = `Filed at ${r.time} by ${r.officer}`;
-    html = `<div class="of-grid"><div class="of-box"><label>Subject</label>${r.suspect}</div><div class="of-box"><label>DOB</label>${r.dob}</div><div class="of-box"><label>Fine</label>$${r.fine}</div><div class="of-box"><label>Sentence / Bail</label>${r.jail} (${r.bail})</div></div><div class="of-box" style="margin-bottom:8px;"><label>Statutes</label>${r.charges}</div><div class="of-box"><label>Narrative</label>${r.notes||'N/A'}</div>`;
+    document.getElementById('ofModalTitle').textContent = `STATE OF LEONIDA — ${r.type.toUpperCase()} (FORM LE-104)`;
+    document.getElementById('ofModalSub').textContent = `Case / Docket #: ${r.id} • Filed at ${r.time}`;
+    html = seal + `<div class="of-grid"><div class="of-box"><label>Defendant / Subject</label><strong>${r.suspect}</strong></div><div class="of-box"><label>Date of Birth</label>${r.dob||'On File'}</div><div class="of-box"><label>Total Assessed Fine</label><strong>$${(r.fine||0).toLocaleString()}</strong></div><div class="of-box"><label>Sentence & Bond Status</label>${r.jail} • ${r.bail}</div></div><div class="of-box" style="margin-bottom:8px;"><label>Florida State Statutes Charged</label><strong>${r.charges}</strong></div><div class="of-box" style="margin-bottom:8px;"><label>Sworn Probable Cause Narrative</label>${r.notes||'No additional narrative recorded.'}</div><div class="of-box"><label>Certifying Law Enforcement Officer</label><strong>${r.officer}</strong> — Electronically Signed & Certified</div>`;
   } else if (type === 'EMS') {
     const r = state.fireReports.find(x => x.id === id);
     if (!r) return;
-    document.getElementById('ofModalTitle').textContent = `LEONIDA FIRE/EMS ePCR (${r.id})`;
-    document.getElementById('ofModalSub').textContent = `Filed at ${r.time} by ${r.unit}`;
-    html = `<div class="of-grid"><div class="of-box"><label>Patient</label>${r.patient}</div><div class="of-box"><label>Disposition</label>${r.hospital}</div></div><div class="of-box" style="margin-bottom:8px;"><label>Injuries</label>${r.injuries}</div><div class="of-box"><label>Treatment</label>${r.treatment||'N/A'}</div>`;
+    document.getElementById('ofModalTitle').textContent = `LEONIDA FIRE / EMS — PATIENT CARE REPORT (ePCR FR-305)`;
+    document.getElementById('ofModalSub').textContent = `Incident Run #: ${r.id} • Logged at ${r.time}`;
+    html = seal + `<div class="of-grid"><div class="of-box"><label>Patient Full Name</label><strong>${r.patient}</strong></div><div class="of-box"><label>Hospital / Disposition</label><strong>${r.hospital}</strong></div></div><div class="of-box" style="margin-bottom:8px;"><label>Chief Complaint & Clinical Assessment</label>${r.injuries}</div><div class="of-box" style="margin-bottom:8px;"><label>Treatments, Vitals & Medications Administered</label>${r.treatment||'Standard BLS/ALS care rendered.'}</div><div class="of-box"><label>Attending Fire / EMS Unit</label><strong>${r.unit}</strong> — HIPAA & State EMS Certified</div>`;
+  } else if (type === 'WARRANT') {
+    const r = state.bolos.find(x => x.id === id);
+    if (!r) return;
+    document.getElementById('ofModalTitle').textContent = `CIRCUIT COURT & DOJ — ${r.type} (FORM DOJ-201)`;
+    document.getElementById('ofModalSub').textContent = `Warrant / BOLO #: ${r.id} • Status: ${r.status}`;
+    html = seal + `<div class="of-grid"><div class="of-box"><label>Wanted Subject / Vehicle</label><strong>${r.subject}</strong></div><div class="of-box"><label>Judicial Status</label><span class="tag tag-felony">${r.status}</span></div></div><div class="of-box" style="margin-bottom:8px;"><label>Alleged Offenses / Probable Cause</label><strong>${r.charges}</strong></div><div class="of-box" style="margin-bottom:8px;"><label>Description & Last Known Location</label>${r.details||'See NCIC bulletin.'}</div><div class="of-box"><label>Issuing Authority</label><strong>${r.issuer}</strong> — State of Leonida Judicial Network</div>`;
+  } else if (type === 'IMPOUND') {
+    const r = state.impounds.find(x => x.id === id);
+    if (!r) return;
+    document.getElementById('ofModalTitle').textContent = `LEONIDA DMV — VEHICLE IMPOUND RECEIPT (FORM DMV-402)`;
+    document.getElementById('ofModalSub').textContent = `Storage Receipt #: ${r.id}`;
+    html = seal + `<div class="of-grid"><div class="of-box"><label>License Plate</label><strong>${r.plate}</strong></div><div class="of-box"><label>Vehicle Description</label>${r.model}</div><div class="of-box"><label>Registered Owner</label>${r.owner||'Unknown / Unregistered'}</div><div class="of-box"><label>Hold Classification & Release Fee</label>${r.hold} • <strong>$${(r.fee||0).toLocaleString()}</strong></div></div><div class="of-box" style="margin-bottom:8px;"><label>Statutory Tow Reason</label>${r.reason||'Impounded per Florida Statute.'}</div><div class="of-box"><label>Impounding Officer</label><strong>${r.officer}</strong> — Authorized Tow Lot Seal</div>`;
+  } else if (type === 'WRITEUP') {
+    const r = state.writeUps.find(x => x.id === id);
+    if (!r) return;
+    document.getElementById('ofModalTitle').textContent = `DEPARTMENT COMMAND — IC DISCIPLINARY NOTICE (FORM IA-501)`;
+    document.getElementById('ofModalSub').textContent = `Internal File #: ${r.id} • Date: ${r.date}`;
+    html = seal + `<div class="of-grid"><div class="of-box"><label>Officer / Unit Cited</label><strong>${r.target}</strong></div><div class="of-box"><label>Disciplinary Action</label><span class="tag tag-felony">${r.severity}</span></div></div><div class="of-box" style="margin-bottom:8px;"><label>In-Character Policy / SOP Violation</label><strong>${r.reason}</strong></div><div class="of-box" style="margin-bottom:8px;"><label>Supervisor Findings & Notes</label>${r.notes||'Placed in personnel file.'}</div><div class="of-box"><label>Issuing Command Supervisor</label><strong>${r.by}</strong></div>`;
   }
   document.getElementById('ofModalBody').innerHTML = html;
   document.getElementById('officialFormModal').classList.remove('hidden');
