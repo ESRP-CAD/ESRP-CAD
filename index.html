@@ -452,11 +452,15 @@
   <div id="tabLookup" class="mdt-tab hidden">
     <div class="card">
       <h3>🔍 NCIC / DMV / Active BOLO & Warrant Database</h3>
-      <input id="lookupQuery" placeholder="Search Full Name, Plate #, or Firearm Serial #..." oninput="renderLookup()">
+      <div class="ac-wrap">
+        <input id="lookupQuery" placeholder="Select or type Full Name, Plate #, or Firearm Serial #..." oninput="showNcicDropdown()" onfocus="showNcicDropdown()" autocomplete="off">
+        <div id="lookupAC" class="ac-list hidden"></div>
+      </div>
       <div id="boloHitAlert" class="hidden" style="margin-top:10px; padding:10px; background:#7f1d1d; border:2px solid #ef4444; border-radius:6px; color:#fecaca; font-weight:700;"></div>
       <div id="lookupResults" style="margin-top:12px; color:var(--muted);">Type a registered name, plate, or serial number to search.</div>
     </div>
   </div>
+
 
   <div id="tabPenal" class="mdt-tab hidden">
     <div class="card">
@@ -1679,25 +1683,62 @@ function selectCitAC(inputId, listId, name, dob) {
   document.getElementById(listId).classList.add('hidden');
   if (inputId === 'arrSuspect' && dob) document.getElementById('arrDob').value = dob;
 }
-
 let _ncicTimer = null, _lastSpokenNcic = '';
 function speakNcicAlert(flags) {
   if (audioMuted || !flags.length) return;
-  playTone(flags.includes('Wanted') ? 'panic' : 'attach');
+  const isWanted = flags.includes('Wanted');
+  playTone(isWanted ? 'panic' : 'attach');
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance('NCIC Alert. ' + flags.join('. '));
-    u.rate = 1.05;
+    const u = new SpeechSynthesisUtterance('N C I C Alert. ' + flags.join('. '));
+    u.rate = 0.98;
     u.pitch = 0.95;
-    setTimeout(() => window.speechSynthesis.speak(u), 280);
+    setTimeout(() => window.speechSynthesis.speak(u), isWanted ? 1050 : 250);
   }
 }
 
-function quickNcicLookup(term) {
-  const inp = document.getElementById('lookupQuery');
-  inp.value = term;
+function showNcicDropdown() {
+  const q = document.getElementById('lookupQuery').value.trim().toLowerCase();
+  const ac = document.getElementById('lookupAC');
+  const citItems = state.citizens
+    .filter(c => !q || c.name.toLowerCase().includes(q))
+    .slice(0, 12)
+    .map(c => `<div class="ac-item" onmousedown="selectNcicMatch('${c.name.replace(/'/g, "\\'")}')">🪪 <strong>${c.name}</strong> <small style="color:var(--muted);">(DOB: ${c.dob||'N/A'} • DL: ${c.dl})</small></div>`);
+  const assetItems = state.assets
+    .filter(a => !q || a.identifier.toLowerCase().includes(q) || a.model.toLowerCase().includes(q))
+    .slice(0, 10)
+    .map(a => `<div class="ac-item" onmousedown="selectNcicMatch('${a.identifier.replace(/'/g, "\\'")}')">🔑 <strong>${a.identifier}</strong> — ${a.model} <small style="color:var(--muted);">(${a.ownerName})</small></div>`);
+  const all = [...citItems, ...assetItems];
+  if (all.length) {
+    ac.innerHTML = all.join('');
+    ac.classList.remove('hidden');
+  } else {
+    ac.classList.add('hidden');
+  }
+  renderLookup(false);
+  clearTimeout(_ncicTimer);
+  if (q.length >= 2) {
+    _ncicTimer = setTimeout(() => renderLookup(true), 1300);
+  }
+}
+
+function selectNcicMatch(val) {
+  clearTimeout(_ncicTimer);
+  document.getElementById('lookupQuery').value = val;
+  document.getElementById('lookupAC').classList.add('hidden');
   _lastSpokenNcic = '';
-  renderLookup();
+  renderLookup(true);
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('#tabLookup .ac-wrap')) {
+    const ac = document.getElementById('lookupAC');
+    if (ac) ac.classList.add('hidden');
+  }
+});
+
+function quickNcicLookup(term) {
+  selectNcicMatch(term);
 }
 
 function quickCiteCitizen(name, dob) {
@@ -1714,12 +1755,11 @@ function makeFlDlNum(name) {
   const n = Math.abs(h).toString().padStart(9, '4');
   return `${(name[0]||'L').toUpperCase()}${n.slice(0,3)}-${n.slice(3,6)}-${n.slice(6,8)}-${n.slice(0,3)}-0`;
 }
-
-function renderLookup() {
+function renderLookup(allowVoice = false) {
   const q = document.getElementById('lookupQuery').value.trim().toLowerCase();
   const box = document.getElementById('lookupResults');
   const hitBox = document.getElementById('boloHitAlert');
-  if (!q) { box.innerHTML = 'Type a registered name, plate, or serial number to search.'; hitBox.classList.add('hidden'); _lastSpokenNcic = ''; return; }
+  if (!q) { box.innerHTML = 'Select or type a registered name, plate, or serial number to search.'; hitBox.classList.add('hidden'); _lastSpokenNcic = ''; return; }
 
   const boloHits = state.bolos.filter(b => b.subject.toLowerCase().includes(q) || (b.charges||'').toLowerCase().includes(q));
   if (boloHits.length) {
@@ -1730,16 +1770,16 @@ function renderLookup() {
   const cits = state.citizens.filter(c => c.name.toLowerCase().includes(q));
   const asts = state.assets.filter(a => a.identifier.toLowerCase().includes(q) || a.ownerName.toLowerCase().includes(q) || a.model.toLowerCase().includes(q));
 
-  clearTimeout(_ncicTimer);
-  _ncicTimer = setTimeout(() => {
-    const key = q + '|' + cits.map(c => c.id).join(',');
-    if (key === _lastSpokenNcic) return;
-    const flags = [];
-    if (boloHits.length) flags.push('Wanted');
-    if (cits.some(c => c.cwl === 'Valid CWL')) flags.push('Concealed weapons permit');
-    if (cits.some(c => c.dl && c.dl !== 'Valid')) flags.push('Suspended driver license');
-    if (flags.length) { _lastSpokenNcic = key; speakNcicAlert(flags); }
-  }, 550);
+  if (allowVoice) {
+    const key = q + '|' + cits.map(c => c.id).join(',') + '|' + boloHits.map(b => b.id).join(',');
+    if (key !== _lastSpokenNcic) {
+      const flags = [];
+      if (boloHits.length) flags.push('Wanted');
+      if (cits.some(c => c.cwl === 'Valid CWL')) flags.push('C W L');
+      if (cits.some(c => c.dl && c.dl !== 'Valid')) flags.push('Suspended driver license');
+      if (flags.length) { _lastSpokenNcic = key; speakNcicAlert(flags); }
+    }
+  }
 
   let html = '';
   cits.forEach(c => {
@@ -1801,6 +1841,7 @@ function renderLookup() {
 
   box.innerHTML = html || 'No matching NCIC records found.';
 }
+
 
 
 function renderPenalCode() {
