@@ -453,7 +453,7 @@
     <div class="card">
       <h3>🔍 NCIC / DMV / Active BOLO & Warrant Database</h3>
       <div class="ac-wrap">
-        <input id="lookupQuery" placeholder="Select or type Full Name, Plate #, or Firearm Serial #..." oninput="showNcicDropdown()" onfocus="showNcicDropdown()" autocomplete="off">
+        <input id="lookupQuery" placeholder="Select or type Full Name, Plate #, or Firearm Serial #..." oninput="showNcicDropdown()" onfocus="showNcicDropdown()" onkeydown="if(event.key==='Enter'){document.getElementById('lookupAC').classList.add('hidden');renderLookup(true);}" autocomplete="off">
         <div id="lookupAC" class="ac-list hidden"></div>
       </div>
       <div id="boloHitAlert" class="hidden" style="margin-top:10px; padding:10px; background:#7f1d1d; border:2px solid #ef4444; border-radius:6px; color:#fecaca; font-weight:700;"></div>
@@ -1696,7 +1696,7 @@ function speakNcicAlert(flags) {
     setTimeout(() => window.speechSynthesis.speak(u), isWanted ? 1050 : 250);
   }
 }
-
+  
 function showNcicDropdown() {
   const q = document.getElementById('lookupQuery').value.trim().toLowerCase();
   const ac = document.getElementById('lookupAC');
@@ -1715,12 +1715,9 @@ function showNcicDropdown() {
   } else {
     ac.classList.add('hidden');
   }
-  renderLookup(false);
   clearTimeout(_ncicTimer);
-  if (q.length >= 2) {
-    _ncicTimer = setTimeout(() => renderLookup(true), 1300);
-  }
 }
+
 
 function selectNcicMatch(val) {
   clearTimeout(_ncicTimer);
