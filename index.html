@@ -473,30 +473,6 @@
         </div>
         <button class="btn-danger" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="submitArrest()">✍️ SIGN & CERTIFY OFFICIAL FORM LE-104 (+2 PTS)</button>
       </div>
-
-        <div class="of-box" style="margin-bottom:8px;">
-          <label style="margin-top:0; color:#93c5fd;">SECTION I — CLASSIFICATION & DEFENDANT IDENTIFICATION</label>
-          <div class="grid-2">
-            <div><label>Document Classification</label><select id="arrType"><option value="Arrest Report">Arrest Report (Booking)</option><option value="Traffic Citation">Uniform Traffic Citation (UTC)</option><option value="Written Warning">Written Warning</option></select></div>
-            <div><label>Date of Birth</label><input id="arrDob" placeholder="MM/DD/YYYY"></div>
-          </div>
-          <label>Defendant Full Legal Name (Registered Citizen)</label>
-          <div class="ac-wrap"><input id="arrSuspect" placeholder="Start typing registered citizen..." oninput="filterCitAC('arrSuspect','arrSuspectAC')" autocomplete="off"><div id="arrSuspectAC" class="ac-list hidden"></div></div>
-        </div>
-        <div class="of-box" style="margin-bottom:8px;">
-          <label style="margin-top:0; color:#93c5fd;">SECTION II — FLORIDA STATUTES & ASSESSED PENALTIES</label>
-          <div style="display:flex; gap:6px;"><input id="chargeSearchInput" placeholder="Filter statute..." oninput="filterChargeDropdown()"><select id="chargeSelect"></select><button class="btn-primary" type="button" onclick="addSelectedCharge()">+ Add</button></div>
-          <div id="selectedChargesBox" style="margin:8px 0; padding:8px; background:#020617; border:1px dashed #334155; border-radius:6px; min-height:36px; font-size:0.83rem; color:var(--muted);">No statutes attached yet.</div>
-          <div class="grid-2"><div><label>Total Fine ($)</label><input id="arrFine" type="number" value="0"></div><div><label>Statutory Sentence</label><input id="arrJail" value="0 Months / Citation"></div></div>
-          <div class="grid-2"><div><label>Bond / Bail Disposition</label><select id="arrBail"><option>Eligible for Bond</option><option>No Bond (Hold for Court)</option><option>Released on Citation / ROR</option></select></div><div><label>DMV / License Action</label><select id="arrLicAction"><option value="None">No License Action</option><option value="dl">Suspend Driver License</option><option value="cwl">Revoke CWL (Weapons)</option><option value="pilot">Suspend Pilot/Boater</option><option value="fwc">Suspend FWC License</option></select></div></div>
-        </div>
-        <div class="of-box" style="margin-bottom:10px;">
-          <label style="margin-top:0; color:#93c5fd;">SECTION III — SWORN PROBABLE CAUSE NARRATIVE</label>
-          <textarea id="arrNotes" rows="3" placeholder="Under penalty of perjury, state facts establishing probable cause..."></textarea>
-        </div>
-        <button class="btn-danger" style="width:100%;" onclick="submitArrest()">✍️ Electronically Sign & Certify Form LE-104 (+2 Pts)</button>
-      </div>
-
       <div class="card"><h3>📂 Recent Arrest & Citation Logs</h3><table><thead><tr><th>Time</th><th>Suspect</th><th>Charges</th><th>Penalty</th><th>Form</th></tr></thead><tbody id="arrestsTable"></tbody></table></div>
     </div>
   </div>
@@ -520,20 +496,6 @@
         </div>
         <button class="btn-warn" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="createBolo()">✍️ TRANSMIT OFFICIAL FORM DOJ-201 (+2 PTS)</button>
       </div>
-
-        <div class="of-box" style="margin-bottom:8px;">
-          <label style="margin-top:0; color:#fde68a;">SECTION I — BULLETIN CLASSIFICATION & TARGET</label>
-          <label>Entry Classification</label><select id="boloType"><option value="PENDING WARRANT">Judicial Arrest Warrant (Requires Command Sign-off)</option><option value="BOLO - PERSON">BOLO - Wanted / Missing Person</option><option value="BOLO - VEHICLE">BOLO - Stolen / Wanted Vehicle</option></select>
-          <label>Wanted Subject Full Name or License Plate</label><div class="ac-wrap"><input id="boloSubject" oninput="filterCitAC('boloSubject','boloSubjectAC')" autocomplete="off"><div id="boloSubjectAC" class="ac-list hidden"></div></div>
-        </div>
-        <div class="of-box" style="margin-bottom:10px;">
-          <label style="margin-top:0; color:#fde68a;">SECTION II — ALLEGED OFFENSES & IDENTIFYING DETAILS</label>
-          <label>Florida Statutes / Charges</label><input id="boloCharges" placeholder="e.g. F.S. 812.13 Armed Robbery, Fleeing">
-          <label>Physical / Vehicle Description & Last Known Location</label><textarea id="boloDetails" rows="3" placeholder="Include clothing, vehicle color/model, weapon warnings, last seen postal..."></textarea>
-        </div>
-        <button class="btn-warn" style="width:100%;" onclick="createBolo()">✍️ Transmit Official Form DOJ-201 (+2 Pts)</button>
-      </div>
-
       <div class="card"><h3>📋 Active Warrants & BOLOs</h3><table><thead><tr><th>Status</th><th>Subject</th><th>Charges / Info</th><th>Actions</th></tr></thead><tbody id="bolosTable"></tbody></table></div>
     </div>
   </div>
@@ -560,24 +522,6 @@
         </div>
         <button class="btn-primary" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="createImpound()">✍️ CERTIFY IMPOUND FORM DMV-402 (+1 PT)</button>
       </div>
-
-        <div class="of-box" style="margin-bottom:8px;">
-          <label style="margin-top:0; color:#93c5fd;">SECTION I — VEHICLE & REGISTERED OWNER</label>
-          <div class="grid-2">
-            <div><label>License Plate</label><input id="impPlate" placeholder="e.g. LEONIDA1"></div>
-            <div><label>Registered Owner</label><input id="impOwner" placeholder="Owner Name"></div>
-          </div>
-          <label>Vehicle Year / Make / Model / Color</label><input id="impModel" placeholder="e.g. Black Bravado Buffalo STX">
-        </div>
-        <div class="of-box" style="margin-bottom:10px;">
-          <label style="margin-top:0; color:#93c5fd;">SECTION II — STATUTORY TOW AUTHORITY & HOLD RELEASE</label>
-          <label>Statutory Tow Reason</label><input id="impReason" placeholder="e.g. F.S. 316.1935 Felony Evading / Uninsured">
-          <div class="grid-2"><div><label>Hold Classification</label><select id="impHold"><option>Standard Tow (Pay Fee)</option><option>24-Hour Police Hold</option><option>Evidentiary / Forensics Hold</option></select></div><div><label>Storage / Release Fee ($)</label><input id="impFee" type="number" value="500"></div></div>
-        </div>
-        <button class="btn-primary" style="width:100%;" onclick="createImpound()">✍️ Certify & Log Impound Form DMV-402 (+1 Pt)</button>
-      </div>
-
-
       <div class="card"><h3>🅿️ Active Impound Lot</h3><table><thead><tr><th>Plate</th><th>Vehicle</th><th>Hold / Fee</th><th>Officer</th><th>Action</th></tr></thead><tbody id="impoundTable"></tbody></table></div>
     </div>
   </div>
@@ -603,24 +547,6 @@
         </div>
         <button class="btn-danger" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="submitFireReport()">✍️ SIGN & FILE ePCR FORM FR-305 (+2 PTS)</button>
       </div>
-
-
-        <div class="of-box" style="margin-bottom:8px;">
-          <label style="margin-top:0; color:#fca5a5;">SECTION I — PATIENT IDENTIFICATION & DISPOSITION</label>
-          <div class="grid-2">
-            <div><label>Patient Full Legal Name</label><div class="ac-wrap"><input id="emsPatient" oninput="filterCitAC('emsPatient','emsPatientAC')" autocomplete="off"><div id="emsPatientAC" class="ac-list hidden"></div></div></div>
-            <div><label>Transport Destination / Disposition</label><select id="emsHospital"><option>Vice City General Hospital</option><option>Leonida Regional Medical Center</option><option>Treated & Released on Scene (AMA)</option><option>Deceased on Scene / Coroner</option></select></div>
-          </div>
-        </div>
-        <div class="of-box" style="margin-bottom:10px;">
-          <label style="margin-top:0; color:#fca5a5;">SECTION II — CLINICAL ASSESSMENT & INTERVENTIONS</label>
-          <label>Chief Complaint / Mechanism of Injury</label><input id="emsInjuries" placeholder="e.g. GSW to left shoulder, MVC blunt trauma">
-          <label>Vitals, ALS/BLS Procedures & Medications Administered</label><textarea id="emsTreatment" rows="3" placeholder="Document vitals (BP, HR, SpO2), tourniquet/IV/airway, medications..."></textarea>
-        </div>
-        <button class="btn-danger" style="width:100%;" onclick="submitFireReport()">✍️ Electronically Sign & File ePCR Form FR-305 (+2 Pts)</button>
-      </div>
-
-
       <div class="card"><h3>📋 Recent Fire / EMS Run Logs</h3><table><thead><tr><th>Time</th><th>Patient</th><th>Disposition</th><th>Form</th></tr></thead><tbody id="fireReportsTable"></tbody></table></div>
     </div>
   </div>
@@ -851,22 +777,6 @@
       </div>
       <button class="btn-danger" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="issueWriteUp()">✍️ SIGN & FILE OFFICIAL FORM IA-501</button>
     </div>
-
-      <div class="of-box" style="margin-bottom:8px;">
-        <label style="margin-top:0; color:#fca5a5;">SECTION I — PERSONNEL CITED & DISCIPLINARY ACTION</label>
-        <div class="grid-2">
-          <div><label>Officer / Unit Full Name</label><div class="ac-wrap"><input id="wuTarget" oninput="filterCitAC('wuTarget','wuTargetAC')" autocomplete="off"><div id="wuTargetAC" class="ac-list hidden"></div></div></div>
-          <div><label>Disciplinary Action Level</label><select id="wuSeverity"><option>Verbal Counseling</option><option>Written Reprimand</option><option>Suspension</option><option>Demotion / Termination</option></select></div>
-        </div>
-      </div>
-      <div class="of-box" style="margin-bottom:10px;">
-        <label style="margin-top:0; color:#fca5a5;">SECTION II — POLICY / SOP VIOLATION & SUPERVISOR FINDINGS</label>
-        <label>In-Character Policy / SOP Violation</label><input id="wuReason" placeholder="e.g. Unauthorized Pursuit / SOP Violation">
-        <label>Command Investigation & Findings</label><textarea id="wuNotes" rows="2" placeholder="Document policy breach, witness units, and corrective action..."></textarea>
-      </div>
-      <button class="btn-danger" style="width:100%;" onclick="issueWriteUp()">✍️ Sign & File Official Form IA-501</button>
-    </div>
-
     <div class="card">
       <h3>📂 In-Character Disciplinary Records</h3>
       <input id="wuSearch" placeholder="Search officer name..." oninput="renderWriteUps()" style="margin-bottom:8px;">
