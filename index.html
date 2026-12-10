@@ -500,11 +500,13 @@
             <div><label>Date of Birth</label><input id="arrDob" placeholder="MM/DD/YYYY"></div>
           </div>
           <label>Defendant Full Legal Name (Registered Citizen)</label>
-          <div class="ac-wrap"><input id="arrSuspect" placeholder="Start typing registered citizen..." oninput="filterCitAC('arrSuspect','arrSuspectAC')" autocomplete="off"><div id="arrSuspectAC" class="ac-list hidden"></div></div>
+          <div class="ac-wrap"><input id="arrSuspect" placeholder="Start typing registered citizen..." oninput="filterCitAC('arrSuspect','arrSuspectAC'); checkArrestWarrantPreview();" onblur="setTimeout(checkArrestWarrantPreview, 200);" autocomplete="off"><div id="arrSuspectAC" class="ac-list hidden"></div></div>
         </div>
         <div class="paper-sec">
           <div class="paper-sec-title">SECTION II — FLORIDA STATUTES & ASSESSED PENALTIES</div>
           <div style="display:flex; gap:6px;"><input id="chargeSearchInput" placeholder="Filter statute..." oninput="filterChargeDropdown()"><select id="chargeSelect"></select><button class="btn-primary" type="button" onclick="addSelectedCharge()">+ Add</button></div>
+         <div id="arrWarrantPreview" class="hidden" style="margin:6px 0; padding:8px; background:#fef2f2; border:1.5px solid #dc2626; color:#991b1b; font-size:0.78rem; font-weight:800;"></div>
+          <div id="arrWarrantPreview" class="hidden" style="margin:6px 0; padding:8px; background:#fef2f2; border:1.5px solid #dc2626; color:#991b1b; font-size:0.78rem; font-weight:800;"></div>
           <div id="selectedChargesBox" style="margin:8px 0; padding:8px; background:#f1f5f9; border:1px dashed #0f172a; min-height:36px; font-size:0.8rem; color:#334155;">No statutes attached yet.</div>
           <div class="grid-2"><div><label>Total Fine ($)</label><input id="arrFine" type="number" value="0"></div><div><label>Statutory Sentence</label><input id="arrJail" value="0 Months / Citation"></div></div>
           <div class="grid-2"><div><label>Bond / Bail Disposition</label><select id="arrBail"><option>Eligible for Bond</option><option>No Bond (Hold for Court)</option><option>Released on Citation / ROR</option></select></div><div><label>DMV / License Action</label><select id="arrLicAction"><option value="None">No License Action</option><option value="dl">Suspend Driver License</option><option value="cwl">Revoke CWL (Weapons)</option><option value="pilot">Suspend Pilot/Boater</option><option value="fwc">Suspend FWC License</option></select></div></div>
@@ -1871,6 +1873,18 @@ function updateSelectedChargesUI() {
   document.getElementById('arrFine').value = totalFine;
   document.getElementById('arrJail').value = sentences.length ? sentences.join(' + ') : 'Citation Only';
 }
+function checkArrestWarrantPreview() {
+  const box = document.getElementById('arrWarrantPreview');
+  if (!box) return;
+  const type = document.getElementById('arrType').value;
+  const suspect = document.getElementById('arrSuspect').value.trim().toLowerCase();
+  if (!suspect || type !== 'Arrest Report') { box.classList.add('hidden'); return; }
+  const hits = state.bolos.filter(b => b.subject.toLowerCase() === suspect);
+  if (!hits.length) { box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  box.innerHTML = `🚨 ACTIVE WARRANT(S) DETECTED — WILL AUTO-ATTACH & CLEAR ON SUBMIT:<br>` +
+    hits.map(w => `• <strong>#${w.id}</strong> (${w.type}): ${w.charges}`).join('<br>');
+}
 
 async function submitArrest() {
   const type = document.getElementById('arrType').value;
@@ -1889,32 +1903,35 @@ async function submitArrest() {
     ? state.bolos.filter(b => b.subject.toLowerCase() === cit.name.toLowerCase())
     : [];
 
-  if (!selectedCharges.length && !activeWarrants.length) {
+  const streetCharges = (selectedCharges || []).map(c => `${c.code} ${c.name}`);
+  if (!streetCharges.length && !activeWarrants.length) {
     return alert('Add at least 1 Florida Statute charge (or select a suspect with an active warrant).');
   }
 
   if (licAction !== 'None') cit[licAction] = 'Suspended / Revoked';
   const id = 'LE-' + Math.floor(1000 + Math.random() * 9000);
-  let chargesStr = selectedCharges.map(c => `${c.code} ${c.name}`).join(', ');
 
+  const combinedParts = [...streetCharges];
   if (activeWarrants.length) {
-    const warrantSummary = activeWarrants.map(w => `[WARRANT SERVED #${w.id}: ${w.charges}]`).join(', ');
-    chargesStr = chargesStr ? `${chargesStr} | ${warrantSummary}` : warrantSummary;
+    activeWarrants.forEach(w => combinedParts.push(`[WARRANT SERVED #${w.id}: ${w.charges}]`));
     const warrantNote = `Executed & cleared active warrant(s): ` + activeWarrants.map(w => `#${w.id} (${w.type} — ${w.charges}; Issued by ${w.issuer||'Court'})`).join('; ');
     notes = notes ? `${notes}\n\n${warrantNote}` : warrantNote;
     state.bolos = state.bolos.filter(b => b.subject.toLowerCase() !== cit.name.toLowerCase());
     logAudit(`Warrant(s) for ${cit.name} served & attached to ${id}`);
   }
+  const chargesStr = combinedParts.join(' | ');
 
   state.arrests.unshift({ id, time: new Date().toLocaleTimeString(), type, suspect: cit.name, dob: dob || cit.dob, charges: chargesStr, fine, jail, bail, notes, officer: currentSession ? `${currentSession.callsign} (${currentSession.charName})` : currentUser.gamertag });
   if (currentSession) awardPoints(id, currentSession.actorName, currentSession.role, type, 2);
   selectedCharges = []; updateSelectedChargesUI();
   ['arrSuspect','arrDob','arrNotes'].forEach(x => document.getElementById(x).value = '');
+  checkArrestWarrantPreview();
   await saveState();
   showToast(activeWarrants.length
-    ? `✅ ${id} Filed + ${activeWarrants.length} Warrant(s) Served & Attached (+2 Pts)`
+    ? `✅ ${id} Filed (${streetCharges.length} Statute(s) + ${activeWarrants.length} Warrant(s) Attached) (+2 Pts)`
     : `✅ ${id} Certified & Filed (+2 Pts)`);
 }
+
 
 async function createBolo() {
   const type = document.getElementById('boloType').value;
