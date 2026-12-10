@@ -365,7 +365,7 @@
       <button class="btn-primary field-only" onclick="setUnitStatus('10-97 En Route')">10-97</button>
       <button class="btn-primary field-only" onclick="setUnitStatus('10-23 On Scene')">10-23</button>
 
-      <button class="btn-danger" onclick="triggerCode99()">🚨 10-99</button>
+<button class="btn-danger no-tow" onclick="triggerCode99()">🚨 10-99</button>
       <button class="btn-danger" style="background:#991b1b;" onclick="triggerPanic()">🆘 PANIC</button>
       <button id="sig100Btn" class="btn-warn hidden" onclick="toggleSignal100()">📻 Signal 100</button>
       <button class="btn-warn tow-only hidden" onclick="setUnitStatus('10-97 En Route to Hook')">10-97 Hook</button>
@@ -563,11 +563,12 @@
 
   <div id="tabImpound" class="mdt-tab hidden">
     <div class="grid-2">
-                  <div class="card paper-form">
+      <div class="card paper-form no-tow">
         <div class="paper-header">
           <div><strong>LEONIDA DEPT. OF MOTOR VEHICLES</strong><br><small>VEHICLE IMPOUND & STORAGE RECEIPT • FORM DMV-402</small></div>
           <span class="paper-stamp">TOW RELEASE</span>
         </div>
+
         <div class="paper-sec">
           <div class="paper-sec-title">SECTION I — VEHICLE & REGISTERED OWNER</div>
           <div class="grid-2">
@@ -642,12 +643,13 @@
         </div>
         <div class="paper-sec">
           <div class="paper-sec-title">SECTION I — VEHICLE, OWNER & DISPATCH DETAILS</div>
-          <div class="grid-2">
-            <div><label>License Plate / VIN</label><input id="towFormPlate" placeholder="e.g. LEONIDA1"></div>
-            <div><label>Registered Owner</label><input id="towFormOwner" placeholder="Owner Full Name"></div>
-          </div>
-          <div class="grid-2">
-            <div><label>Vehicle Year / Make / Model / Color</label><input id="towFormModel" placeholder="e.g. Red Vapid Dominator"></div>
+     <div class="grid-2">
+       <div><label>License Plate / VIN (Select or Type)</label><div class="ac-wrap"><input id="towFormPlate" placeholder="Select or type plate..." oninput="filterTowPlateAC()" onfocus="filterTowPlateAC()" autocomplete="off"><div id="towFormPlateAC" class="ac-list hidden"></div></div></div>
+       <div><label>Registered Owner (Select Citizen)</label><div class="ac-wrap"><input id="towFormOwner" placeholder="Select registered citizen..." oninput="filterCitAC('towFormOwner','towFormOwnerAC')" onfocus="filterCitAC('towFormOwner','towFormOwnerAC')" autocomplete="off"><div id="towFormOwnerAC" class="ac-list hidden"></div></div></div>
+     </div>
+     <div class="grid-2">
+       <div><label>Vehicle Year / Make / Model / Color</label><input id="towFormModel" placeholder="Auto-fills from plate..."></div>
+
             <div><label>Pickup Postal / Location</label><input id="towFormLoc" placeholder="e.g. Postal 304 / Ocean Dr"></div>
           </div>
           <div class="grid-2">
@@ -1576,15 +1578,19 @@ async function enterMdt(role) {
   document.getElementById('unitHeaderLabel').textContent = `${dept} | ${callsign} (${charName})`;
   document.getElementById('chatDeptTitle').textContent = role === 'LEO' ? 'Law Enforcement' : role === 'FIRE' ? 'Fire / EMS' : 'Dispatch';
   document.getElementById('zelloMdtBtn').classList.toggle('hidden', !state.settings.zelloUrl);
-  document.querySelectorAll('.leo-only').forEach(el => el.classList.toggle('hidden', role !== 'LEO' && role !== 'DISPATCH'));
+   document.querySelectorAll('.leo-only').forEach(el => el.classList.toggle('hidden', role !== 'LEO' && role !== 'DISPATCH'));
   document.querySelectorAll('.fire-only').forEach(el => el.classList.toggle('hidden', role !== 'FIRE'));
-  document.querySelectorAll('.field-only').forEach(el => el.classList.toggle('hidden', role === 'DISPATCH'));
-    document.querySelectorAll('.tow-only').forEach(el => el.classList.toggle('hidden', role !== 'TOW'));
+  document.querySelectorAll('.field-only').forEach(el => el.classList.toggle('hidden', role === 'DISPATCH' || role === 'TOW'));
+  document.querySelectorAll('.no-tow').forEach(el => el.classList.toggle('hidden', role === 'TOW'));
+  document.querySelectorAll('.tow-only').forEach(el => el.classList.toggle('hidden', role !== 'TOW'));
+  if (role === 'TOW') document.getElementById('sig100Btn').classList.add('hidden');
   document.querySelectorAll('#mdtTabs .tab-btn').forEach(b => {
     const oc = b.getAttribute('onclick') || '';
-    if (oc.includes('tabPenal') || oc.includes('tabArrest') || oc.includes('tabBolos') || oc.includes('tabFireReport') || oc.includes('tabSubdiv')) {
+    if (oc.includes('tabLookup') || oc.includes('tabPenal') || oc.includes('tabArrest') || oc.includes('tabBolos') || oc.includes('tabFireReport') || oc.includes('tabSubdiv')) {
       b.classList.toggle('hidden', role === 'TOW' || (oc.includes('tabFireReport') && role !== 'FIRE'));
     }
+  });
+
   });
   document.getElementById('dispatchCreateCard').classList.toggle('hidden', role !== 'DISPATCH' && !currentUser.isMainOps && !currentUser.isStaff);
   document.getElementById('sig100Btn').classList.toggle('hidden', role !== 'DISPATCH' && !currentUser.isDeptHead && !currentUser.isStaff && !currentUser.isMainOps);
@@ -2628,6 +2634,21 @@ async function submitTowRequest() {
   await saveState();
   showToast(`🚛 Tow Request ${id} transmitted!`);
 }
+  function filterTowPlateAC() {
+  const q = document.getElementById('towFormPlate').value.trim().toLowerCase();
+  const ac = document.getElementById('towFormPlateAC');
+  const hits = state.assets.filter(a => !q || a.identifier.toLowerCase().includes(q) || a.ownerName.toLowerCase().includes(q) || a.model.toLowerCase().includes(q)).slice(0, 15);
+  if (!hits.length) { ac.classList.add('hidden'); return; }
+  ac.innerHTML = hits.map(a => `<div class="ac-item" onmousedown="selectTowPlateAC('${a.identifier.replace(/'/g,"\\'")}','${a.ownerName.replace(/'/g,"\\'")}','${a.model.replace(/'/g,"\\'")}')"><strong>${a.identifier}</strong> — ${a.model} <small style="color:var(--muted);">(${a.ownerName})</small></div>`).join('');
+  ac.classList.remove('hidden');
+}
+function selectTowPlateAC(plate, owner, model) {
+  document.getElementById('towFormPlate').value = plate;
+  document.getElementById('towFormOwner').value = owner;
+  document.getElementById('towFormModel').value = model;
+  document.getElementById('towFormPlateAC').classList.add('hidden');
+}
+
   async function submitTowForm() {
   ensureTowState();
   const plate = document.getElementById('towFormPlate').value.trim().toUpperCase();
