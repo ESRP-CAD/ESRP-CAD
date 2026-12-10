@@ -1591,7 +1591,7 @@ async function enterMdt(role) {
     }
   });
   document.getElementById('dispatchCreateCard').classList.toggle('hidden', role !== 'DISPATCH' && !currentUser.isMainOps && !currentUser.isStaff);
-  document.getElementById('sig100Btn').classList.toggle('hidden', role !== 'DISPATCH' && !currentUser.isDeptHead && !currentUser.isStaff && !currentUser.isMainOps);
+document.getElementById('sig100Btn').classList.toggle('hidden', (currentSession && currentSession.role === 'TOW') || (!currentUser.isMainOps && !currentUser.isStaff && (!currentSession || currentSession.role === 'FIRE')));
   document.getElementById('supAlertSender').classList.toggle('hidden', !currentUser.isDeptHead && !currentUser.isStaff && !currentUser.isMainOps && !(currentUser.subdivisions || []).includes('Supervisor / Command'));
 
   lastAlertIds.callCount = state.calls.length;
