@@ -1439,6 +1439,16 @@ async function attachToCall(callId) {
   showToast(`🚔 Attached to ${callId}`);
 }
 
+async function detachFromCall(callId) {
+  if (!currentSession) return;
+  const c = state.calls.find(x => x.id === callId);
+  if (!c) return;
+  c.units = (c.units || []).filter(u => u !== currentSession.callsign);
+  await setUnitStatus('10-8 Available');
+  showToast(`🔓 Detached from ${callId} (10-8 Available)`);
+}
+
+
 async function archiveCall(callId) {
   const idx = state.calls.findIndex(x => x.id === callId);
   if (idx === -1) return;
@@ -2021,8 +2031,8 @@ function renderAll() {
     <td>${c.loc}</td>
     <td>${(c.units||[]).join(', ')||'None'}</td>
     <td>
-      ${c.status==='PENDING 911' ? `<button class="btn-warn" style="padding:3px 7px;" onclick="answer911Call('${c.id}')">Answer 911</button>` : `<button class="btn-primary" style="padding:3px 7px;" onclick="attachToCall('${c.id}')">Attach</button>`}
-            ${(currentSession && (currentSession.role === 'DISPATCH' || currentUser.isMainOps || currentUser.isStaff)) ? `<select style="width:auto; padding:3px 6px; font-size:0.76rem;" onchange="dispatchAssignUnit('${c.id}', this.value); this.value='';"><option value="">+ Assign Unit</option>${state.units.filter(u => u.role !== 'DISPATCH').map(u => `<option value="${u.callsign}">${u.callsign} (${u.dept})</option>`).join('')}</select>` : ''}
+      ${c.status==='PENDING 911' ? `<button class="btn-warn" style="padding:3px 7px;" onclick="answer911Call('${c.id}')">Answer 911</button>` : (currentSession && (c.units||[]).includes(currentSession.callsign) ? `<button class="btn-danger" style="padding:3px 7px;" onclick="detachFromCall('${c.id}')">Detach</button>` : `<button class="btn-primary" style="padding:3px 7px;" onclick="attachToCall('${c.id}')">Attach</button>`)}
+      ${(currentSession && (currentSession.role === 'DISPATCH' || currentUser.isMainOps || currentUser.isStaff)) ? `<select style="width:auto; padding:3px 6px; font-size:0.76rem;" onchange="dispatchAssignUnit('${c.id}', this.value); this.value='';"><option value="">+ Assign Unit</option>${state.units.filter(u => u.role !== 'DISPATCH').map(u => `<option value="${u.callsign}">${u.callsign} (${u.dept})</option>`).join('')}</select>` : ''}
 
       <button class="btn-ghost" style="padding:3px 7px;" onclick="archiveCall('${c.id}')">📁 Archive</button>
     </td></tr>`).join('');
