@@ -242,8 +242,9 @@
       <button id="zelloMdtBtn" class="btn-purple hidden" onclick="openZelloChannel()">📻 Join Zello Channel</button>
       <button class="btn-success" onclick="setUnitStatus('10-8 Available')">10-8</button>
       <button class="btn-warn" onclick="setUnitStatus('10-6 Busy')">10-6</button>
-      <button class="btn-primary" onclick="setUnitStatus('10-97 En Route')">10-97</button>
-      <button class="btn-primary" onclick="setUnitStatus('10-23 On Scene')">10-23</button>
+      <button class="btn-primary field-only" onclick="setUnitStatus('10-97 En Route')">10-97</button>
+      <button class="btn-primary field-only" onclick="setUnitStatus('10-23 On Scene')">10-23</button>
+
       <button class="btn-danger" onclick="triggerCode99()">🚨 10-99</button>
       <button class="btn-danger" style="background:#991b1b;" onclick="triggerPanic()">🆘 PANIC</button>
       <button id="sig100Btn" class="btn-warn hidden" onclick="toggleSignal100()">📻 Signal 100</button>
@@ -291,7 +292,8 @@
         <label>Notes</label><textarea id="callDesc" rows="2"></textarea>
         <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="createCall()">Dispatch Call</button>
       </div>
-      <div class="card">
+<div class="card field-only">
+
         <h3>🚔 Self-Initiated Call (Solo)</h3>
         <label>Activity Type</label>
         <select id="selfCallType">
@@ -304,7 +306,8 @@
         <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="startSelfCall()">Start Solo Call</button>
       </div>
       <div class="card">
-        <h3>🚨 Request Backup / Mutual Aid</h3>
+<div class="card field-only">
+
         <label>Units Needed</label><input id="backupCount" type="number" min="1" max="10" value="1">
         <label>Urgency</label><select id="backupCode"><option value="Code 3 (Lights & Sirens)">Code 3 (Emergency)</option><option value="Code 2 (Urgent)">Code 2 (Urgent)</option><option value="Code 1 (Routine)">Code 1 (Routine)</option></select>
         <label>Location / Postal & Reason</label><input id="backupLoc" placeholder="e.g. Postal 412 • Felony Stop">
@@ -1275,6 +1278,7 @@ async function enterMdt(role) {
   document.getElementById('zelloMdtBtn').classList.toggle('hidden', !state.settings.zelloUrl);
   document.querySelectorAll('.leo-only').forEach(el => el.classList.toggle('hidden', role !== 'LEO' && role !== 'DISPATCH'));
   document.querySelectorAll('.fire-only').forEach(el => el.classList.toggle('hidden', role !== 'FIRE'));
+  document.querySelectorAll('.field-only').forEach(el => el.classList.toggle('hidden', role === 'DISPATCH'));
   document.getElementById('dispatchCreateCard').classList.toggle('hidden', role !== 'DISPATCH' && !currentUser.isMainOps && !currentUser.isStaff);
   document.getElementById('sig100Btn').classList.toggle('hidden', role !== 'DISPATCH' && !currentUser.isDeptHead && !currentUser.isStaff && !currentUser.isMainOps);
   document.getElementById('supAlertSender').classList.toggle('hidden', !currentUser.isDeptHead && !currentUser.isStaff && !currentUser.isMainOps && !(currentUser.subdivisions || []).includes('Supervisor / Command'));
@@ -2039,7 +2043,7 @@ function renderAll() {
     <td>${c.loc}</td>
     <td>${(c.units||[]).join(', ')||'None'}</td>
     <td>
-      ${c.status==='PENDING 911' ? `<button class="btn-warn" style="padding:3px 7px;" onclick="answer911Call('${c.id}')">Answer 911</button>` : (currentSession && (c.units||[]).includes(currentSession.callsign) ? `<button class="btn-danger" style="padding:3px 7px;" onclick="detachFromCall('${c.id}')">Detach</button>` : `<button class="btn-primary" style="padding:3px 7px;" onclick="attachToCall('${c.id}')">Attach</button>`)}
+      ${c.status==='PENDING 911' ? `<button class="btn-warn" style="padding:3px 7px;" onclick="answer911Call('${c.id}')">Answer 911</button>` : (currentSession && currentSession.role !== 'DISPATCH' ? ((c.units||[]).includes(currentSession.callsign) ? `<button class="btn-danger" style="padding:3px 7px;" onclick="detachFromCall('${c.id}')">Detach</button>` : `<button class="btn-primary" style="padding:3px 7px;" onclick="attachToCall('${c.id}')">Attach</button>`) : '')}
       ${(currentSession && (currentSession.role === 'DISPATCH' || currentUser.isMainOps || currentUser.isStaff)) ? `<select style="width:auto; padding:3px 6px; font-size:0.76rem;" onchange="dispatchAssignUnit('${c.id}', this.value); this.value='';"><option value="">± Units</option>${state.units.filter(u => u.role !== 'DISPATCH').map(u => `<option value="${u.callsign}">${(c.units||[]).includes(u.callsign) ? '✓ Remove ' : '+ Assign '}${u.callsign} (${u.dept})</option>`).join('')}</select>` : ''}
 
       <button class="btn-ghost" style="padding:3px 7px;" onclick="archiveCall('${c.id}')">📁 Archive</button>
@@ -2061,8 +2065,9 @@ function renderAll() {
     : '<small style="color:var(--muted);">No LEO or Fire/EMS units on duty.</small>';
 
   document.getElementById('arrestsTable').innerHTML = state.arrests.slice(0, 15).map(a => `<tr><td>${a.time}</td><td><strong>${a.suspect}</strong></td><td>${a.charges}</td><td>$${a.fine} / ${a.jail}</td><td><button class="btn-ghost" style="padding:2px 6px;" onclick="viewOfficialForm('ARREST','${a.id}')">Form</button></td></tr>`).join('');
-  document.getElementById('bolosTable').innerHTML = state.bolos.map(b => `<tr><td><span class="tag ${b.status.includes('PENDING')?'tag-misd':'tag-felony'}">${b.status}</span></td><td><strong>${b.subject}</strong></td><td>${b.charges}<br><small>${b.details||''}</small></td><td><button class="btn-success" style="padding:3px 6px;" onclick="clearBolo('${b.id}')">Clear</button></td></tr>`).join('');
-  document.getElementById('impoundTable').innerHTML = state.impounds.map(i => `<tr><td><strong>${i.plate}</strong></td><td>${i.model}</td><td>${i.hold} ($${i.fee})</td><td>${i.officer}</td><td><button class="btn-success" style="padding:3px 6px;" onclick="releaseImpound('${i.id}')">Release</button></td></tr>`).join('');
+  document.getElementById('bolosTable').innerHTML = state.bolos.map(b => `<tr><td><span class="tag ${b.status.includes('PENDING')?'tag-misd':'tag-felony'}">${b.status}</span></td><td><strong>${b.subject}</strong></td><td>${b.charges}<br><small>${b.details||''}</small></td><td><button class="btn-ghost" style="padding:3px 6px;" onclick="viewOfficialForm('WARRANT','${b.id}')">Form</button> <button class="btn-success" style="padding:3px 6px;" onclick="clearBolo('${b.id}')">Clear</button></td></tr>`).join('');
+document.getElementById('impoundTable').innerHTML = state.impounds.map(i => `<tr><td><strong>${i.plate}</strong></td><td>${i.model}</td><td>${i.hold} ($${i.fee})</td><td>${i.officer}</td><td><button class="btn-ghost" style="padding:3px 6px;" onclick="viewOfficialForm('IMPOUND','${i.id}')">Form</button> <button class="btn-success" style="padding:3px 6px;" onclick="releaseImpound('${i.id}')">Release</button></td></tr>`).join('');
+
   document.getElementById('fireReportsTable').innerHTML = state.fireReports.slice(0, 15).map(r => `<tr><td>${r.time}</td><td><strong>${r.patient}</strong></td><td>${r.hospital}</td><td><button class="btn-ghost" style="padding:2px 6px;" onclick="viewOfficialForm('EMS','${r.id}')">ePCR</button></td></tr>`).join('');
   document.getElementById('mdtTenCodesTable').innerHTML = state.tenCodes.map(c => `<tr><td><strong>${c.code}</strong></td><td>${c.meaning}</td></tr>`).join('');
   const sesTotals = {};
@@ -2128,8 +2133,9 @@ function renderStaffCivEditor() {
 
 function renderWriteUps() {
   const q = (document.getElementById('wuSearch').value || '').toLowerCase();
-  document.getElementById('writeUpsList').innerHTML = state.writeUps.filter(w => !q || w.target.toLowerCase().includes(q)).map(w => `<div class="of-box" style="margin-bottom:6px;"><span class="tag tag-felony">${w.severity}</span> <strong>${w.target}</strong> — ${w.reason} <small>(${w.date} by ${w.by})</small><br><small>${w.notes||''}</small></div>`).join('') || '<small style="color:var(--muted);">No IC write-ups on file.</small>';
+  document.getElementById('writeUpsList').innerHTML = state.writeUps.filter(w => !q || w.target.toLowerCase().includes(q)).map(w => `<div class="of-box" style="margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;"><div><span class="tag tag-felony">${w.severity}</span> <strong>${w.target}</strong> — ${w.reason} <small>(${w.date})</small></div><button class="btn-ghost" style="padding:3px 7px;" onclick="viewOfficialForm('WRITEUP','${w.id}')">Form</button></div>`).join('') || '<small style="color:var(--muted);">No IC write-ups on file.</small>';
 }
+
 
 (async function init() {
   renderPenalCode();
