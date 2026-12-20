@@ -790,6 +790,41 @@
       <button class="btn-primary" style="width:100%; margin-top:12px;" onclick="registerAsset()">Register Asset (+1 Pt)</button>
     </div>
   </div>
+  <div class="card paper-form" style="margin-top:14px;">
+    <div class="paper-header">
+      <div><strong>STATE OF LEONIDA — DEPT. OF COMMERCE</strong><br><small>COMMERCIAL BUSINESS LICENSE APPLICATION • FORM BUS-101</small></div>
+      <span class="paper-stamp">BUSINESS</span>
+    </div>
+    <div class="paper-sec">
+      <div class="paper-sec-title">SECTION I — PROPOSED BUSINESS & OWNERSHIP</div>
+      <div class="grid-2">
+        <div><label>Owner Character Name</label><select id="busOwnerSelect"></select></div>
+        <div><label>Business / Company Name</label><input id="busNameInput" placeholder="e.g. Vice City Exotic Rentals"></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Business Sector / CAD Profile</label>
+          <select id="busSectorSelect">
+            <option value="Cash Delivery & Armored Transport">Cash Delivery & Armored Transport (High-Risk Mobile)</option>
+            <option value="Private Security">Private Security (High-Risk Mobile)</option>
+            <option value="Taxi, Rideshare & Public Transit">Taxi, Rideshare & Public Transit (High-Risk Mobile)</option>
+            <option value="Delivery, Freight & Logistics">Delivery, Freight & Logistics (Field Mobile)</option>
+            <option value="Utilities, Sanitation & Trade Services">Utilities & Trade Services (Field Mobile)</option>
+            <option value="Automotive, Towing & Marine">Automotive & Marine (Field Mobile)</option>
+            <option value="Banking & Financial Institutions">Banking & Financial (Stationary + Silent Alarm)</option>
+            <option value="Gun Stores & Pawn Shops">Gun Store / Pawn Shop (Stationary + Silent Alarm)</option>
+            <option value="Gas Stations & Convenience Stores">Gas Station / Convenience (Stationary Storefront)</option>
+            <option value="Restaurants, Fast Food & Diners">Restaurant / Diner (Stationary Storefront)</option>
+            <option value="Nightclubs, Bars, Motels & Entertainment">Nightclub / Bar / Hotel / Media (Stationary)</option>
+            <option value="Barbers, Salons, Tattoo Parlors & Hardware">Barber / Salon / Tattoo / Hardware (Stationary)</option>
+          </select>
+        </div>
+        <div><label>Starting Hourly Pay ($15–$75/hr)</label><input id="busPayInput" type="number" value="25" min="15" max="75"></div>
+      </div>
+      <label>Business Location & Operations Plan</label>
+      <input id="busLocInput" placeholder="e.g. Postal 310 / Ocean Beach — Open hiring for drivers & managers">
+    </div>
+    <button class="btn-primary" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="submitBusinessApp()">✍️ SUBMIT FORM BUS-101 FOR STAFF APPROVAL</button>
+  </div>
   <div class="grid-3">
     <div class="card"><h3>📋 My Characters</h3><div id="myCivList"></div></div>
     <div class="card"><h3>🔑 My Registered Assets</h3><div id="myAssetsList"></div></div>
@@ -839,42 +874,7 @@
     </div>
 
 </div>
-    <div class="card paper-form" style="margin-top:14px;">
-      <div class="paper-header">
-        <div><strong>STATE OF LEONIDA — DEPT. OF COMMERCE</strong><br><small>COMMERCIAL BUSINESS LICENSE APPLICATION • FORM BUS-101</small></div>
-        <span class="paper-stamp">BUSINESS</span>
-      </div>
-      <div class="paper-sec">
-        <div class="paper-sec-title">SECTION I — PROPOSED BUSINESS & OWNERSHIP</div>
-        <div class="grid-2">
-          <div><label>Owner Character Name</label><select id="busOwnerSelect"></select></div>
-          <div><label>Business / Company Name</label><input id="busNameInput" placeholder="e.g. Vice City Exotic Rentals"></div>
-        </div>
-        <div class="grid-2">
-          <div><label>Business Sector / CAD Profile</label>
-            <select id="busSectorSelect">
-              <option value="Cash Delivery & Armored Transport">Cash Delivery & Armored Transport (High-Risk Mobile)</option>
-              <option value="Private Security">Private Security (High-Risk Mobile)</option>
-              <option value="Taxi, Rideshare & Public Transit">Taxi, Rideshare & Public Transit (High-Risk Mobile)</option>
-              <option value="Delivery, Freight & Logistics">Delivery, Freight & Logistics (Field Mobile)</option>
-              <option value="Utilities, Sanitation & Trade Services">Utilities & Trade Services (Field Mobile)</option>
-              <option value="Automotive, Towing & Marine">Automotive & Marine (Field Mobile)</option>
-              <option value="Banking & Financial Institutions">Banking & Financial (Stationary + Silent Alarm)</option>
-              <option value="Gun Stores & Pawn Shops">Gun Store / Pawn Shop (Stationary + Silent Alarm)</option>
-              <option value="Gas Stations & Convenience Stores">Gas Station / Convenience (Stationary Storefront)</option>
-              <option value="Restaurants, Fast Food & Diners">Restaurant / Diner (Stationary Storefront)</option>
-              <option value="Nightclubs, Bars, Motels & Entertainment">Nightclub / Bar / Hotel / Media (Stationary)</option>
-              <option value="Barbers, Salons, Tattoo Parlors & Hardware">Barber / Salon / Tattoo / Hardware (Stationary)</option>
-            </select>
-          </div>
-          <div><label>Starting Hourly Pay ($15–$75/hr)</label><input id="busPayInput" type="number" value="25" min="15" max="75"></div>
-        </div>
-        <label>Business Location & Operations Plan</label>
-        <input id="busLocInput" placeholder="e.g. Postal 310 / Ocean Beach — Open hiring for drivers & managers">
-      </div>
-      <button class="btn-primary" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="submitBusinessApp()">✍️ SUBMIT FORM BUS-101 FOR STAFF APPROVAL</button>
-    </div>
-
+   
 <div id="mainOpsScreen" class="container hidden">
   <div class="grid-2" style="margin-bottom:16px;">
     <div class="card">
