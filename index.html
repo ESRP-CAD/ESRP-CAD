@@ -3547,7 +3547,8 @@ if (pendBusTbl) {
     }
   }
   ensureTowState();
-
+const hasActiveTow = state.units.some(u => u.role === 'TOW' && (u.status === '10-8 Available' || u.status === '10-6 Busy'));
+['mdtReqTowBtn', 'civReqTowBtn'].forEach(btnId => {
   const b = document.getElementById(btnId);
   if (!b) return;
   b.disabled = !hasActiveTow;
