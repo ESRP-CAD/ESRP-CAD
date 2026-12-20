@@ -1100,13 +1100,14 @@
         <div style="margin-bottom:8px;">
           <select id="phoneCharSelect" style="padding:5px 8px; font-size:0.76rem; border-radius:10px; background:rgba(15,23,42,0.85); border:1px solid rgba(255,255,255,0.2);" onchange="renderPhoneApp()"></select>
         </div>
-        <div id="iphoneBody"></div>
+         <div id="iphoneBody"></div>
       </div>
-      <div class="iphone-homebar" title="Home Screen" onclick="openPhoneScreen('HOME')"></div>
+      <button type="button" onclick="openPhoneScreen('HOME')" style="display:block; width:150px; margin:10px auto 2px; padding:5px 12px; background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.35); color:#fff; border-radius:999px; font-size:0.74rem; font-weight:800; letter-spacing:0.4px; cursor:pointer; text-align:center;">⌂ Home / Back</button>
     </div>
     <button class="btn-ghost" style="width:100%; margin-top:6px; border-radius:20px; font-size:0.75rem;" onclick="closePhoneModal()">Lock & Put Away Phone</button>
   </div>
 </div>
+
 
 <div id="towRequestModal" class="modal-backdrop hidden">
   <div class="modal-box" style="max-width:460px;">
