@@ -2130,12 +2130,13 @@ function renderLookup(allowVoice = false) {
           </div>
                  <div class="fl-dl-footer">Operation of a motor vehicle constitutes consent<br>to any sobriety test required by law.</div>
         </div>
-        <div>
+              <div>
           <div style="background:rgba(15,23,42,0.75); border:1px solid #334155; border-radius:8px; padding:7px 10px; margin-bottom:8px; font-size:0.8rem;">⚕️ <strong>Medical:</strong> ${c.medCond||'None'} • 🌿 <strong>MMUR:</strong> ${c.mmj||'None'}</div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <style="color:#93c5fd;">🗂️ FCIC / NCIC DOSSIER</strong>
+            <strong style="color:#93c5fd;">🗂️ FCIC / NCIC DOSSIER</strong>
             <button class="btn-danger" style="padding:4px 9px; font-size:0.76rem;" onclick="quickCiteCitizen('${c.name.replace(/'/g,"\\'")}','${c.dob||''}')">📝 Cite / Arrest</button>
           </div>
+
           <div class="of-box" style="margin-bottom:8px;">
             <label style="margin-top:0;">🚗 Registered Vehicles, Vessels & Firearms (${ownedAssets.length})</label>
             ${ownedAssets.length ? ownedAssets.map(a => {
