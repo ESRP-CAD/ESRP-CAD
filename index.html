@@ -3487,22 +3487,67 @@ if (pendBusTbl) {
       const isOwner = (cfg.owner || '').toLowerCase() === currentSession.charName.toLowerCase();
       ownDiv.innerHTML = isOwner ? `<strong>✅ Verified Owner of ${cfg.name}</strong><br>Company Treasury Balance: <strong style="color:#10b981;">$${(state.treasuries[cfg.name]||0).toLocaleString()}</strong> (Withdraw anytime in your Fleeca Bank phone app).` : `Employed at <strong>${cfg.name}</strong> (${cfg.sector}) • Pay Rate: <strong>$${cfg.pay}/hr</strong> (paid every 2 real mins while RP Session is Active).`;
     }
-  }
-
-  const ownDiv = document.getElementById('jobOwnerContent');
-  if (ownDiv) {
-    const cfg = getBusConfig(currentSession.dept);
-    const isOwner = (cfg.owner || '').toLowerCase() === currentSession.charName.toLowerCase();
-    ownDiv.innerHTML = isOwner ? `<strong>✅ Verified Owner of ${cfg.name}</strong><br>Company Treasury Balance: <strong style="color:#10b981;">$${(state.treasuries[cfg.name]||0).toLocaleString()}</strong> (Withdraw anytime in your Fleeca Bank phone app).` : `Employed at <strong>${cfg.name}</strong> (${cfg.sector}) • Pay Rate: <strong>$${cfg.pay}/hr</strong> (paid every 2 real mins while RP Session is Active).`;
-  }
-}
-
-function renderAll() {
+  function renderAll() {
   if (!currentUser) return;
+  ensureEconState();
+  document.getElementById('topPhoneBtn')?.classList.remove('hidden');
+  const myCharsForPhone = state.citizens.filter(c => c.ownerId === currentUser.id);
+  const myCharSet = new Set(myCharsForPhone.map(c => c.name.toLowerCase()));
+  const invCount = (state.invoices || []).filter(i => myCharSet.has(i.to.toLowerCase())).length;
+  const badge = document.getElementById('phoneNavBadge');
+  if (badge) {
+    badge.classList.toggle('hidden', invCount === 0);
+    badge.textContent = invCount;
+  }
+  const jobCompSel = document.getElementById('jobCompanySelect');
+  if (jobCompSel) {
+    const prevComp = jobCompSel.value;
+    const allB = getAllBusinesses();
+    jobCompSel.innerHTML = allB.map(b => `<option value="${b.name}">${b.name} ($${b.pay}/hr • ${b.sector})</option>`).join('');
+    if (allB.some(b => b.name === prevComp)) jobCompSel.value = prevComp;
+  }
+  const rpBtn = document.getElementById('rpSessionPayBtn');
+  if (rpBtn) {
+    rpBtn.className = state.rpSessionActive ? 'btn-success' : 'btn-danger';
+    rpBtn.textContent = state.rpSessionActive ? '🟢 RP Session ACTIVE (Paychecks ON)' : '🔴 RP Session OFFLINE (Paychecks Locked)';
+  }
+  const pendBusTbl = document.getElementById('pendingBusTable');
+  if (pendBusTbl) {
+    pendBusTbl.innerHTML = (state.pendingBusinesses || []).map(p => `<tr><td><strong>${p.name}</strong></td><td>${p.owner}</td><td>${p.sector} ($${p.pay}/hr)</td><td><button class="btn-success" style="padding:3px 7px;" onclick="approveBusiness('${p.id}')">Approve</button> <button class="btn-danger" style="padding:3px 7px;" onclick="denyBusiness('${p.id}')">Deny</button></td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted);">No pending custom business applications.</td></tr>';
+  }
+  if (currentSession && currentSession.role === 'JOB') {
+    const cfg = getBusConfig(currentSession.dept);
+    document.getElementById('sig100Btn')?.classList.add('hidden');
+    document.getElementById('mdtReqTowBtn')?.classList.add('hidden');
+    document.getElementById('dispatchCreateCard')?.classList.add('hidden');
+    document.querySelectorAll('.field-only, .no-tow, .tow-only').forEach(el => el.classList.add('hidden'));
+    document.querySelectorAll('.job-only').forEach(el => el.classList.remove('hidden'));
+    document.querySelectorAll('.job-mob-only').forEach(el => el.classList.toggle('hidden', cfg.mode !== 'MOB'));
+    document.querySelectorAll('.job-stat-only').forEach(el => el.classList.toggle('hidden', cfg.mode !== 'STAT'));
+    document.getElementById('jobHoldupBtn')?.classList.toggle('hidden', !cfg.holdup);
+    document.querySelectorAll('#mdtTabs .tab-btn').forEach(b => {
+      const oc = b.getAttribute('onclick') || '';
+      const allow = oc.includes('tabJobDesk') || oc.includes('tabChat');
+      b.classList.toggle('hidden', !allow);
+    });
+    const activeTab = document.querySelector('.mdt-tab:not(.hidden)');
+    if (activeTab && activeTab.id !== 'tabJobDesk' && activeTab.id !== 'tabChat') {
+      document.querySelectorAll('.mdt-tab').forEach(t => t.classList.add('hidden'));
+      document.getElementById('tabJobDesk')?.classList.remove('hidden');
+    }
+    const qDiv = document.getElementById('jobServiceQueue');
+    if (qDiv) {
+      const myReqs = (state.serviceRequests || []).filter(r => r.company === currentSession.dept);
+      qDiv.innerHTML = myReqs.length ? myReqs.map(r => `<div style="border:1px solid var(--border); padding:7px; border-radius:8px; margin-bottom:6px; font-size:0.8rem;"><strong>📲 ${r.customer}</strong> @ <strong>${r.loc}</strong> (${r.time})<br><small>${r.note}</small> • <span class="tag">${r.status}</span><div style="margin-top:5px;"><button class="btn-primary" style="padding:2px 7px;" onclick="acceptServiceReq('${r.id}')">Accept</button> <button class="btn-success" style="padding:2px 7px;" onclick="completeServiceReq('${r.id}')">Complete</button></div></div>`).join('') : '<div style="color:var(--muted); font-size:0.8rem;">No active customer requests for your business right now.</div>';
+    }
+    const ownDiv = document.getElementById('jobOwnerContent');
+    if (ownDiv) {
+      const isOwner = (cfg.owner || '').toLowerCase() === currentSession.charName.toLowerCase();
+      ownDiv.innerHTML = isOwner ? `<strong>✅ Verified Owner of ${cfg.name}</strong><br>Company Treasury Balance: <strong style="color:#10b981;">$${(state.treasuries[cfg.name]||0).toLocaleString()}</strong> (Withdraw anytime in your Fleeca Bank phone app).` : `Employed at <strong>${cfg.name}</strong> (${cfg.sector}) • Pay Rate: <strong>$${cfg.pay}/hr</strong> (paid every 2 real mins while RP Session is Active).`;
+    }
+  }
   ensureTowState();
-populateTowDropdowns();
-const hasActiveTow = state.units.some(u => u.role === 'TOW' && (u.status === '10-8 Available' || u.status === '10-6 Busy'));
-['mdtReqTowBtn', 'civReqTowBtn'].forEach(btnId => {
+
   const b = document.getElementById(btnId);
   if (!b) return;
   b.disabled = !hasActiveTow;
