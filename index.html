@@ -2344,7 +2344,7 @@ async function saveCitizen() {
   const orig = document.getElementById('editingCivOriginalName').value;
   const roleType = document.getElementById('civRoleType').value;
     const name = document.getElementById('civName').value.trim();
-  if (state.citizens.some(c => c.name.trim().toLowerCase() === name.toLowerCase())) return alert(`A character named "${name}" already exists. Character names must be unique.`);
+  if (state.citizens.some(c => c.name.trim().toLowerCase() === name.toLowerCase() && c.name !== orig)) return alert(`A character named "${name}" already exists. Character names must be unique.`);
 
   const dob = document.getElementById('civDob').value.trim();
   if (!name || !dob) return alert('Enter Character Name and Date of Birth.');
@@ -2385,9 +2385,11 @@ function editCitizen(name) {
   document.getElementById('civFwc').value = c.fwc;
   document.getElementById('civMedCond').value = c.medCond || '';
   document.getElementById('civMmj').value = c.mmj || 'None';
+  if (document.getElementById('civPhotoUrl')) document.getElementById('civPhotoUrl').value = c.photo || '';
   document.getElementById('civSubmitBtn').textContent = 'Update Character';
   document.getElementById('civCancelEditBtn').classList.remove('hidden');
 }
+
 
 function cancelEditCiv() {
   document.getElementById('editingCivOriginalName').value = '';
