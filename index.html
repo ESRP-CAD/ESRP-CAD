@@ -189,6 +189,27 @@
     .fl-dl-field small { display: block; font-size: 0.62rem; font-weight: 800; color: #0369a1; text-transform: uppercase; letter-spacing: 0.4px; }
     .fl-dl-field strong { color: #0f172a; font-size: 0.84rem; }
     .fl-dl-sig { font-family: 'Brush Script MT', Georgia, cursive; font-style: italic; font-size: 1.05rem; color: #1e293b; border-top: 1px solid #94a3b8; margin-top: 6px; padding-top: 3px; display: flex; justify-content: space-between; align-items: center; }
+    /* Mobile & Tablet Responsive Stacking */
+  @media (max-width: 768px) {
+    .grid-2, .grid-3, .fl-dl-body { grid-template-columns: 1fr !important; }
+    .topbar { flex-wrap: wrap; gap: 6px; padding: 8px 10px; }
+    .container { padding: 10px; }
+  }
+  /* Realistic iPhone / GTA 6 Smartphone Frame */
+  .iphone-shell { width: 350px; max-width: 95vw; background: #090d16; border: 4px solid #334155; border-radius: 38px; padding: 10px; box-shadow: 0 24px 60px rgba(0,0,0,0.85), inset 0 0 0 2px #1e293b; color: #f8fafc; position: relative; }
+  .iphone-notch { width: 112px; height: 22px; background: #000; border-radius: 14px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; }
+  .iphone-cam { width: 8px; height: 8px; border-radius: 50%; background: #1e293b; border: 1px solid #38bdf8; }
+  .iphone-screen { background: linear-gradient(160deg, #1e1b4b 0%, #311042 45%, #7c2d12 100%); border-radius: 26px; min-height: 520px; max-height: 78vh; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; }
+  .iphone-status { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; opacity: 0.9; margin-bottom: 10px; padding: 0 4px; }
+  .iphone-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; margin: 12px 0; }
+  .iphone-app-btn { background: rgba(15,23,42,0.75); border: 1px solid rgba(255,255,255,0.16); border-radius: 18px; padding: 13px 8px; text-align: center; cursor: pointer; color: #fff; font-weight: 700; font-size: 0.78rem; transition: transform 0.12s; position: relative; }
+  .iphone-app-btn:hover { transform: scale(1.03); background: rgba(15,23,42,0.92); }
+  .iphone-app-icon { font-size: 1.75rem; display: block; margin-bottom: 4px; }
+  .iphone-badge { position: absolute; top: -5px; right: -5px; background: #ef4444; color: #fff; font-size: 0.68rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
+  .iphone-homebar { width: 115px; height: 4px; background: rgba(255,255,255,0.65); border-radius: 4px; margin: 10px auto 2px; cursor: pointer; }
+  .fleeca-header { background: linear-gradient(135deg, #065f46, #047857); border: 1px solid #10b981; border-radius: 12px; padding: 10px; color: #fff; margin-bottom: 8px; }
+  .imsg-bubble-me { background: #2563eb; color: #fff; padding: 7px 10px; border-radius: 14px 14px 3px 14px; margin: 4px 0 4px auto; max-width: 82%; font-size: 0.78rem; }
+  .imsg-bubble-them { background: #1e293b; color: #f8fafc; padding: 7px 10px; border-radius: 14px 14px 14px 3px; margin: 4px auto 4px 0; max-width: 82%; font-size: 0.78rem; border: 1px solid #334155; }
   </style>
 </head>
 <body>
@@ -231,6 +252,7 @@
     <span class="pill" id="aopBadge">AOP: Statewide</span>
     <span class="pill" id="syncIndicator">Mode: Connecting...</span>
     <button class="btn-ghost hidden" id="soundToggleBtn" onclick="toggleAudioMute()">🔊 Sound ON</button>
+    <button id="topPhoneBtn" class="btn-success hidden" style="position:relative;" onclick="openPhoneModal()">📱 Phone <span id="phoneNavBadge" class="hidden" style="background:#ef4444; color:#fff; border-radius:999px; padding:1px 6px; font-size:0.7rem; margin-left:4px;">0</span></button>
     <button class="btn-ghost hidden" id="myProfileNavBtn" onclick="openProfileModal()">👤 My Profile</button>
     <button class="btn-gold hidden" id="mainOpsNavBtn" onclick="openMainOpsPanel()">🛡️ Main Ops Team</button>
     <button class="btn-danger hidden" id="staffNavBtn" onclick="openStaffPanel()">⚙️ Staff</button>
@@ -304,6 +326,17 @@
       <button class="btn-warn" style="width:100%; margin-top:12px;" onclick="enterMdt('DISPATCH')">Open Dispatch Console</button>
     </div>
         <div class="card">
+      <h3>💼 Commercial Job & Business CAD</h3>
+      <label>Select Character Profile (Required)</label>
+      <select id="jobCharSelect"></select>
+      <label>Company / Employer</label>
+      <select id="jobCompanySelect"></select>
+      <label>Job Role / Position</label>
+      <input id="jobRoleInput" placeholder="e.g. Armored Guard, Cab #14, Cashier">
+      <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="enterMdt('JOB')">Clock In (Commercial Job CAD)</button>
+    </div>
+
+        <div class="card">
       <h3>🚛 Tow & Recovery CAD</h3>
       <label>Select Character Profile (Required)</label>
       <select id="towCharSelect"></select>
@@ -371,6 +404,13 @@
       <button class="btn-warn tow-only hidden" onclick="setUnitStatus('10-97 En Route to Hook')">10-97 Hook</button>
       <button class="btn-warn tow-only hidden" onclick="setUnitStatus('10-23 Winching / Recovery')">10-23 Winch</button>
       <button class="btn-primary tow-only hidden" onclick="setUnitStatus('In Tow to Lot')">In Tow</button>
+            <button class="btn-success job-stat-only hidden" onclick="setUnitStatus('🟢 Open / Available')">🟢 Open / Avail</button>
+      <button class="btn-warn job-mob-only hidden" onclick="setUnitStatus('En Route to Job / Fare')">En Route</button>
+      <button class="btn-primary job-mob-only hidden" onclick="setUnitStatus('On Site / Fare Active')">On Site / Fare</button>
+      <button class="btn-warn job-stat-only hidden" onclick="setUnitStatus('🟡 Busy / At Counter')">🟡 Busy</button>
+      <button class="btn-ghost job-stat-only hidden" onclick="setUnitStatus('🔴 Closed / Break')">🔴 Break</button>
+      <button id="jobHoldupBtn" class="btn-danger hidden" style="background:#991b1b;" onclick="triggerJobHoldup()">🆘 HOLD-UP ALARM</button>
+
       <button id="mdtReqTowBtn" class="btn-warn" onclick="openTowRequestModal()">🚛 Request Tow</button>
 
       <button class="btn-ghost" onclick="goOffDuty()">10-7 Off Duty</button>
@@ -390,6 +430,8 @@
     <button class="tab-btn" onclick="showTab('tabSubdiv', this)">Subdivisions</button>
     <button class="tab-btn" onclick="showTab('tabCodes', this)">10-Codes</button>
     <button class="tab-btn tow-only hidden" onclick="showTab('tabTowForm', this)">🚛 Tow Sheet (TOW-101)</button>
+          <button class="tab-btn job-only hidden" onclick="showTab('tabJobDesk', this)">💼 Job Desk & Billing</button>
+
   </div>
 
   <div id="tabCalls" class="mdt-tab">
@@ -531,6 +573,8 @@
         <div class="paper-sec">
           <div class="paper-sec-title">SECTION III — SWORN PROBABLE CAUSE AFFIDAVIT</div>
           <textarea id="arrNotes" rows="3" placeholder="Under penalty of perjury, state facts establishing probable cause..."></textarea>
+          <label style="margin-top:6px; color:#991b1b !important; font-weight:800;"><input type="checkbox" id="arrSeizeCashChk"> 💰 SEIZE SUSPECTED CRIMINAL / DIRTY CASH ON HAND</label>
+
         </div>
         <button class="btn-danger" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="submitArrest()">✍️ SIGN & CERTIFY OFFICIAL FORM LE-104 (+2 PTS)</button>
       </div>
@@ -634,6 +678,28 @@
       <div class="card"><h3>🪪 Your Active Subdivisions</h3><div id="mySubdivBox" style="font-size:0.86rem; color:var(--muted);">None approved yet.</div></div>
     </div>
   </div>
+    <div id="tabJobDesk" class="mdt-tab hidden">
+    <div class="grid-2">
+      <div class="card">
+        <h3>📲 Incoming Customer Requests & BuckMe Billing</h3>
+        <div id="jobServiceQueue" style="margin-bottom:12px;"></div>
+        <div class="of-box" style="background:var(--panel2); border-color:var(--border); color:var(--text);">
+          <label style="margin-top:0;">💳 Send Customer BuckMe Invoice</label>
+          <div class="ac-wrap"><input id="jobInvCustomer" placeholder="Select customer character..." oninput="filterCitAC('jobInvCustomer','jobInvCustomerAC')" onfocus="filterCitAC('jobInvCustomer','jobInvCustomerAC')" autocomplete="off"><div id="jobInvCustomerAC" class="ac-list hidden"></div></div>
+          <div class="grid-2">
+            <div><label>Invoice Amount ($)</label><input id="jobInvAmt" type="number" value="150"></div>
+            <div><label>Service / Item Description</label><input id="jobInvDesc" placeholder="e.g. Taxi Fare / Repair / VIP Entry"></div>
+          </div>
+          <button class="btn-success" style="width:100%; margin-top:8px;" onclick="sendJobInvoice()">💸 Send BuckMe Invoice to Customer Phone</button>
+        </div>
+      </div>
+      <div class="card" id="jobOwnerPanel">
+        <h3>🏢 Company Owner Management & Treasury</h3>
+        <div id="jobOwnerContent" style="font-size:0.84rem; color:var(--muted);">Clock in at a company you own to manage hiring, payroll & treasury.</div>
+      </div>
+    </div>
+  </div>
+
   <div id="tabTowForm" class="mdt-tab hidden">
     <div class="grid-2">
       <div class="card paper-form">
@@ -773,6 +839,41 @@
     </div>
 
 </div>
+    <div class="card paper-form" style="margin-top:14px;">
+      <div class="paper-header">
+        <div><strong>STATE OF LEONIDA — DEPT. OF COMMERCE</strong><br><small>COMMERCIAL BUSINESS LICENSE APPLICATION • FORM BUS-101</small></div>
+        <span class="paper-stamp">BUSINESS</span>
+      </div>
+      <div class="paper-sec">
+        <div class="paper-sec-title">SECTION I — PROPOSED BUSINESS & OWNERSHIP</div>
+        <div class="grid-2">
+          <div><label>Owner Character Name</label><select id="busOwnerSelect"></select></div>
+          <div><label>Business / Company Name</label><input id="busNameInput" placeholder="e.g. Vice City Exotic Rentals"></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Business Sector / CAD Profile</label>
+            <select id="busSectorSelect">
+              <option value="Cash Delivery & Armored Transport">Cash Delivery & Armored Transport (High-Risk Mobile)</option>
+              <option value="Private Security">Private Security (High-Risk Mobile)</option>
+              <option value="Taxi, Rideshare & Public Transit">Taxi, Rideshare & Public Transit (High-Risk Mobile)</option>
+              <option value="Delivery, Freight & Logistics">Delivery, Freight & Logistics (Field Mobile)</option>
+              <option value="Utilities, Sanitation & Trade Services">Utilities & Trade Services (Field Mobile)</option>
+              <option value="Automotive, Towing & Marine">Automotive & Marine (Field Mobile)</option>
+              <option value="Banking & Financial Institutions">Banking & Financial (Stationary + Silent Alarm)</option>
+              <option value="Gun Stores & Pawn Shops">Gun Store / Pawn Shop (Stationary + Silent Alarm)</option>
+              <option value="Gas Stations & Convenience Stores">Gas Station / Convenience (Stationary Storefront)</option>
+              <option value="Restaurants, Fast Food & Diners">Restaurant / Diner (Stationary Storefront)</option>
+              <option value="Nightclubs, Bars, Motels & Entertainment">Nightclub / Bar / Hotel / Media (Stationary)</option>
+              <option value="Barbers, Salons, Tattoo Parlors & Hardware">Barber / Salon / Tattoo / Hardware (Stationary)</option>
+            </select>
+          </div>
+          <div><label>Starting Hourly Pay ($15–$75/hr)</label><input id="busPayInput" type="number" value="25" min="15" max="75"></div>
+        </div>
+        <label>Business Location & Operations Plan</label>
+        <input id="busLocInput" placeholder="e.g. Postal 310 / Ocean Beach — Open hiring for drivers & managers">
+      </div>
+      <button class="btn-primary" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="submitBusinessApp()">✍️ SUBMIT FORM BUS-101 FOR STAFF APPROVAL</button>
+    </div>
 
 <div id="mainOpsScreen" class="container hidden">
   <div class="grid-2" style="margin-bottom:16px;">
@@ -832,6 +933,20 @@
 
 <div id="staffScreen" class="container hidden">
   <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card" style="border:1.5px solid #10b981;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <h3 style="margin:0;">💵 RP Session Economy & Payroll Master Switch</h3>
+          <small style="color:var(--muted);">Pays LEO ($38/hr), Fire ($36/hr), Tow ($28/hr) & Clocked-In Jobs every 2 real mins (1 GTA hr) ONLY while Active.</small>
+        </div>
+        <button id="rpSessionPayBtn" class="btn-danger" onclick="toggleRpSessionPay()">🔴 RP Session OFFLINE (Paychecks Locked)</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>💼 Pending Custom Business Applications (Form BUS-101)</h3>
+      <table><thead><tr><th>Business</th><th>Owner</th><th>Sector / Hourly</th><th>Actions</th></tr></thead><tbody id="pendingBusTable"></tbody></table>
+    </div>
+
         <div class="card">
       <h3>🚛 Pending Tow Company Applications (Form DOT-301)</h3>
       <table><thead><tr><th>Company</th><th>Applicant / DOT #</th><th>Fleet Capabilities</th><th>Actions</th></tr></thead><tbody id="pendingTowCompsTable"></tbody></table>
@@ -973,6 +1088,26 @@
     <button class="btn-success" style="width:100%; margin-top:12px;" onclick="submitDeptSignup()">Submit Department / Agency Application</button>
   </div>
 </div>
+  <div id="iphoneModal" class="modal-backdrop hidden">
+  <div class="iphone-shell">
+    <div class="iphone-notch"><div class="iphone-cam"></div></div>
+    <div class="iphone-screen">
+      <div>
+        <div class="iphone-status">
+          <span id="iphoneClock">12:00 PM</span>
+          <span>5G • LEONIDA • 🔋 98%</span>
+        </div>
+        <div style="margin-bottom:8px;">
+          <select id="phoneCharSelect" style="padding:5px 8px; font-size:0.76rem; border-radius:10px; background:rgba(15,23,42,0.85); border:1px solid rgba(255,255,255,0.2);" onchange="renderPhoneApp()"></select>
+        </div>
+        <div id="iphoneBody"></div>
+      </div>
+      <div class="iphone-homebar" title="Home Screen" onclick="openPhoneScreen('HOME')"></div>
+    </div>
+    <button class="btn-ghost" style="width:100%; margin-top:6px; border-radius:20px; font-size:0.75rem;" onclick="closePhoneModal()">Lock & Put Away Phone</button>
+  </div>
+</div>
+
 <div id="towRequestModal" class="modal-backdrop hidden">
   <div class="modal-box" style="max-width:460px;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:10px;">
@@ -1560,6 +1695,11 @@ async function enterMdt(role) {
     charName = document.getElementById('towCharSelect').value;
     dept = document.getElementById('towCompanySelect').value || 'Leonida State / DOT Towing';
     callsign = document.getElementById('towCallsignInput').value.trim();
+    } else if (role === 'JOB') {
+  charName = document.getElementById('jobCharSelect').value;
+  dept = document.getElementById('jobCompanySelect').value;
+  callsign = document.getElementById('jobRoleInput').value.trim() || 'Staff';
+
   } else {
     charName = document.getElementById('dispCharSelect').value;
     dept = 'DISPATCH';
@@ -1583,6 +1723,21 @@ async function enterMdt(role) {
   document.querySelectorAll('.field-only').forEach(el => el.classList.toggle('hidden', role === 'DISPATCH' || role === 'TOW'));
   document.querySelectorAll('.no-tow').forEach(el => el.classList.toggle('hidden', role === 'TOW'));
   document.querySelectorAll('.tow-only').forEach(el => el.classList.toggle('hidden', role !== 'TOW'));
+  const jobCfg = role === 'JOB' ? getBusConfig(dept) : { mode: '', holdup: false };
+document.querySelectorAll('.job-only').forEach(el => el.classList.toggle('hidden', role !== 'JOB'));
+document.querySelectorAll('.job-mob-only').forEach(el => el.classList.toggle('hidden', role !== 'JOB' || jobCfg.mode !== 'MOB'));
+document.querySelectorAll('.job-stat-only').forEach(el => el.classList.toggle('hidden', role !== 'JOB' || jobCfg.mode !== 'STAT'));
+document.getElementById('jobHoldupBtn').classList.toggle('hidden', role !== 'JOB' || !jobCfg.holdup);
+if (role === 'JOB') {
+  document.querySelectorAll('.field-only, .no-tow, .tow-only').forEach(el => el.classList.add('hidden'));
+  document.getElementById('sig100Btn').classList.add('hidden');
+  document.querySelectorAll('#mdtTabs .tab-btn').forEach(b => {
+    const oc = b.getAttribute('onclick') || '';
+    const allow = oc.includes('tabCalls') || oc.includes('tabChat') || oc.includes('tabJobDesk') || oc.includes('tabCodes');
+    b.classList.toggle('hidden', !allow);
+  });
+}
+
   if (role === 'TOW') document.getElementById('sig100Btn').classList.add('hidden');
   document.querySelectorAll('#mdtTabs .tab-btn').forEach(b => {
     const oc = b.getAttribute('onclick') || '';
@@ -2049,6 +2204,12 @@ async function submitArrest() {
   }
 
   if (licAction !== 'None') cit[licAction] = 'Suspended / Revoked';
+  if (document.getElementById('arrSeizeCashChk')?.checked && (cit.dirtyCash || 0) > 0) {
+  notes = `${notes ? notes + '\n' : ''}[SEIZED CRIMINAL CASH: $${cit.dirtyCash.toLocaleString()}]`;
+  cit.dirtyCash = 0;
+  document.getElementById('arrSeizeCashChk').checked = false;
+}
+
   const id = 'LE-' + Math.floor(1000 + Math.random() * 9000);
 
   const combinedParts = [...streetCharges];
@@ -2155,6 +2316,9 @@ async function saveCitizen() {
   const orig = document.getElementById('editingCivOriginalName').value;
   const roleType = document.getElementById('civRoleType').value;
   const name = document.getElementById('civName').value.trim();
+    const name = document.getElementById('civName').value.trim();
+  if (state.citizens.some(c => c.name.trim().toLowerCase() === name.toLowerCase())) return alert(`A character named "${name}" already exists. Character names must be unique.`);
+
   const dob = document.getElementById('civDob').value.trim();
   if (!name || !dob) return alert('Enter Character Name and Date of Birth.');
   const payload = {
@@ -2467,6 +2631,10 @@ function copySessionRecap() {
 async function clearSessionData() {
   if (!confirm('Wipe all active calls, on-duty units, department chats, and session leaderboard points?')) return;
   state.calls = [];
+  state.serviceRequests = [];
+state.texts = [];
+state.invoices = [];
+
   state.units = [];
   state.sessionLedger = [];
   state.deptChats = { LEO: [], FIRE: [], DISPATCH: [] };
@@ -2536,6 +2704,545 @@ function renderPermLeaderboard(dept, btn) {
   document.getElementById('permLeaderboardContainer').innerHTML = sorted.length
     ? `<table><thead><tr><th>Rank</th><th>Member</th><th>All-Time Pts</th></tr></thead><tbody>${sorted.map(([n, p], i) => `<tr><td>#${i+1}</td><td><strong>${n}</strong></td><td>${p}</td></tr>`).join('')}</tbody></table>`
     : '<small style="color:var(--muted);">No all-time records logged for this department yet.</small>';
+}
+  const LEONIDA_BUSINESSES = [
+  // Cash Delivery & Armored Transport (High-Risk Mobile)
+  { name: 'Gruppe 6 (Gruppe Sechs)', sector: 'Cash Delivery & Armored Transport', pay: 29, loc: 'Mobile / Statewide Depots', mode: 'MOB', holdup: true },
+  { name: 'TitanVault', sector: 'Cash Delivery & Armored Transport', pay: 32, loc: 'Downtown Vice City', mode: 'MOB', holdup: true },
+  // Private Security (High-Risk Mobile)
+  { name: 'Bravo Security', sector: 'Private Security', pay: 25, loc: 'Vice City / Fleeca & Lombank', mode: 'MOB', holdup: true },
+  { name: 'Transport Security Services (TSS)', sector: 'Private Security', pay: 24, loc: 'Vice City Transit & VCIA', mode: 'MOB', holdup: true },
+  { name: 'Merryweather Security', sector: 'Private Security', pay: 35, loc: 'Port Vice City / VIP', mode: 'MOB', holdup: true },
+  // Taxi, Rideshare & Public Transit (High-Risk Mobile)
+  { name: 'RydeMe', sector: 'Taxi, Rideshare & Public Transit', pay: 22, loc: 'Mobile / Statewide', mode: 'MOB', holdup: true },
+  { name: 'Paradise Taxi', sector: 'Taxi, Rideshare & Public Transit', pay: 21, loc: 'Vice City / Statewide', mode: 'MOB', holdup: true },
+  { name: 'Vice City Metro Mule', sector: 'Taxi, Rideshare & Public Transit', pay: 25, loc: 'Vice City Transit Network', mode: 'MOB', holdup: true },
+  // Delivery, Freight & Logistics (Field Mobile)
+  { name: 'GoPostal', sector: 'Delivery, Freight & Logistics', pay: 23, loc: 'Mobile / Statewide Depots', mode: 'MOB', holdup: false },
+  { name: 'Post OP', sector: 'Delivery, Freight & Logistics', pay: 23, loc: 'Mobile / Statewide Depots', mode: 'MOB', holdup: false },
+  { name: 'Sahara Fulfillment', sector: 'Delivery, Freight & Logistics', pay: 24, loc: 'Leonida Fulfillment Centers', mode: 'MOB', holdup: false },
+  { name: 'Bilgeco Maritime', sector: 'Delivery, Freight & Logistics', pay: 28, loc: 'Port Vice City', mode: 'MOB', holdup: false },
+  { name: 'Jetsam Cargo Terminal', sector: 'Delivery, Freight & Logistics', pay: 27, loc: 'Port Vice City', mode: 'MOB', holdup: false },
+  { name: 'Chatfield Storage & Logistics', sector: 'Delivery, Freight & Logistics', pay: 25, loc: 'Waxman Island Docks', mode: 'MOB', holdup: false },
+  { name: 'Saber Shipping', sector: 'Delivery, Freight & Logistics', pay: 26, loc: 'Vice City Industrial / Port', mode: 'MOB', holdup: false },
+  { name: 'Boxtrax / Lando-Corp / Navitrak', sector: 'Delivery, Freight & Logistics', pay: 25, loc: 'Port Vice City & Gellhorn', mode: 'MOB', holdup: false },
+  { name: 'Air Herler & FlyUS', sector: 'Delivery, Freight & Logistics', pay: 48, loc: 'VCIA Terminals', mode: 'MOB', holdup: false },
+  { name: 'Autograph Executive Charter', sector: 'Delivery, Freight & Logistics', pay: 55, loc: 'VCIA Private Hangars', mode: 'MOB', holdup: false },
+  // Utilities, Sanitation & Trade Services (Field Mobile)
+  { name: 'LPL (Leonida Power & Light)', sector: 'Utilities, Sanitation & Trade Services', pay: 33, loc: 'Statewide Grid / Bluegrass', mode: 'MOB', holdup: false },
+  { name: 'Household Order Bin Operations (HOBO)', sector: 'Utilities, Sanitation & Trade Services', pay: 24, loc: 'Mobile / Municipal Routes', mode: 'MOB', holdup: false },
+  { name: 'Waste Transfer Services', sector: 'Utilities, Sanitation & Trade Services', pay: 25, loc: 'Vice City Industrial', mode: 'MOB', holdup: false },
+  { name: "Sauerbrey's Plumbing", sector: 'Utilities, Sanitation & Trade Services', pay: 29, loc: 'Mobile / Vice City', mode: 'MOB', holdup: false },
+  { name: 'Bugstars Pest Control', sector: 'Utilities, Sanitation & Trade Services', pay: 23, loc: 'Mobile / Statewide', mode: 'MOB', holdup: false },
+  { name: 'Schlott Construction', sector: 'Utilities, Sanitation & Trade Services', pay: 28, loc: 'Port Gellhorn', mode: 'MOB', holdup: false },
+  // Automotive, Towing & Marine (Field Mobile)
+  { name: 'Rideout Customs', sector: 'Automotive, Towing & Marine', pay: 27, loc: 'Crosstown (Vice City)', mode: 'MOB', holdup: false },
+  { name: "One-Eyed Willie's Mod Shop", sector: 'Automotive, Towing & Marine', pay: 27, loc: 'Vice City', mode: 'MOB', holdup: false },
+  { name: 'Coastal Auto Care', sector: 'Automotive, Towing & Marine', pay: 25, loc: 'Leonida Coast', mode: 'MOB', holdup: false },
+  { name: 'Fixup & Re Pair', sector: 'Automotive, Towing & Marine', pay: 24, loc: 'Vice City & Port Gellhorn', mode: 'MOB', holdup: false },
+  { name: 'Watkins Auto Parts', sector: 'Automotive, Towing & Marine', pay: 21, loc: 'Port Gellhorn', mode: 'STAT', holdup: false },
+  { name: "Brian's Boat Works & Marina", sector: 'Automotive, Towing & Marine', pay: 28, loc: 'Key Lento', mode: 'MOB', holdup: false },
+  { name: 'Fontana Motorsports', sector: 'Automotive, Towing & Marine', pay: 29, loc: 'Vice City', mode: 'STAT', holdup: false },
+  // Banking & Financial Institutions (Stationary + Silent Alarm)
+  { name: 'Fleeca Bank', sector: 'Banking & Financial Institutions', pay: 24, loc: 'Washington Beach / Ocean Beach / Key Lento', mode: 'STAT', holdup: true },
+  { name: 'Lombank', sector: 'Banking & Financial Institutions', pay: 25, loc: 'Downtown Vice City', mode: 'STAT', holdup: true },
+  { name: 'ShoreFront Bank', sector: 'Banking & Financial Institutions', pay: 25, loc: 'Rockridge / Watson Bay', mode: 'STAT', holdup: true },
+  { name: 'Sinfrontera National Bank', sector: 'Banking & Financial Institutions', pay: 24, loc: 'Little Cuba / Vice City', mode: 'STAT', holdup: true },
+  { name: 'Gibson Brothers / Druthers State Bank', sector: 'Banking & Financial Institutions', pay: 24, loc: 'Capri & Belville', mode: 'STAT', holdup: true },
+  { name: 'Quick Buck / Payline Loans 247', sector: 'Banking & Financial Institutions', pay: 20, loc: 'Hamlet / Southside / Little Cuba', mode: 'STAT', holdup: true },
+  // Gun Stores & Pawn Shops (Stationary + Silent Alarm)
+  { name: 'Ammu-Nation', sector: 'Gun Stores & Pawn Shops', pay: 23, loc: 'Rockridge + Statewide', mode: 'STAT', holdup: true },
+  { name: "Phil's Ammu-Nation", sector: 'Gun Stores & Pawn Shops', pay: 24, loc: 'Vice City', mode: 'STAT', holdup: true },
+  { name: "Chuck's Tackle & Shot", sector: 'Gun Stores & Pawn Shops', pay: 21, loc: 'Grassrivers / Leonida Keys', mode: 'STAT', holdup: true },
+  { name: 'Pawn & Gun / Timeless Peculiars / Hamlet Pawn', sector: 'Gun Stores & Pawn Shops', pay: 21, loc: 'Port Gellhorn / Watson Bay / Hamlet', mode: 'STAT', holdup: true },
+  // Gas Stations & Convenience Stores (Stationary Storefront)
+  { name: '24/7 Convenience', sector: 'Gas Stations & Convenience Stores', pay: 18, loc: 'Statewide Locations', mode: 'STAT', holdup: false },
+  { name: "RON Stop'N'Snack", sector: 'Gas Stations & Convenience Stores', pay: 18, loc: 'Balsero / Bayside / Little Cuba / Southside', mode: 'STAT', holdup: false },
+  { name: 'LTD Gasoline', sector: 'Gas Stations & Convenience Stores', pay: 18, loc: 'Capri / Hamlet / Ocean Beach', mode: 'STAT', holdup: false },
+  { name: 'Xero Food Mart', sector: 'Gas Stations & Convenience Stores', pay: 18, loc: 'Ambrosia / Belville / Millport', mode: 'STAT', holdup: false },
+  { name: 'Globe Oil / Alpha Convenience', sector: 'Gas Stations & Convenience Stores', pay: 18, loc: 'Crosstown / Hamlet / Port Gellhorn', mode: 'STAT', holdup: false },
+  { name: 'Leonida Truck Stop', sector: 'Gas Stations & Convenience Stores', pay: 19, loc: 'Hamlet Highway Plaza', mode: 'STAT', holdup: false },
+  { name: "Uncle Jack's / Three Sheets Liquor", sector: 'Gas Stations & Convenience Stores', pay: 18, loc: 'Port Gellhorn & Leonida Keys', mode: 'STAT', holdup: false },
+  // Restaurants, Fast Food & Diners (Stationary Storefront)
+  { name: 'Burger Shot / Up-n-Atom / Horny\'s Burgers', sector: 'Restaurants, Fast Food & Diners', pay: 17, loc: 'Hamlet, Vice City & Statewide', mode: 'STAT', holdup: false },
+  { name: "Cluckin' Bell / Lucky Plucker / Pollo Diablo", sector: 'Restaurants, Fast Food & Diners', pay: 17, loc: 'Little Cuba, Vice City & Statewide', mode: 'STAT', holdup: false },
+  { name: 'Taco Bomb', sector: 'Restaurants, Fast Food & Diners', pay: 17, loc: 'Statewide', mode: 'STAT', holdup: false },
+  { name: "Hank's Waffles & Frank's Waffles", sector: 'Restaurants, Fast Food & Diners', pay: 18, loc: 'Port Gellhorn & Highways', mode: 'STAT', holdup: false },
+  { name: "Bobby Hurricane's", sector: 'Restaurants, Fast Food & Diners', pay: 20, loc: 'Ocean Beach (Vice Beach)', mode: 'STAT', holdup: false },
+  { name: 'Tiki Touchdown Bar & Grill', sector: 'Restaurants, Fast Food & Diners', pay: 20, loc: 'Key Lento', mode: 'STAT', holdup: false },
+  { name: 'Perkins Deli / Mami Knows Best', sector: 'Restaurants, Fast Food & Diners', pay: 18, loc: 'Crosstown & Little Cuba', mode: 'STAT', holdup: false },
+  // Nightclubs, Bars, Motels & Entertainment (Stationary)
+  { name: 'Nine 1 Nine Nightclub', sector: 'Nightclubs, Bars, Motels & Entertainment', pay: 25, loc: 'Crosstown (Vice City)', mode: 'STAT', holdup: false },
+  { name: 'Delights Cabaret & Jack of Hearts', sector: 'Nightclubs, Bars, Motels & Entertainment', pay: 23, loc: 'Crosstown / Vice City', mode: 'STAT', holdup: false },
+  { name: 'Effluvia Bar & Bump & Grind', sector: 'Nightclubs, Bars, Motels & Entertainment', pay: 21, loc: 'Downtown & Rockridge', mode: 'STAT', holdup: false },
+  { name: 'Thrillbilly Mud Club', sector: 'Nightclubs, Bars, Motels & Entertainment', pay: 21, loc: 'Grassrivers / Rural Leonida', mode: 'STAT', holdup: false },
+  { name: 'Ocean View Hotel & Hotel Valetta', sector: 'Nightclubs, Bars, Motels & Entertainment', pay: 22, loc: 'Ocean Beach (Vice Beach)', mode: 'STAT', holdup: false },
+  { name: 'Starlet / Manatee / La Cascara Motel', sector: 'Nightclubs, Bars, Motels & Entertainment', pay: 18, loc: 'Kelly County & Vice City', mode: 'STAT', holdup: false },
+  { name: 'Weazel News & Mega Noticias', sector: 'Nightclubs, Bars, Motels & Entertainment', pay: 26, loc: 'Downtown Vice City', mode: 'MOB', holdup: false },
+  { name: 'Sound4Sound Studio', sector: 'Nightclubs, Bars, Motels & Entertainment', pay: 29, loc: 'Vice City', mode: 'STAT', holdup: false },
+  // Barbers, Salons, Tattoo Parlors & Hardware (Stationary)
+  { name: 'You Tool & Irons Building Supply', sector: 'Barbers, Salons, Tattoo Parlors & Hardware', pay: 21, loc: 'Vice City Industrial', mode: 'STAT', holdup: false },
+  { name: "Clip & Fade / Kurt's Barber / Sara's Salon", sector: 'Barbers, Salons, Tattoo Parlors & Hardware', pay: 22, loc: 'Hamlet / Crosstown / Ocean Beach', mode: 'STAT', holdup: false },
+  { name: 'Electric Fang / Blood Sugar / Freedom Tattoo', sector: 'Barbers, Salons, Tattoo Parlors & Hardware', pay: 28, loc: 'Stockyard + Statewide', mode: 'STAT', holdup: false },
+  { name: 'Kowalski & Diamond Dawgs Jewelry', sector: 'Barbers, Salons, Tattoo Parlors & Hardware', pay: 26, loc: 'Vice Beach / Vice City', mode: 'STAT', holdup: false }
+];
+
+function ensureEconState() {
+  if (typeof state.rpSessionActive === 'undefined') state.rpSessionActive = false;
+  if (!state.customBusinesses) state.customBusinesses = [];
+  if (!state.pendingBusinesses) state.pendingBusinesses = [];
+  if (!state.texts) state.texts = [];
+  if (!state.serviceRequests) state.serviceRequests = [];
+  if (!state.invoices) state.invoices = [];
+  if (!state.bankTx) state.bankTx = [];
+  if (!state.treasuries) state.treasuries = {};
+  (state.citizens || []).forEach(c => {
+    if (typeof c.bank !== 'number') c.bank = 5000;
+    if (typeof c.cash !== 'number') c.cash = 250;
+    if (typeof c.dirtyCash !== 'number') c.dirtyCash = 0;
+  });
+}
+
+function getAllBusinesses() {
+  ensureEconState();
+  return [...LEONIDA_BUSINESSES, ...state.customBusinesses];
+}
+
+function getBusConfig(name) {
+  return getAllBusinesses().find(b => b.name === name) || { name, sector: 'General', pay: 20, loc: 'Leonida', mode: 'STAT', holdup: false };
+}
+
+function addBankTx(charName, desc, amt) {
+  ensureEconState();
+  state.bankTx.unshift({ id: 'TX-' + Math.floor(1000 + Math.random() * 9000), time: new Date().toLocaleTimeString(), charName, desc, amt });
+  if (state.bankTx.length > 80) state.bankTx.length = 80;
+}
+
+// GTA In-Game Hourly Payroll: 1 GTA In-Game Hour = 2 Real Minutes (120,000 ms)
+setInterval(async () => {
+  if (!currentUser || !currentSession || !state.rpSessionActive) return;
+  ensureEconState();
+  const cit = state.citizens.find(c => c.name === currentSession.charName);
+  if (!cit) return;
+  let rate = 20;
+  if (currentSession.role === 'LEO' || currentSession.role === 'DISPATCH') rate = 38;
+  else if (currentSession.role === 'FIRE') rate = 36;
+  else if (currentSession.role === 'TOW') rate = 28;
+  else if (currentSession.role === 'JOB') {
+    const b = getBusConfig(currentSession.dept);
+    rate = b.pay || 22;
+  }
+  cit.bank = (cit.bank || 0) + rate;
+  addBankTx(cit.name, `Payroll: ${currentSession.dept} (1 GTA Hr)`, rate);
+  await saveState();
+  showToast(`💵 Fleeca Payroll: +$${rate} deposited to ${cit.name} (1 GTA In-Game Hr)`);
+}, 120000);
+let _phoneApp = 'HOME';
+let _phoneChatPartner = '';
+
+function openPhoneModal(app) {
+  ensureEconState();
+  if (app) _phoneApp = app;
+  const sel = document.getElementById('phoneCharSelect');
+  const myChars = state.citizens.filter(c => c.ownerId === currentUser.id);
+  if (!myChars.length) return alert('Create a Civilian character profile first to use your phone!');
+  const prev = sel.value;
+  sel.innerHTML = myChars.map(c => `<option value="${c.name}">📱 ${c.name}</option>`).join('');
+  if (currentSession && myChars.some(c => c.name === currentSession.charName)) sel.value = currentSession.charName;
+  else if (myChars.some(c => c.name === prev)) sel.value = prev;
+  document.getElementById('iphoneClock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('iphoneModal').classList.remove('hidden');
+  renderPhoneApp();
+}
+
+function closePhoneModal() {
+  document.getElementById('iphoneModal').classList.add('hidden');
+}
+
+function openPhoneScreen(app) {
+  _phoneApp = app;
+  renderPhoneApp();
+}
+
+function getActivePhoneCit() {
+  ensureEconState();
+  const name = document.getElementById('phoneCharSelect')?.value;
+  return state.citizens.find(c => c.name === name) || state.citizens.find(c => c.ownerId === currentUser.id);
+}
+
+function renderPhoneApp() {
+  const body = document.getElementById('iphoneBody');
+  const cit = getActivePhoneCit();
+  if (!body || !cit) return;
+  const myInvs = (state.invoices || []).filter(i => i.to.toLowerCase() === cit.name.toLowerCase());
+  const myMsgs = (state.texts || []).filter(t => t.to.toLowerCase() === cit.name.toLowerCase() || t.from.toLowerCase() === cit.name.toLowerCase());
+
+  if (_phoneApp === 'HOME') {
+    body.innerHTML = `
+      <div style="text-align:center; margin:8px 0 14px;">
+        <div style="font-size:1.45rem; font-weight:800; letter-spacing:1px;">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+        <div style="font-size:0.72rem; opacity:0.85;">${state.rpSessionActive ? '🟢 RP SESSION ACTIVE • PAYROLL ON' : '🔴 RP SESSION OFFLINE • PAYROLL LOCKED'}</div>
+      </div>
+      <div class="iphone-grid">
+        <div class="iphone-app-btn" onclick="openPhoneScreen('FLEECA')"><span class="iphone-app-icon">💚</span>Fleeca / BuckMe${myInvs.length ? `<span class="iphone-badge">${myInvs.length}</span>` : ''}</div>
+        <div class="iphone-app-btn" onclick="openPhoneScreen('IMSG')"><span class="iphone-app-icon">💬</span>Messages${myMsgs.length ? `<span class="iphone-badge">${myMsgs.length}</span>` : ''}</div>
+        <div class="iphone-app-btn" onclick="openPhoneScreen('SERVICES')"><span class="iphone-app-icon">🚕</span>Services / Jobs</div>
+        <div class="iphone-app-btn" onclick="openPhoneScreen('STORE')"><span class="iphone-app-icon">🏪</span>Auto & Armory</div>
+        <div class="iphone-app-btn" onclick="openPhoneScreen('WASH')"><span class="iphone-app-icon">💰</span>Cash Exchange</div>
+        <div class="iphone-app-btn" onclick="openPhoneScreen('DIAL')"><span class="iphone-app-icon">🚨</span>911 & Tow</div>
+      </div>`;
+    return;
+  }
+
+  if (_phoneApp === 'FLEECA') {
+    const unpaidFines = state.arrests.filter(a => a.suspect.toLowerCase() === cit.name.toLowerCase()).reduce((s, a) => s + (a.fine || 0), 0);
+    const ownedBuses = getAllBusinesses().filter(b => (b.owner || '').toLowerCase() === cit.name.toLowerCase());
+    const txs = (state.bankTx || []).filter(t => t.charName.toLowerCase() === cit.name.toLowerCase()).slice(0, 8);
+    body.innerHTML = `
+      <div class="fleeca-header">
+        <div style="display:flex; justify-content:space-between; align-items:center;"><strong>💚 FLEECA BANK • LEONIDA</strong><small>BUCKME PAY</small></div>
+        <div style="font-size:1.35rem; font-weight:800; margin:4px 0;">$${(cit.bank||0).toLocaleString()}</div>
+        <div style="font-size:0.74rem; opacity:0.9;">💵 Clean Cash: $${(cit.cash||0).toLocaleString()} • 💼 Unwashed: $${(cit.dirtyCash||0).toLocaleString()}</div>
+      </div>
+      ${myInvs.map(inv => `<div style="background:#7c2d12; border:1px solid #f59e0b; border-radius:8px; padding:6px; margin-bottom:6px; font-size:0.75rem;"><strong>📄 Invoice from ${inv.company}:</strong> $${inv.amt} (${inv.desc})<br><button class="btn-success" style="padding:2px 8px; margin-top:4px;" onclick="payPhoneInvoice('${inv.id}')">Pay $${inv.amt}</button></div>`).join('')}
+      <div class="grid-2" style="gap:6px; margin-bottom:6px;">
+        <button class="btn-primary" style="font-size:0.72rem; padding:5px;" onclick="bankCashMove('DEP')">💵 Deposit All Cash</button>
+        <button class="btn-ghost" style="font-size:0.72rem; padding:5px;" onclick="bankCashMove('WD')">🏧 Withdraw $250</button>
+      </div>
+      ${unpaidFines > 0 ? `<button class="btn-danger" style="width:100%; font-size:0.74rem; padding:5px; margin-bottom:6px;" onclick="payCourtFinesPhone(${unpaidFines})">⚖️ Pay Court Fines ($${unpaidFines.toLocaleString()})</button>` : ''}
+      ${ownedBuses.map(b => `<div style="background:rgba(6,95,70,0.45); border:1px solid #10b981; border-radius:8px; padding:6px; margin-bottom:6px; font-size:0.74rem;">🏢 <strong>${b.name} Treasury:</strong> $${(state.treasuries[b.name]||0).toLocaleString()} <button class="btn-success" style="padding:2px 6px; margin-left:4px;" onclick="withdrawTreasury('${b.name.replace(/'/g,"\\'")}')">Withdraw</button></div>`).join('')}
+      <div style="background:rgba(15,23,42,0.85); padding:7px; border-radius:10px; margin-bottom:6px;">
+        <div style="font-size:0.72rem; font-weight:700; margin-bottom:4px;">📲 BuckMe Instant Transfer</div>
+        <select id="buckmeTo" style="padding:4px; font-size:0.74rem; margin-bottom:4px;">${state.citizens.filter(c => c.name !== cit.name).map(c => `<option value="${c.name}">${c.name}</option>`).join('')}</select>
+        <div style="display:flex; gap:4px;"><input id="buckmeAmt" type="number" placeholder="$ Amount" style="padding:4px; font-size:0.74rem;"><button class="btn-success" style="padding:4px 8px; font-size:0.74rem;" onclick="sendBuckMe()">Send</button></div>
+      </div>
+      <div style="font-size:0.7rem; opacity:0.85; max-height:110px; overflow-y:auto;">${txs.map(t => `<div style="border-bottom:1px solid rgba(255,255,255,0.1); padding:2px 0;">${t.amt >= 0 ? '🟢 +' : '🔴 '}$${Math.abs(t.amt)} — ${t.desc}</div>`).join('') || 'No recent transactions.'}</div>`;
+    return;
+  }
+
+  if (_phoneApp === 'IMSG') {
+    const others = state.citizens.filter(c => c.name !== cit.name);
+    if (!_phoneChatPartner && others.length) _phoneChatPartner = others[0].name;
+    const thread = (state.texts || []).filter(t => (t.from === cit.name && t.to === _phoneChatPartner) || (t.from === _phoneChatPartner && t.to === cit.name)).slice(-20);
+    body.innerHTML = `
+      <div style="font-weight:800; font-size:0.85rem; margin-bottom:6px;">💬 Leonida Messages (50-Msg Cap)</div>
+      <select id="imsgPartnerSel" style="padding:5px; font-size:0.75rem; margin-bottom:6px;" onchange="_phoneChatPartner=this.value; renderPhoneApp();">
+        ${others.map(c => `<option value="${c.name}" ${c.name === _phoneChatPartner ? 'selected' : ''}>To: ${c.name}</option>`).join('')}
+      </select>
+      <div style="background:rgba(15,23,42,0.8); border-radius:12px; padding:8px; height:240px; overflow-y:auto; margin-bottom:6px;">
+        ${thread.map(m => `<div class="${m.from === cit.name ? 'imsg-bubble-me' : 'imsg-bubble-them'}"><strong>${m.from}:</strong> ${m.text}<div style="font-size:0.62rem; opacity:0.7; text-align:right;">${m.time}</div></div>`).join('') || '<div style="font-size:0.75rem; opacity:0.7; text-align:center; margin-top:40px;">No messages with this contact yet.</div>'}
+      </div>
+      <div style="display:flex; gap:4px;"><input id="imsgTextInput" placeholder="iMessage..." style="padding:6px; font-size:0.76rem;"><button class="btn-primary" style="padding:6px 10px;" onclick="sendPhoneText()">↑</button></div>`;
+    return;
+  }
+
+  if (_phoneApp === 'SERVICES') {
+    const staffedNames = new Set(state.units.filter(u => u.role === 'JOB').map(u => u.dept));
+    const allB = getAllBusinesses();
+    const sorted = [...allB].sort((a, b) => (staffedNames.has(b.name) ? 1 : 0) - (staffedNames.has(a.name) ? 1 : 0));
+    body.innerHTML = `
+      <div style="font-weight:800; font-size:0.84rem; margin-bottom:4px;">🚕 Leonida Services & Businesses</div>
+      <div style="font-size:0.7rem; opacity:0.8; margin-bottom:6px;">Companies with clocked-in workers are active; unstaffed jobs auto-gray out.</div>
+      <input id="svcPostalInput" placeholder="Your Postal / Location (e.g. Postal 210)" style="padding:5px; font-size:0.75rem; margin-bottom:4px;">
+      <input id="svcNoteInput" placeholder="What do you need? (e.g. Ride to VCIA)" style="padding:5px; font-size:0.75rem; margin-bottom:6px;">
+      <div style="max-height:285px; overflow-y:auto;">
+        ${sorted.map(b => {
+          const onDutyCount = state.units.filter(u => u.role === 'JOB' && u.dept === b.name).length;
+          return `<div style="background:rgba(15,23,42,0.85); border:1px solid ${onDutyCount ? '#10b981' : '#334155'}; border-radius:10px; padding:7px; margin-bottom:5px; opacity:${onDutyCount ? '1' : '0.5'};">
+            <div style="display:flex; justify-content:space-between; font-size:0.76rem;"><strong>${b.name}</strong><span>${onDutyCount ? `🟢 ${onDutyCount} On Duty` : '🚫 Offline'}</span></div>
+            <div style="font-size:0.68rem; opacity:0.8; margin-bottom:4px;">${b.sector} • ${b.loc}</div>
+            <button class="${onDutyCount ? 'btn-success' : 'btn-ghost'}" style="width:100%; padding:3px; font-size:0.72rem;" ${onDutyCount ? '' : 'disabled'} onclick="requestBusinessService('${b.name.replace(/'/g,"\\'")}')">${onDutyCount ? '📲 Request Service Now' : '🚫 No Staff Clocked In'}</button>
+          </div>`;
+        }).join('')}
+      </div>`;
+    return;
+  }
+
+  if (_phoneApp === 'STORE') {
+    body.innerHTML = `
+      <div style="font-weight:800; font-size:0.84rem; margin-bottom:6px;">🏪 Fontana Motorsports & Ammu-Nation</div>
+      <div style="font-size:0.72rem; margin-bottom:6px;">Fleeca Balance: <strong>$${(cit.bank||0).toLocaleString()}</strong></div>
+      <div style="background:rgba(15,23,42,0.85); padding:8px; border-radius:10px; margin-bottom:8px;">
+        <strong style="font-size:0.76rem;">🏎️ Buy Vehicle (Auto-Registers DMV)</strong>
+        <input id="buyVehModel" placeholder="Model (e.g. Vapid Dominator GT)" style="padding:5px; font-size:0.74rem; margin:4px 0;">
+        <input id="buyVehPlate" placeholder="Custom Plate (e.g. VICE99)" style="padding:5px; font-size:0.74rem; margin-bottom:4px;">
+        <select id="buyVehPrice" style="padding:5px; font-size:0.74rem; margin-bottom:6px;">
+          <option value="2500">Economy / Sedan — $2,500</option>
+          <option value="6500">Muscle / SUV — $6,500</option>
+          <option value="15000">Exotic / Super / Boat — $15,000</option>
+        </select>
+        <button class="btn-primary" style="width:100%; padding:5px; font-size:0.74rem;" onclick="buyStoreVehicle()">Purchase & Register Vehicle</button>
+      </div>
+      <div style="background:rgba(15,23,42,0.85); padding:8px; border-radius:10px;">
+        <strong style="font-size:0.76rem;">🔫 Ammu-Nation Firearm Purchase</strong>
+        <select id="buyGunType" style="padding:5px; font-size:0.74rem; margin:4px 0;">
+          <option value="9mm Pistol ($850)|850|true">9mm Pistol — $850 (Requires CWL)</option>
+          <option value="Pump Shotgun ($1,400)|1400|false">Pump Shotgun — $1,400</option>
+          <option value="Hunting Rifle ($1,800)|1800|false">Hunting Rifle — $1,800</option>
+        </select>
+        <button class="btn-warn" style="width:100%; padding:5px; font-size:0.74rem;" onclick="buyStoreFirearm()">Purchase & Register Serial #</button>
+      </div>`;
+    return;
+  }
+
+  if (_phoneApp === 'WASH') {
+    body.innerHTML = `
+      <div style="font-weight:800; font-size:0.84rem; margin-bottom:6px;">💰 Street Cash & Check-Cashing</div>
+      <div style="background:rgba(15,23,42,0.85); padding:8px; border-radius:10px; margin-bottom:8px; font-size:0.75rem;">
+        <div>💵 Clean Cash: <strong>$${(cit.cash||0).toLocaleString()}</strong></div>
+        <div>💼 Unwashed / Robbery Cash: <strong>$${(cit.dirtyCash||0).toLocaleString()}</strong></div>
+      </div>
+      <div style="background:rgba(15,23,42,0.85); padding:8px; border-radius:10px; margin-bottom:8px;">
+        <strong style="font-size:0.75rem;">🎭 Log Robbery / Street Take</strong>
+        <input id="robAmtInput" type="number" value="1200" style="padding:5px; font-size:0.74rem; margin:4px 0;">
+        <button class="btn-danger" style="width:100%; padding:5px; font-size:0.74rem;" onclick="logDirtyCash()">Add Unwashed Cash to Wallet</button>
+      </div>
+      <div style="background:rgba(15,23,42,0.85); padding:8px; border-radius:10px;">
+        <strong style="font-size:0.75rem;">🏦 Laundering / Check-Cashing (80% Clean Payout)</strong>
+        <button class="btn-success" style="width:100%; padding:5px; font-size:0.74rem; margin-top:6px;" onclick="launderDirtyCash()">Convert All Unwashed Cash to Bank</button>
+      </div>`;
+    return;
+  }
+
+  if (_phoneApp === 'DIAL') {
+    body.innerHTML = `
+      <div style="font-weight:800; font-size:0.85rem; margin-bottom:8px;">🚨 Emergency & Roadside Quick-Dial</div>
+      <button class="btn-danger" style="width:100%; padding:12px; margin-bottom:8px;" onclick="closePhoneModal(); document.getElementById('civ911Loc').focus();">📞 Dial 911 (Police / Fire / EMS)</button>
+      <button class="btn-warn" style="width:100%; padding:12px;" onclick="closePhoneModal(); openTowRequestModal();">🚛 Request Roadside Tow</button>`;
+  }
+}
+async function bankCashMove(dir) {
+  const cit = getActivePhoneCit();
+  if (!cit) return;
+  if (dir === 'DEP') {
+    if ((cit.cash || 0) <= 0) return alert('No clean cash on hand to deposit.');
+    const amt = cit.cash;
+    cit.cash = 0;
+    cit.bank = (cit.bank || 0) + amt;
+    addBankTx(cit.name, 'ATM Cash Deposit', amt);
+  } else {
+    if ((cit.bank || 0) < 250) return alert('Insufficient Fleeca Checking funds.');
+    cit.bank -= 250;
+    cit.cash = (cit.cash || 0) + 250;
+    addBankTx(cit.name, 'ATM Cash Withdrawal', -250);
+  }
+  await saveState();
+  renderPhoneApp();
+}
+
+async function sendBuckMe() {
+  const cit = getActivePhoneCit();
+  const toName = document.getElementById('buckmeTo').value;
+  const amt = parseInt(document.getElementById('buckmeAmt').value || '0', 10);
+  if (!cit || !toName || amt <= 0) return alert('Enter a valid recipient and dollar amount.');
+  if ((cit.bank || 0) < amt) return alert('Insufficient Fleeca Checking balance.');
+  const target = state.citizens.find(c => c.name === toName);
+  if (!target) return;
+  cit.bank -= amt;
+  target.bank = (target.bank || 0) + amt;
+  addBankTx(cit.name, `BuckMe Sent to ${target.name}`, -amt);
+  addBankTx(target.name, `BuckMe Received from ${cit.name}`, amt);
+  await saveState();
+  renderPhoneApp();
+  showToast(`💸 Sent $${amt.toLocaleString()} via BuckMe to ${target.name}`);
+}
+
+async function payCourtFinesPhone(totalFines) {
+  const cit = getActivePhoneCit();
+  if (!cit) return;
+  if ((cit.bank || 0) < totalFines) return alert(`Insufficient funds ($${totalFines.toLocaleString()} required).`);
+  cit.bank -= totalFines;
+  state.arrests.forEach(a => { if (a.suspect.toLowerCase() === cit.name.toLowerCase()) a.fine = 0; });
+  addBankTx(cit.name, 'State of Leonida Court Fines Paid', -totalFines);
+  await saveState();
+  renderPhoneApp();
+  showToast(`⚖️ Paid $${totalFines.toLocaleString()} in Court Fines!`);
+}
+
+async function payPhoneInvoice(invId) {
+  const cit = getActivePhoneCit();
+  const idx = (state.invoices || []).findIndex(i => i.id === invId);
+  if (!cit || idx === -1) return;
+  const inv = state.invoices[idx];
+  if ((cit.bank || 0) < inv.amt) return alert('Insufficient Fleeca Checking balance to pay this invoice.');
+  cit.bank -= inv.amt;
+  state.treasuries[inv.company] = (state.treasuries[inv.company] || 0) + inv.amt;
+  addBankTx(cit.name, `Paid Invoice: ${inv.company} (${inv.desc})`, -inv.amt);
+  state.invoices.splice(idx, 1);
+  await saveState();
+  renderPhoneApp();
+  showToast(`✅ Paid $${inv.amt} invoice to ${inv.company}`);
+}
+
+async function withdrawTreasury(compName) {
+  const cit = getActivePhoneCit();
+  const bal = state.treasuries[compName] || 0;
+  if (!cit || bal <= 0) return alert('Company treasury is currently $0.');
+  state.treasuries[compName] = 0;
+  cit.bank = (cit.bank || 0) + bal;
+  addBankTx(cit.name, `Treasury Payout: ${compName}`, bal);
+  await saveState();
+  renderPhoneApp();
+  showToast(`🏢 Withdrew $${bal.toLocaleString()} from ${compName} Treasury!`);
+}
+
+async function sendPhoneText() {
+  const cit = getActivePhoneCit();
+  const to = document.getElementById('imsgPartnerSel')?.value;
+  const input = document.getElementById('imsgTextInput');
+  const text = input?.value.trim();
+  if (!cit || !to || !text) return;
+  state.texts.push({ id: 'MSG-' + Date.now(), time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), from: cit.name, to, text });
+  if (state.texts.length > 50) state.texts = state.texts.slice(-50);
+  input.value = '';
+  await saveState();
+  renderPhoneApp();
+}
+
+async function requestBusinessService(compName) {
+  const cit = getActivePhoneCit();
+  const loc = document.getElementById('svcPostalInput')?.value.trim();
+  const note = document.getElementById('svcNoteInput')?.value.trim();
+  if (!cit || !loc) return alert('Enter your Postal / Location first.');
+  state.serviceRequests.unshift({ id: 'SVC-' + Math.floor(100 + Math.random() * 900), time: new Date().toLocaleTimeString(), company: compName, customer: cit.name, loc, note: note || 'General Service Request', status: 'OPEN' });
+  if (state.serviceRequests.length > 40) state.serviceRequests.length = 40;
+  await saveState();
+  showToast(`📲 Service request sent to ${compName}!`);
+  openPhoneScreen('HOME');
+}
+
+async function buyStoreVehicle() {
+  const cit = getActivePhoneCit();
+  const model = document.getElementById('buyVehModel').value.trim();
+  const plate = document.getElementById('buyVehPlate').value.trim().toUpperCase();
+  const price = parseInt(document.getElementById('buyVehPrice').value || '2500', 10);
+  if (!cit || !model || !plate) return alert('Enter Vehicle Model and Custom Plate.');
+  if ((cit.bank || 0) < price) return alert('Insufficient Fleeca Checking funds.');
+  if (state.assets.some(a => a.identifier.toLowerCase() === plate.toLowerCase())) return alert('That license plate is already registered.');
+  cit.bank -= price;
+  state.assets.unshift({ id: 'AST-' + Date.now(), type: 'Vehicle', identifier: plate, model, ownerId: cit.ownerId, ownerName: cit.name, status: 'Valid / Insured' });
+  addBankTx(cit.name, `Fontana Motorsports: ${model} (${plate})`, -price);
+  await saveState();
+  renderPhoneApp();
+  showToast(`🏎️ Purchased ${model} (${plate}) — Auto-registered to DMV!`);
+}
+
+async function buyStoreFirearm() {
+  const cit = getActivePhoneCit();
+  const raw = document.getElementById('buyGunType').value.split('|');
+  const label = raw[0], price = parseInt(raw[1], 10), needsCwl = raw[2] === 'true';
+  if (!cit) return;
+  if (needsCwl && cit.cwl !== 'Valid') return alert('Ammu-Nation Denial: A valid Concealed Weapon License (CWL) is required to purchase a handgun.');
+  if ((cit.bank || 0) < price) return alert('Insufficient Fleeca Checking funds.');
+  const serial = 'FL-SN-' + Math.floor(100000 + Math.random() * 900000);
+  cit.bank -= price;
+  state.assets.unshift({ id: 'AST-' + Date.now(), type: 'Firearm', identifier: serial, model: label, ownerId: cit.ownerId, ownerName: cit.name, status: 'Registered / Legal' });
+  addBankTx(cit.name, `Ammu-Nation: ${label} (${serial})`, -price);
+  await saveState();
+  renderPhoneApp();
+  showToast(`🔫 Purchased ${label} — Serial ${serial} registered in NCIC!`);
+}
+
+async function logDirtyCash() {
+  const cit = getActivePhoneCit();
+  const amt = parseInt(document.getElementById('robAmtInput').value || '0', 10);
+  if (!cit || amt <= 0) return;
+  cit.dirtyCash = (cit.dirtyCash || 0) + amt;
+  await saveState();
+  renderPhoneApp();
+  showToast(`💼 Added $${amt.toLocaleString()} unwashed cash to wallet`);
+}
+
+async function launderDirtyCash() {
+  const cit = getActivePhoneCit();
+  if (!cit || (cit.dirtyCash || 0) <= 0) return alert('No unwashed cash to exchange.');
+  const clean = Math.floor(cit.dirtyCash * 0.8);
+  cit.dirtyCash = 0;
+  cit.bank = (cit.bank || 0) + clean;
+  addBankTx(cit.name, 'Check-Cashing / Exchange Deposit', clean);
+  await saveState();
+  renderPhoneApp();
+  showToast(`💵 Exchanged unwashed cash — $${clean.toLocaleString()} deposited to Fleeca!`);
+}
+
+async function toggleRpSessionPay() {
+  ensureEconState();
+  state.rpSessionActive = !state.rpSessionActive;
+  logAudit(`${currentUser.gamertag} turned RP Session Payroll ${state.rpSessionActive ? 'ON (ACTIVE)' : 'OFF (LOCKED)'}`);
+  await saveState();
+  showToast(state.rpSessionActive ? '🟢 RP Session Payroll ACTIVE (2-min GTA hourly pay ON)' : '🔴 RP Session Payroll LOCKED');
+}
+
+async function submitBusinessApp() {
+  ensureEconState();
+  const owner = document.getElementById('busOwnerSelect').value;
+  const name = document.getElementById('busNameInput').value.trim();
+  const sector = document.getElementById('busSectorSelect').value;
+  const pay = Math.min(75, Math.max(15, parseInt(document.getElementById('busPayInput').value || '25', 10)));
+  const loc = document.getElementById('busLocInput').value.trim();
+  if (!owner || !name) return alert('Select an Owner Character and enter a Business Name.');
+  if (getAllBusinesses().some(b => b.name.toLowerCase() === name.toLowerCase())) return alert('A business with that name already exists.');
+  const isMob = ['Cash Delivery & Armored Transport', 'Private Security', 'Taxi, Rideshare & Public Transit', 'Delivery, Freight & Logistics', 'Utilities, Sanitation & Trade Services', 'Automotive, Towing & Marine'].includes(sector);
+  const isHoldup = ['Cash Delivery & Armored Transport', 'Private Security', 'Taxi, Rideshare & Public Transit', 'Banking & Financial Institutions', 'Gun Stores & Pawn Shops'].includes(sector);
+  state.pendingBusinesses.unshift({ id: 'BUS-' + Math.floor(100 + Math.random() * 900), owner, name, sector, pay, loc: loc || 'Leonida', mode: isMob ? 'MOB' : 'STAT', holdup: isHoldup });
+  ['busNameInput', 'busLocInput'].forEach(x => document.getElementById(x).value = '');
+  await saveState();
+  showToast('💼 Form BUS-101 submitted for Staff approval!');
+}
+
+async function approveBusiness(id) {
+  ensureEconState();
+  const idx = state.pendingBusinesses.findIndex(x => x.id === id);
+  if (idx === -1) return;
+  const app = state.pendingBusinesses.splice(idx, 1)[0];
+  state.customBusinesses.push(app);
+  logAudit(`${currentUser.gamertag} approved Custom Business: ${app.name} (Owner: ${app.owner})`);
+  await saveState();
+  showToast(`✅ Approved Business: ${app.name}`);
+}
+
+async function denyBusiness(id) {
+  ensureEconState();
+  state.pendingBusinesses = state.pendingBusinesses.filter(x => x.id !== id);
+  await saveState();
+  showToast('❌ Business application denied.');
+}
+
+async function triggerJobHoldup() {
+  if (!currentSession) return;
+  const id = '911-' + Math.floor(100 + Math.random() * 900);
+  state.calls.unshift({ id, time: new Date().toLocaleTimeString(), status: 'ACTIVE', title: `🆘 SILENT HOLD-UP / ROBBERY ALARM: ${currentSession.dept}`, desc: `Distress triggered by ${currentSession.charName} (${currentSession.callsign}) — Immediate LEO response required!`, loc: currentSession.dept, units: [] });
+  playTone('1099');
+  await saveState();
+  showToast('🆘 Silent Hold-Up Alarm transmitted to LEO & Dispatch!');
+}
+
+async function sendJobInvoice() {
+  if (!currentSession) return;
+  const to = document.getElementById('jobInvCustomer').value.trim();
+  const amt = parseInt(document.getElementById('jobInvAmt').value || '0', 10);
+  const desc = document.getElementById('jobInvDesc').value.trim() || 'Commercial Service';
+  if (!to || amt <= 0) return alert('Select a customer character and valid amount.');
+  const cit = state.citizens.find(c => c.name.toLowerCase() === to.toLowerCase());
+  if (!cit) return alert('Customer must be a registered Citizen character.');
+  state.invoices.unshift({ id: 'INV-' + Math.floor(1000 + Math.random() * 9000), company: currentSession.dept, from: currentSession.charName, to: cit.name, amt, desc });
+  ['jobInvCustomer', 'jobInvDesc'].forEach(x => document.getElementById(x).value = '');
+  await saveState();
+  showToast(`💸 Sent $${amt} BuckMe invoice to ${cit.name}'s phone!`);
+}
+
+async function acceptServiceReq(id) {
+  const req = (state.serviceRequests || []).find(r => r.id === id);
+  if (!req || !currentSession) return;
+  req.status = `ACCEPTED BY ${currentSession.charName}`;
+  await saveState();
+  showToast(`✅ Accepted request from ${req.customer}`);
+}
+
+async function completeServiceReq(id) {
+  state.serviceRequests = (state.serviceRequests || []).filter(r => r.id !== id);
+  await saveState();
+  showToast('✅ Service request completed & cleared');
 }
 function ensureTowState() {
   if (!state.towCompanies) state.towCompanies = ['Leonida State / DOT Towing'];
@@ -2678,7 +3385,14 @@ async function payImpoundRelease(id) {
   if (idx === -1) return;
   const imp = state.impounds[idx];
   if (imp.hold && !imp.hold.includes('Standard')) return alert('This vehicle is under a Police / Evidentiary Hold and cannot be released yet.');
+  const ownerCit = state.citizens.find(c => c.name.toLowerCase() === (imp.owner || '').toLowerCase());
+  if (ownerCit) {
+    if ((ownerCit.bank || 0) < (imp.fee || 0)) return alert(`Insufficient Fleeca Checking balance ($${imp.fee} required).`);
+    ownerCit.bank -= (imp.fee || 0);
+    addBankTx(ownerCit.name, `Impound Release Fee (${imp.plate})`, -(imp.fee || 0));
+  }
   state.impounds.splice(idx, 1);
+
   logAudit(`Citizen ${currentUser.gamertag} paid $${imp.fee} impound release for ${imp.plate}`);
   await saveState();
   showToast(`💵 Paid $${imp.fee} release fee — ${imp.plate} released from impound!`);
@@ -2707,6 +3421,50 @@ async function breakOutImpound(id) {
 async function dismissImpoundAlert() {
   state.impoundAlert = null;
   await saveState();
+}
+ensureEconState();
+document.getElementById('topPhoneBtn')?.classList.remove('hidden');
+const myCharsForPhone = state.citizens.filter(c => c.ownerId === currentUser.id);
+const myCharSet = new Set(myCharsForPhone.map(c => c.name.toLowerCase()));
+const invCount = (state.invoices || []).filter(i => myCharSet.has(i.to.toLowerCase())).length;
+const badge = document.getElementById('phoneNavBadge');
+if (badge) {
+  badge.classList.toggle('hidden', invCount === 0);
+  badge.textContent = invCount;
+}
+const jobCharSel = document.getElementById('jobCharSelect');
+const busOwnerSel = document.getElementById('busOwnerSelect');
+const cOpts = myCharsForPhone.length ? myCharsForPhone.map(c => `<option value="${c.name}">${c.name}</option>`).join('') : '<option value="">Create a character first</option>';
+if (jobCharSel) jobCharSel.innerHTML = cOpts;
+if (busOwnerSel) busOwnerSel.innerHTML = cOpts;
+const jobCompSel = document.getElementById('jobCompanySelect');
+if (jobCompSel) {
+  const prevComp = jobCompSel.value;
+  const allB = getAllBusinesses();
+  jobCompSel.innerHTML = allB.map(b => `<option value="${b.name}">${b.name} ($${b.pay}/hr • ${b.sector})</option>`).join('');
+  if (allB.some(b => b.name === prevComp)) jobCompSel.value = prevComp;
+}
+const rpBtn = document.getElementById('rpSessionPayBtn');
+if (rpBtn) {
+  rpBtn.className = state.rpSessionActive ? 'btn-success' : 'btn-danger';
+  rpBtn.textContent = state.rpSessionActive ? '🟢 RP Session ACTIVE (Paychecks ON)' : '🔴 RP Session OFFLINE (Paychecks Locked)';
+}
+const pendBusTbl = document.getElementById('pendingBusTable');
+if (pendBusTbl) {
+  pendBusTbl.innerHTML = (state.pendingBusinesses || []).map(p => `<tr><td><strong>${p.name}</strong></td><td>${p.owner}</td><td>${p.sector} ($${p.pay}/hr)</td><td><button class="btn-success" style="padding:3px 7px;" onclick="approveBusiness('${p.id}')">Approve</button> <button class="btn-danger" style="padding:3px 7px;" onclick="denyBusiness('${p.id}')">Deny</button></td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted);">No pending custom business applications.</td></tr>';
+}
+if (currentSession && currentSession.role === 'JOB') {
+  const qDiv = document.getElementById('jobServiceQueue');
+  if (qDiv) {
+    const myReqs = (state.serviceRequests || []).filter(r => r.company === currentSession.dept);
+    qDiv.innerHTML = myReqs.length ? myReqs.map(r => `<div style="border:1px solid var(--border); padding:7px; border-radius:8px; margin-bottom:6px; font-size:0.8rem;"><strong>📲 ${r.customer}</strong> @ <strong>${r.loc}</strong> (${r.time})<br><small>${r.note}</small> • <span class="tag">${r.status}</span><div style="margin-top:5px;"><button class="btn-primary" style="padding:2px 7px;" onclick="acceptServiceReq('${r.id}')">Accept</button> <button class="btn-success" style="padding:2px 7px;" onclick="completeServiceReq('${r.id}')">Complete</button></div></div>`).join('') : '<div style="color:var(--muted); font-size:0.8rem;">No active customer requests for your business right now.</div>';
+  }
+  const ownDiv = document.getElementById('jobOwnerContent');
+  if (ownDiv) {
+    const cfg = getBusConfig(currentSession.dept);
+    const isOwner = (cfg.owner || '').toLowerCase() === currentSession.charName.toLowerCase();
+    ownDiv.innerHTML = isOwner ? `<strong>✅ Verified Owner of ${cfg.name}</strong><br>Company Treasury Balance: <strong style="color:#10b981;">$${(state.treasuries[cfg.name]||0).toLocaleString()}</strong> (Withdraw anytime in your Fleeca Bank phone app).` : `Employed at <strong>${cfg.name}</strong> (${cfg.sector}) • Pay Rate: <strong>$${cfg.pay}/hr</strong> (paid every 2 real mins while RP Session is Active).`;
+  }
 }
 
 function renderAll() {
