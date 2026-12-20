@@ -2315,7 +2315,6 @@ function toggleCivFields() {
 async function saveCitizen() {
   const orig = document.getElementById('editingCivOriginalName').value;
   const roleType = document.getElementById('civRoleType').value;
-  const name = document.getElementById('civName').value.trim();
     const name = document.getElementById('civName').value.trim();
   if (state.citizens.some(c => c.name.trim().toLowerCase() === name.toLowerCase())) return alert(`A character named "${name}" already exists. Character names must be unique.`);
 
