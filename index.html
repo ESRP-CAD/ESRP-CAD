@@ -155,40 +155,24 @@
     .paper-form .ac-item:hover { background: #e2e8f0; }
     .paper-form .of-box { background: #ffffff !important; border: 1.5px solid #0f172a !important; color: #0f172a !important; }
       /* FLORIDA / STATE OF LEONIDA DRIVER LICENSE CARD */
-    .fl-dl-card {
-      background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 55%, #fef3c7 100%);
-      color: #0f172a;
-      border: 2px solid #0284c7;
-      border-radius: 10px;
-      padding: 12px 14px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
-      font-family: Arial, Helvetica, sans-serif;
-      position: relative;
-      overflow: hidden;
-    }
-    .fl-dl-top {
-      background: linear-gradient(90deg, #0369a1, #0d9488);
-      color: #ffffff;
-      margin: -12px -14px 10px -14px;
-      padding: 6px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 3px solid #f59e0b;
-    }
-    .fl-dl-body { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: start; }
-    .fl-dl-photo {
-      width: 84px; height: 102px;
-      background: linear-gradient(180deg, #bae6fd, #7dd3fc);
-      border: 1.5px solid #0369a1;
-      border-radius: 6px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      color: #0369a1; font-weight: 800; font-size: 0.65rem; text-align: center;
-    }
-    .fl-dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; font-size: 0.78rem; }
-    .fl-dl-field small { display: block; font-size: 0.62rem; font-weight: 800; color: #0369a1; text-transform: uppercase; letter-spacing: 0.4px; }
-    .fl-dl-field strong { color: #0f172a; font-size: 0.84rem; }
-    .fl-dl-sig { font-family: 'Brush Script MT', Georgia, cursive; font-style: italic; font-size: 1.05rem; color: #1e293b; border-top: 1px solid #94a3b8; margin-top: 6px; padding-top: 3px; display: flex; justify-content: space-between; align-items: center; }
+  .fl-dl-card { background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 55%, #dbeafe 100%); color: #1f2937; border-radius: 14px; border: 2px solid #9ca3af; max-width: 540px; margin: 12px auto; box-shadow: 0 12px 30px rgba(0,0,0,0.45); overflow: hidden; font-family: Arial, Helvetica, sans-serif; position: relative; }
+  .fl-dl-top { padding: 10px 16px 4px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(107,114,128,0.25); }
+  .fl-dl-top .state-title { font-size: 1.55rem; font-weight: 900; color: #64748b; letter-spacing: -0.5px; }
+  .fl-dl-top .dl-label { font-size: 0.92rem; font-weight: 800; color: #6b7280; letter-spacing: 0.8px; }
+  .fl-dl-usa { display: inline-flex; align-items: center; gap: 4px; background: linear-gradient(135deg, #d97706, #b45309); color: #fff; font-size: 0.68rem; font-weight: 900; padding: 3px 8px; border-radius: 999px; }
+  .fl-dl-body { display: grid; grid-template-columns: 122px 1fr 84px; gap: 12px; padding: 10px 16px 12px; align-items: start; }
+  .fl-dl-photo { width: 120px; height: 142px; background: #cbd5e1; border: 1px solid #94a3b8; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 3.6rem; color: #475569; }
+  .fl-dl-sig { font-family: 'Brush Script MT', cursive, serif; font-size: 1.05rem; color: #334155; text-align: center; border-top: 1px solid #94a3b8; margin-top: 5px; padding-top: 2px; font-style: italic; }
+  .fl-dl-dln { font-size: 0.92rem; font-weight: 900; color: #374151; letter-spacing: 0.3px; margin-bottom: 3px; }
+  .fl-dl-name { font-size: 0.92rem; font-weight: 800; color: #1f2937; line-height: 1.22; text-transform: uppercase; }
+  .fl-dl-addr { font-size: 0.78rem; font-weight: 700; color: #4b5563; margin: 3px 0 6px; text-transform: uppercase; }
+  .fl-dl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; font-size: 0.74rem; font-weight: 700; color: #374151; }
+  .fl-dl-num { color: #6b7280; font-size: 0.64rem; font-weight: 800; margin-right: 3px; }
+  .fl-dl-dob { color: #b91c1c; font-weight: 900; }
+  .fl-dl-safe { color: #b91c1c; font-weight: 900; font-size: 0.84rem; letter-spacing: 0.5px; margin-top: 6px; }
+  .fl-dl-ghost { width: 62px; height: 74px; background: rgba(148,163,184,0.35); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 2rem; opacity: 0.55; margin-top: 24px; }
+  .fl-dl-footer { background: rgba(203,213,225,0.55); padding: 5px 16px; font-size: 0.62rem; font-weight: 700; color: #4b5563; text-align: center; border-top: 1px solid #cbd5e1; }
+
     /* Mobile & Tablet Responsive Stacking */
   @media (max-width: 768px) {
     .grid-2, .grid-3, .fl-dl-body { grid-template-columns: 1fr !important; }
@@ -2083,27 +2067,47 @@ function renderLookup(allowVoice = false) {
     const citBolos = state.bolos.filter(b => b.subject.toLowerCase() === c.name.toLowerCase());
     const dlOk = c.dl === 'Valid';
     const hasCcw = c.cwl === 'Valid CWL';
+    const nameParts = (c.name || 'CITIZEN').trim().split(/\s+/);
+    const firstName = nameParts[0] || 'CITIZEN';
+    const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : firstName;
 
     html += `<div class="card" style="border:1.5px solid #0284c7; margin-bottom:12px;">
       <div class="grid-2" style="align-items:start;">
         <div class="fl-dl-card">
           <div class="fl-dl-top">
-            <div><strong style="font-size:0.95rem; letter-spacing:0.8px;">FLORIDA • STATE OF LEONIDA</strong><br><small style="font-size:0.65rem; opacity:0.9;">DRIVER LICENSE • CLASS E</small></div>
-            <span style="background:${dlOk?'#16a34a':'#dc2626'}; color:#fff; font-weight:800; font-size:0.7rem; padding:3px 8px; border-radius:4px;">${c.dl.toUpperCase()}</span>
+            <span class="state-title">Leonida</span>
+            <span class="dl-label">DRIVER LICENSE</span>
+            <span class="fl-dl-usa">★ USA</span>
           </div>
           <div class="fl-dl-body">
-            <div class="fl-dl-photo"><span style="font-size:2.2rem;">👤</span>FL DMV<br>VERIFIED</div>
-            <div class="fl-dl-grid">
-              <div class="fl-dl-field"><small>DL Number</small><strong style="color:#b91c1c;">${makeFlDlNum(c.name)}</strong></div>
-              <div class="fl-dl-field"><small>Date of Birth</small><strong>${c.dob||'N/A'}</strong></div>
-              <div class="fl-dl-field" style="grid-column:span 2;"><small>Full Legal Name</small><strong style="font-size:0.95rem;">${c.name.toUpperCase()}</strong></div>
-              <div class="fl-dl-field"><small>Concealed Weapon (CWL)</small><strong style="color:${hasCcw?'#b45309':'#475569'};">${c.cwl||'None'}</strong></div>
-              <div class="fl-dl-field"><small>Endorsements</small><strong>${c.pilot||'None'} / FWC: ${c.fwc||'None'}</strong></div>
-              <div class="fl-dl-field" style="grid-column:span 2;"><small>Medical / MMUR Alerts</small><strong>${c.medCond||'None'} ${c.mmj && c.mmj!=='None' ? '• 🌿 '+c.mmj : ''}</strong></div>
+            <div>
+              <div class="fl-dl-photo">👤</div>
+              <div class="fl-dl-sig">${c.name}</div>
+            </div>
+            <div>
+              <div class="fl-dl-dln"><span class="fl-dl-num">DLN</span> ${makeFlDlNum(c.name)}</div>
+              <div class="fl-dl-name"><span class="fl-dl-num">1</span> ${lastName}</div>
+              <div class="fl-dl-name"><span class="fl-dl-num">2</span> ${firstName}</div>
+              <div class="fl-dl-addr"><span class="fl-dl-num">8</span> VICE CITY, LEONIDA</div>
+              <div class="fl-dl-grid">
+                <div><span class="fl-dl-num">3 DOB</span> <span class="fl-dl-dob">${c.dob||'N/A'}</span></div>
+                <div><span class="fl-dl-num">15 SEX</span> M/F</div>
+                <div><span class="fl-dl-num">4b EXP</span> 05/10/2032</div>
+                <div><span class="fl-dl-num">16 HGT</span> 5'-10"</div>
+                <div><span class="fl-dl-num">12 REST</span> NONE</div>
+                <div><span class="fl-dl-num">9a END</span> ${hasCcw ? 'CWL' : 'NONE'}</div>
+              </div>
+              <div class="fl-dl-safe">${dlOk ? 'SAFE DRIVER' : 'STATUS: ' + (c.dl||'NONE').toUpperCase()}</div>
+              <div style="font-size:0.68rem; color:#4b5563; font-weight:700;"><span class="fl-dl-num">4a ISS</span> 08/06/2026 • <span class="fl-dl-num">5 DD</span> G184038000005 • FINES: $${(c.fines||0).toLocaleString()}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:0.78rem; font-weight:900; color:#374151;"><span class="fl-dl-num">9 CLASS</span> D</div>
+              <div class="fl-dl-ghost">👤</div>
             </div>
           </div>
-          <div class="fl-dl-sig"><span>${c.name}</span><small style="font-family:Arial; font-style:normal; font-size:0.65rem; color:#475569;">UNPAID FINES: $${(c.fines||0).toLocaleString()}</small></div>
+          <div class="fl-dl-footer">Operation of a motor vehicle constitutes consent to any sobriety test required by law.</div>
         </div>
+
 
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
