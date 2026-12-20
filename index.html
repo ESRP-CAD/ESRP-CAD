@@ -2755,15 +2755,15 @@ function renderPermLeaderboard(dept, btn) {
   { name: "Phil's Ammu-Nation", sector: 'Gun Stores & Pawn Shops', pay: 24, loc: 'Vice City', mode: 'STAT', holdup: true },
   { name: "Chuck's Tackle & Shot", sector: 'Gun Stores & Pawn Shops', pay: 21, loc: 'Grassrivers / Leonida Keys', mode: 'STAT', holdup: true },
   { name: 'Pawn & Gun / Timeless Peculiars / Hamlet Pawn', sector: 'Gun Stores & Pawn Shops', pay: 21, loc: 'Port Gellhorn / Watson Bay / Hamlet', mode: 'STAT', holdup: true },
-  // Gas Stations & Convenience Stores (Stationary Storefront)
-  { name: '24/7 Convenience', sector: 'Gas Stations & Convenience Stores', pay: 18, loc: 'Statewide Locations', mode: 'STAT', holdup: false },
-  { name: "RON Stop'N'Snack", sector: 'Gas Stations & Convenience Stores', pay: 18, loc: 'Balsero / Bayside / Little Cuba / Southside', mode: 'STAT', holdup: false },
-  { name: 'LTD Gasoline', sector: 'Gas Stations & Convenience Stores', pay: 18, loc: 'Capri / Hamlet / Ocean Beach', mode: 'STAT', holdup: false },
-  { name: 'Xero Food Mart', sector: 'Gas Stations & Convenience Stores', pay: 18, loc: 'Ambrosia / Belville / Millport', mode: 'STAT', holdup: false },
-  { name: 'Globe Oil / Alpha Convenience', sector: 'Gas Stations & Convenience Stores', pay: 18, loc: 'Crosstown / Hamlet / Port Gellhorn', mode: 'STAT', holdup: false },
-  { name: 'Leonida Truck Stop', sector: 'Gas Stations & Convenience Stores', pay: 19, loc: 'Hamlet Highway Plaza', mode: 'STAT', holdup: false },
-  { name: "Uncle Jack's / Three Sheets Liquor", sector: 'Gas Stations & Convenience Stores', pay: 18, loc: 'Port Gellhorn & Leonida Keys', mode: 'STAT', holdup: false },
-  // Restaurants, Fast Food & Diners (Stationary Storefront)
+  // Gas Stations & Convenience Stores (Stationary + Silent Alarm)
+  { name: '24/7 Convenience', sector: 'Gas Stations & Convenience Stores', pay: 18, loc: 'Statewide Locations', mode: 'STAT', holdup: true },
+  { name: "RON Stop'N'Snack", sector: 'Gas Stations & Convenience Stores', pay: 18, loc: 'Balsero / Bayside / Little Cuba / Southside', mode: 'STAT', holdup: true },
+  { name: 'LTD Gasoline', sector: 'Gas Stations & Convenience Stores', pay: 18, loc: 'Capri / Hamlet / Ocean Beach', mode: 'STAT', holdup: true },
+  { name: 'Xero Food Mart', sector: 'Gas Stations & Convenience Stores', pay: 18, loc: 'Ambrosia / Belville / Millport', mode: 'STAT', holdup: true },
+  { name: 'Globe Oil / Alpha Convenience', sector: 'Gas Stations & Convenience Stores', pay: 18, loc: 'Crosstown / Hamlet / Port Gellhorn', mode: 'STAT', holdup: true },
+  { name: 'Leonida Truck Stop', sector: 'Gas Stations & Convenience Stores', pay: 19, loc: 'Hamlet Highway Plaza', mode: 'STAT', holdup: true },
+  { name: "Uncle Jack's / Three Sheets Liquor", sector: 'Gas Stations & Convenience Stores', pay: 18, loc: 'Port Gellhorn & Leonida Keys', mode: 'STAT', holdup: true },
+ // Restaurants, Fast Food & Diners (Stationary Storefront)
   { name: 'Burger Shot / Up-n-Atom / Horny\'s Burgers', sector: 'Restaurants, Fast Food & Diners', pay: 17, loc: 'Hamlet, Vice City & Statewide', mode: 'STAT', holdup: false },
   { name: "Cluckin' Bell / Lucky Plucker / Pollo Diablo", sector: 'Restaurants, Fast Food & Diners', pay: 17, loc: 'Little Cuba, Vice City & Statewide', mode: 'STAT', holdup: false },
   { name: 'Taco Bomb', sector: 'Restaurants, Fast Food & Diners', pay: 17, loc: 'Statewide', mode: 'STAT', holdup: false },
@@ -3183,8 +3183,8 @@ async function submitBusinessApp() {
   if (!owner || !name) return alert('Select an Owner Character and enter a Business Name.');
   if (getAllBusinesses().some(b => b.name.toLowerCase() === name.toLowerCase())) return alert('A business with that name already exists.');
   const isMob = ['Cash Delivery & Armored Transport', 'Private Security', 'Taxi, Rideshare & Public Transit', 'Delivery, Freight & Logistics', 'Utilities, Sanitation & Trade Services', 'Automotive, Towing & Marine'].includes(sector);
-  const isHoldup = ['Cash Delivery & Armored Transport', 'Private Security', 'Taxi, Rideshare & Public Transit', 'Banking & Financial Institutions', 'Gun Stores & Pawn Shops'].includes(sector);
-  state.pendingBusinesses.unshift({ id: 'BUS-' + Math.floor(100 + Math.random() * 900), owner, name, sector, pay, loc: loc || 'Leonida', mode: isMob ? 'MOB' : 'STAT', holdup: isHoldup });
+   const isHoldup = ['Cash Delivery & Armored Transport', 'Private Security', 'Taxi, Rideshare & Public Transit', 'Banking & Financial Institutions', 'Gun Stores & Pawn Shops', 'Gas Stations & Convenience Stores'].includes(sector);
+state.pendingBusinesses.unshift({ id: 'BUS-' + Math.floor(100 + Math.random() * 900), owner, name, sector, pay, loc: loc || 'Leonida', mode: isMob ? 'MOB' : 'STAT', holdup: isHoldup });
   ['busNameInput', 'busLocInput'].forEach(x => document.getElementById(x).value = '');
   await saveState();
   showToast('💼 Form BUS-101 submitted for Staff approval!');
@@ -3457,12 +3457,38 @@ const pendBusTbl = document.getElementById('pendingBusTable');
 if (pendBusTbl) {
   pendBusTbl.innerHTML = (state.pendingBusinesses || []).map(p => `<tr><td><strong>${p.name}</strong></td><td>${p.owner}</td><td>${p.sector} ($${p.pay}/hr)</td><td><button class="btn-success" style="padding:3px 7px;" onclick="approveBusiness('${p.id}')">Approve</button> <button class="btn-danger" style="padding:3px 7px;" onclick="denyBusiness('${p.id}')">Deny</button></td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted);">No pending custom business applications.</td></tr>';
 }
-if (currentSession && currentSession.role === 'JOB') {
-  const qDiv = document.getElementById('jobServiceQueue');
-  if (qDiv) {
-    const myReqs = (state.serviceRequests || []).filter(r => r.company === currentSession.dept);
-    qDiv.innerHTML = myReqs.length ? myReqs.map(r => `<div style="border:1px solid var(--border); padding:7px; border-radius:8px; margin-bottom:6px; font-size:0.8rem;"><strong>📲 ${r.customer}</strong> @ <strong>${r.loc}</strong> (${r.time})<br><small>${r.note}</small> • <span class="tag">${r.status}</span><div style="margin-top:5px;"><button class="btn-primary" style="padding:2px 7px;" onclick="acceptServiceReq('${r.id}')">Accept</button> <button class="btn-success" style="padding:2px 7px;" onclick="completeServiceReq('${r.id}')">Complete</button></div></div>`).join('') : '<div style="color:var(--muted); font-size:0.8rem;">No active customer requests for your business right now.</div>';
+  if (currentSession && currentSession.role === 'JOB') {
+    const cfg = getBusConfig(currentSession.dept);
+    document.getElementById('sig100Btn')?.classList.add('hidden');
+    document.getElementById('mdtReqTowBtn')?.classList.add('hidden');
+    document.getElementById('dispatchCreateCard')?.classList.add('hidden');
+    document.querySelectorAll('.field-only, .no-tow, .tow-only').forEach(el => el.classList.add('hidden'));
+    document.querySelectorAll('.job-only').forEach(el => el.classList.remove('hidden'));
+    document.querySelectorAll('.job-mob-only').forEach(el => el.classList.toggle('hidden', cfg.mode !== 'MOB'));
+    document.querySelectorAll('.job-stat-only').forEach(el => el.classList.toggle('hidden', cfg.mode !== 'STAT'));
+    document.getElementById('jobHoldupBtn')?.classList.toggle('hidden', !cfg.holdup);
+    document.querySelectorAll('#mdtTabs .tab-btn').forEach(b => {
+      const oc = b.getAttribute('onclick') || '';
+      const allow = oc.includes('tabJobDesk') || oc.includes('tabChat');
+      b.classList.toggle('hidden', !allow);
+    });
+    const activeTab = document.querySelector('.mdt-tab:not(.hidden)');
+    if (activeTab && activeTab.id !== 'tabJobDesk' && activeTab.id !== 'tabChat') {
+      document.querySelectorAll('.mdt-tab').forEach(t => t.classList.add('hidden'));
+      document.getElementById('tabJobDesk')?.classList.remove('hidden');
+    }
+    const qDiv = document.getElementById('jobServiceQueue');
+    if (qDiv) {
+      const myReqs = (state.serviceRequests || []).filter(r => r.company === currentSession.dept);
+      qDiv.innerHTML = myReqs.length ? myReqs.map(r => `<div style="border:1px solid var(--border); padding:7px; border-radius:8px; margin-bottom:6px; font-size:0.8rem;"><strong>📲 ${r.customer}</strong> @ <strong>${r.loc}</strong> (${r.time})<br><small>${r.note}</small> • <span class="tag">${r.status}</span><div style="margin-top:5px;"><button class="btn-primary" style="padding:2px 7px;" onclick="acceptServiceReq('${r.id}')">Accept</button> <button class="btn-success" style="padding:2px 7px;" onclick="completeServiceReq('${r.id}')">Complete</button></div></div>`).join('') : '<div style="color:var(--muted); font-size:0.8rem;">No active customer requests for your business right now.</div>';
+    }
+    const ownDiv = document.getElementById('jobOwnerContent');
+    if (ownDiv) {
+      const isOwner = (cfg.owner || '').toLowerCase() === currentSession.charName.toLowerCase();
+      ownDiv.innerHTML = isOwner ? `<strong>✅ Verified Owner of ${cfg.name}</strong><br>Company Treasury Balance: <strong style="color:#10b981;">$${(state.treasuries[cfg.name]||0).toLocaleString()}</strong> (Withdraw anytime in your Fleeca Bank phone app).` : `Employed at <strong>${cfg.name}</strong> (${cfg.sector}) • Pay Rate: <strong>$${cfg.pay}/hr</strong> (paid every 2 real mins while RP Session is Active).`;
+    }
   }
+
   const ownDiv = document.getElementById('jobOwnerContent');
   if (ownDiv) {
     const cfg = getBusConfig(currentSession.dept);
@@ -3535,7 +3561,7 @@ const visibleCalls = state.calls.filter(c => {
     document.getElementById('mySubdivBox').innerHTML = (currentUser.subdivisions || []).length ? currentUser.subdivisions.map(s => `<span class="tag tag-sub" style="margin:3px;">${s}</span>`).join('') : 'None approved yet.';
   }
 
-  document.getElementById('unitsTable').innerHTML = state.units.map(u => `<tr><td>${u.dept}</td><td><strong>${u.callsign}</strong> (${u.name})<br>${(u.subs||[]).map(s=>`<span class="tag tag-sub">${s}</span>`).join(' ')}</td><td><span class="tag tag-inf">${u.status}</span></td><td>${u.role}</td></tr>`).join('');
+document.getElementById('unitsTable').innerHTML = state.units.filter(u => u.role !== 'JOB').map(u => `<tr><td>${u.dept}</td><td><strong>${u.callsign}</strong> (${u.name})<br>${(u.subs||[]).map(s=>`<span class="tag tag-sub">${s}</span>`).join(' ')}</td><td><span class="tag tag-inf">${u.status}</span></td><td>${u.role}</td></tr>`).join('');
     const activeFieldUnits = state.units.filter(u => u.role !== 'DISPATCH');
   document.getElementById('callAssignCheckboxes').innerHTML = activeFieldUnits.length
     ? activeFieldUnits.map(u => `<label><input type="checkbox" class="disp-create-unit-cb" value="${u.callsign}"> ${u.callsign} (${u.dept})</label>`).join('')
