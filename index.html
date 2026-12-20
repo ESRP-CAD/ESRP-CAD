@@ -3426,37 +3426,40 @@ async function dismissImpoundAlert() {
   state.impoundAlert = null;
   await saveState();
 }
-ensureEconState();
-document.getElementById('topPhoneBtn')?.classList.remove('hidden');
-const myCharsForPhone = state.citizens.filter(c => c.ownerId === currentUser.id);
-const myCharSet = new Set(myCharsForPhone.map(c => c.name.toLowerCase()));
-const invCount = (state.invoices || []).filter(i => myCharSet.has(i.to.toLowerCase())).length;
-const badge = document.getElementById('phoneNavBadge');
-if (badge) {
-  badge.classList.toggle('hidden', invCount === 0);
-  badge.textContent = invCount;
-}
-const jobCharSel = document.getElementById('jobCharSelect');
-const busOwnerSel = document.getElementById('busOwnerSelect');
-const cOpts = myCharsForPhone.length ? myCharsForPhone.map(c => `<option value="${c.name}">${c.name}</option>`).join('') : '<option value="">Create a character first</option>';
-if (jobCharSel) jobCharSel.innerHTML = cOpts;
-if (busOwnerSel) busOwnerSel.innerHTML = cOpts;
-const jobCompSel = document.getElementById('jobCompanySelect');
-if (jobCompSel) {
-  const prevComp = jobCompSel.value;
-  const allB = getAllBusinesses();
-  jobCompSel.innerHTML = allB.map(b => `<option value="${b.name}">${b.name} ($${b.pay}/hr • ${b.sector})</option>`).join('');
-  if (allB.some(b => b.name === prevComp)) jobCompSel.value = prevComp;
-}
-const rpBtn = document.getElementById('rpSessionPayBtn');
-if (rpBtn) {
-  rpBtn.className = state.rpSessionActive ? 'btn-success' : 'btn-danger';
-  rpBtn.textContent = state.rpSessionActive ? '🟢 RP Session ACTIVE (Paychecks ON)' : '🔴 RP Session OFFLINE (Paychecks Locked)';
-}
-const pendBusTbl = document.getElementById('pendingBusTable');
-if (pendBusTbl) {
-  pendBusTbl.innerHTML = (state.pendingBusinesses || []).map(p => `<tr><td><strong>${p.name}</strong></td><td>${p.owner}</td><td>${p.sector} ($${p.pay}/hr)</td><td><button class="btn-success" style="padding:3px 7px;" onclick="approveBusiness('${p.id}')">Approve</button> <button class="btn-danger" style="padding:3px 7px;" onclick="denyBusiness('${p.id}')">Deny</button></td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted);">No pending custom business applications.</td></tr>';
-}
+
+function renderAll() {
+  if (!currentUser) return;
+  ensureEconState();
+  document.getElementById('topPhoneBtn')?.classList.remove('hidden');
+  const myCharsForPhone = state.citizens.filter(c => c.ownerId === currentUser.id);
+  const myCharSet = new Set(myCharsForPhone.map(c => c.name.toLowerCase()));
+  const invCount = (state.invoices || []).filter(i => myCharSet.has(i.to.toLowerCase())).length;
+  const badge = document.getElementById('phoneNavBadge');
+  if (badge) {
+    badge.classList.toggle('hidden', invCount === 0);
+    badge.textContent = invCount;
+  }
+  const jobCharSel = document.getElementById('jobCharSelect');
+  const busOwnerSel = document.getElementById('busOwnerSelect');
+  const cOpts = myCharsForPhone.length ? myCharsForPhone.map(c => `<option value="${c.name}">${c.name}</option>`).join('') : '<option value="">Create a character first</option>';
+  if (jobCharSel) jobCharSel.innerHTML = cOpts;
+  if (busOwnerSel) busOwnerSel.innerHTML = cOpts;
+  const jobCompSel = document.getElementById('jobCompanySelect');
+  if (jobCompSel) {
+    const prevComp = jobCompSel.value;
+    const allB = getAllBusinesses();
+    jobCompSel.innerHTML = allB.map(b => `<option value="${b.name}">${b.name} ($${b.pay}/hr • ${b.sector})</option>`).join('');
+    if (allB.some(b => b.name === prevComp)) jobCompSel.value = prevComp;
+  }
+  const rpBtn = document.getElementById('rpSessionPayBtn');
+  if (rpBtn) {
+    rpBtn.className = state.rpSessionActive ? 'btn-success' : 'btn-danger';
+    rpBtn.textContent = state.rpSessionActive ? '🟢 RP Session ACTIVE (Paychecks ON)' : '🔴 RP Session OFFLINE (Paychecks Locked)';
+  }
+  const pendBusTbl = document.getElementById('pendingBusTable');
+  if (pendBusTbl) {
+    pendBusTbl.innerHTML = (state.pendingBusinesses || []).map(p => `<tr><td><strong>${p.name}</strong></td><td>${p.owner}</td><td>${p.sector} ($${p.pay}/hr)</td><td><button class="btn-success" style="padding:3px 7px;" onclick="approveBusiness('${p.id}')">Approve</button> <button class="btn-danger" style="padding:3px 7px;" onclick="denyBusiness('${p.id}')">Deny</button></td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted);">No pending custom business applications.</td></tr>';
+  }
   if (currentSession && currentSession.role === 'JOB') {
     const cfg = getBusConfig(currentSession.dept);
     document.getElementById('sig100Btn')?.classList.add('hidden');
@@ -3487,7 +3490,8 @@ if (pendBusTbl) {
       const isOwner = (cfg.owner || '').toLowerCase() === currentSession.charName.toLowerCase();
       ownDiv.innerHTML = isOwner ? `<strong>✅ Verified Owner of ${cfg.name}</strong><br>Company Treasury Balance: <strong style="color:#10b981;">$${(state.treasuries[cfg.name]||0).toLocaleString()}</strong> (Withdraw anytime in your Fleeca Bank phone app).` : `Employed at <strong>${cfg.name}</strong> (${cfg.sector}) • Pay Rate: <strong>$${cfg.pay}/hr</strong> (paid every 2 real mins while RP Session is Active).`;
     }
-  function renderAll() {
+  }
+
   if (!currentUser) return;
   ensureEconState();
   document.getElementById('topPhoneBtn')?.classList.remove('hidden');
