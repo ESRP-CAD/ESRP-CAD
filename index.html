@@ -3675,6 +3675,8 @@ document.getElementById('impoundTable').innerHTML = state.impounds.map(i => `<tr
   renderWriteUps();
 }
 
+}
+
 function renderStaffCivEditor() {
   const q = (document.getElementById('staffCivSearch').value || '').toLowerCase();
   document.getElementById('staffCivEditorBox').innerHTML = state.citizens.filter(c => !q || c.name.toLowerCase().includes(q)).slice(0, 20).map(c => `<div class="of-box" style="margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;"><div><strong>${c.name}</strong> <small>(Owner: ${c.ownerName})</small></div><div style="display:flex; gap:5px;"><button class="btn-success" style="padding:3px 6px;" onclick="staffPardonCitizen('${c.name.replace(/'/g,"\\'")}')">Pardon</button><button class="btn-danger" style="padding:3px 6px;" onclick="staffDeleteCitizen('${c.name.replace(/'/g,"\\'")}')">Delete</button></div></div>`).join('');
