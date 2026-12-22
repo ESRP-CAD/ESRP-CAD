@@ -795,60 +795,60 @@
       <label>License Plate / Hull ID / Serial #</label><input id="assetId" placeholder="e.g. FL-8842">
       <button class="btn-primary" style="width:100%; margin-top:12px;" onclick="registerAsset()">Register Asset (+1 Pt)</button>
     </div>
-  </div>
-  <div class="card paper-form" style="margin-top:14px;">
+  </div>  
+    <div class="card paper-form" style="margin-top:14px;">
     <div class="paper-header">
-      <div><strong>STATE OF LEONIDA — DEPT. OF COMMERCE</strong><br><small>COMMERCIAL BUSINESS LICENSE APPLICATION • FORM BUS-101</small></div>
+      <div><strong>STATE OF LEONIDA — DEPT. OF COMMERCE</strong><br><small>COMMERCIAL BUSINESS OWNERSHIP & LICENSE APPLICATION • FORM BUS-101</small></div>
       <span class="paper-stamp">BUSINESS</span>
     </div>
     <div class="paper-sec">
-      <div class="paper-sec-title">SECTION I — PROPOSED BUSINESS & OWNERSHIP</div>
+      <div class="paper-sec-title">SECTION I — APPLICATION TYPE & OWNERSHIP</div>
       <div class="grid-2">
         <div><label>Owner Character Name</label><select id="busOwnerSelect"></select></div>
-        <div><label>Business / Company Name</label><input id="busNameInput" placeholder="e.g. Vice City Exotic Rentals"></div>
-      </div>
-      <div class="grid-2">
-        <div><label>Business Sector / CAD Profile</label>
-          <select id="busSectorSelect">
-            <option value="Cash Delivery & Armored Transport">Cash Delivery & Armored Transport (High-Risk Mobile)</option>
-            <option value="Private Security">Private Security (High-Risk Mobile)</option>
-            <option value="Taxi, Rideshare & Public Transit">Taxi, Rideshare & Public Transit (High-Risk Mobile)</option>
-            <option value="Delivery, Freight & Logistics">Delivery, Freight & Logistics (Field Mobile)</option>
-            <option value="Utilities, Sanitation & Trade Services">Utilities & Trade Services (Field Mobile)</option>
-            <option value="Automotive, Towing & Marine">Automotive & Marine (Field Mobile)</option>
-            <option value="Banking & Financial Institutions">Banking & Financial (Stationary + Silent Alarm)</option>
-            <option value="Gun Stores & Pawn Shops">Gun Store / Pawn Shop (Stationary + Silent Alarm)</option>
-            <option value="Gas Stations & Convenience Stores">Gas Station / Convenience (Stationary Storefront)</option>
-            <option value="Restaurants, Fast Food & Diners">Restaurant / Diner (Stationary Storefront)</option>
-            <option value="Nightclubs, Bars, Motels & Entertainment">Nightclub / Bar / Hotel / Media (Stationary)</option>
-            <option value="Barbers, Salons, Tattoo Parlors & Hardware">Barber / Salon / Tattoo / Hardware (Stationary)</option>
+        <div><label>Application Type</label>
+          <select id="busAppMode" onchange="toggleBusAppMode()">
+            <option value="CLAIM">🏢 Claim / Buy Existing Leonida Business</option>
+            <option value="CUSTOM">✨ Register Brand-New Custom Business</option>
           </select>
         </div>
-        <div><label>Starting Hourly Pay ($15–$75/hr)</label><input id="busPayInput" type="number" value="25" min="15" max="75"></div>
+      </div>
+      <div id="busClaimFields">
+        <label>Select Unowned Leonida Business to Claim</label>
+        <select id="busClaimSelect"></select>
+      </div>
+      <div id="busCustomFields" class="hidden">
+        <div class="grid-2">
+          <div><label>Proposed Custom Business Name</label><input id="busNameInput" placeholder="e.g. Vice City Exotic Rentals"></div>
+          <div><label>Business Sector / CAD Profile</label>
+            <select id="busSectorSelect">
+              <option value="Cash Delivery & Armored Transport">Cash Delivery & Armored Transport (High-Risk Mobile)</option>
+              <option value="Private Security">Private Security (High-Risk Mobile)</option>
+              <option value="Taxi, Rideshare & Public Transit">Taxi, Rideshare & Public Transit (High-Risk Mobile)</option>
+              <option value="Delivery, Freight & Logistics">Delivery, Freight & Logistics (Field Mobile)</option>
+              <option value="Utilities, Sanitation & Trade Services">Utilities & Trade Services (Field Mobile)</option>
+              <option value="Automotive, Towing & Marine">Automotive & Marine (Field Mobile)</option>
+              <option value="Banking & Financial Institutions">Banking & Financial (Stationary + Silent Alarm)</option>
+              <option value="Gun Stores & Pawn Shops">Gun Store / Pawn Shop (Stationary + Silent Alarm)</option>
+              <option value="Gas Stations & Convenience Stores">Gas Station / Convenience (Stationary + Silent Alarm)</option>
+              <option value="Restaurants, Fast Food & Diners">Restaurant / Diner (Stationary Storefront)</option>
+              <option value="Nightclubs, Bars, Motels & Entertainment">Nightclub / Bar / Hotel / Media (Stationary)</option>
+              <option value="Barbers, Salons, Tattoo Parlors & Hardware">Barber / Salon / Tattoo / Hardware (Stationary)</option>
+            </select>
+          </div>
+        </div>
+        <label>Starting Hourly Pay ($15–$75/hr)</label>
+        <input id="busPayInput" type="number" value="25" min="15" max="75">
       </div>
       <label>Business Location & Operations Plan</label>
       <input id="busLocInput" placeholder="e.g. Postal 310 / Ocean Beach — Open hiring for drivers & managers">
     </div>
     <button class="btn-primary" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="submitBusinessApp()">✍️ SUBMIT FORM BUS-101 FOR STAFF APPROVAL</button>
   </div>
-  <div class="grid-3">
+  <div class="grid-2">
     <div class="card"><h3>📋 My Characters</h3><div id="myCivList"></div></div>
-    <div class="card"><h3>🔑 My Registered Assets</h3><div id="myAssetsList"></div></div>
-    <div class="card">
-      <h3>🚨 Call 911 Emergency Services</h3>
-      <label>Caller Name</label><input id="civ911Name" placeholder="e.g. Anonymous / Marcus Vance">
-      <label>Emergency Location / Postal</label><input id="civ911Loc" placeholder="e.g. Postal 118 / Convenience Store">
-      <label>Emergency Details</label><textarea id="civ911Desc" rows="3"></textarea>
-      <button class="btn-danger" style="width:100%; margin-top:10px;" onclick="submit911Call()">Transmit 911 Call</button>
-    </div>
+    <div class="card"><h3>🔑 My Registered Assets (Max 10 Vehicles / 10 Firearms)</h3><div id="myAssetsList"></div></div>
   </div>
-      <div class="card" style="margin-top:14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h3 style="margin:0;">🅿️ Active State Impound Lot</h3>
-        <button id="civReqTowBtn" class="btn-warn" onclick="openTowRequestModal()">🚛 Request Roadside Tow</button>
-      </div>
-      <table><thead><tr><th>Plate</th><th>Vehicle</th><th>Owner</th><th>Hold / Fee</th><th>Owner Actions</th></tr></thead><tbody id="civImpoundTable"></tbody></table>
-    </div>
+
     <div class="card paper-form" style="margin-top:14px;">
       <div class="paper-header">
         <div><strong>STATE OF LEONIDA — DEPT. OF TRANSPORTATION</strong><br><small>COMMERCIAL TOW CARRIER APPLICATION • FORM DOT-301</small></div>
@@ -882,6 +882,54 @@
 </div>
    
 <div id="mainOpsScreen" class="container hidden">
+    <div class="card" style="border:1.5px solid #5865F2;">
+    <h3>🔔 Main Ops: Discord Live Audit & Session Webhooks (Zero Firebase Storage)</h3>
+    <div class="grid-2">
+      <div>
+        <label>🛡️ Staff Full Audit Webhook URL (Permanent Searchable Log)</label>
+        <input id="opsAuditWebhook" type="password" placeholder="https://discord.com...">
+      </div>
+      <div>
+        <label>📢 Public RP Session Open/Close Webhook URL (Optional)</label>
+        <input id="opsSessionWebhook" type="password" placeholder="https://discord.com...">
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; margin-top:8px;">
+      <button class="btn-primary" onclick="saveDiscordWebhooks()">💾 Save Webhook URLs</button>
+      <button class="btn-ghost" onclick="testDiscordWebhooks()">🧪 Send Test Alert to Discord</button>
+    </div>
+  </div>
+
+  <div class="card" style="border:1.5px solid #10b981;">
+    <h3>🎁 Main Ops: Economy Grant / Giveaway Tool</h3>
+    <div class="grid-3">
+      <div>
+        <label>Recipient Character</label>
+        <select id="opsGiftTarget"></select>
+      </div>
+      <div>
+        <label>Account Type</label>
+        <select id="opsGiftType">
+          <option value="bank">🏦 Fleeca Checking Account</option>
+          <option value="cash">💵 Clean Cash on Hand</option>
+          <option value="dirty">💼 Unwashed Street Cash</option>
+        </select>
+      </div>
+      <div>
+        <label>Amount ($ — use minus to deduct)</label>
+        <input id="opsGiftAmount" type="number" value="5000">
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:6px;">
+      <div>
+        <label>Reason / Giveaway Note</label>
+        <input id="opsGiftReason" placeholder="e.g. Admin Testing / Weekend Giveaway">
+      </div>
+      <div style="display:flex; align-items:flex-end;">
+        <button class="btn-success" style="width:100%;" onclick="grantOpsMoney()">💸 Send Economy Grant</button>
+      </div>
+    </div>
+  </div>
   <div class="grid-2" style="margin-bottom:16px;">
     <div class="card">
       <h3>⚙️ Server Settings, Zello Radio & Audio Tones</h3>
@@ -952,6 +1000,11 @@
       <h3>💼 Pending Custom Business Applications (Form BUS-101)</h3>
       <table><thead><tr><th>Business</th><th>Owner</th><th>Sector / Hourly</th><th>Actions</th></tr></thead><tbody id="pendingBusTable"></tbody></table>
     </div>
+        <div class="card">
+      <h3>🏢 Active Business Owners Directory (Revoke / Remove Owner)</h3>
+      <table><thead><tr><th>Business</th><th>Owner</th><th>Sector / Pay</th><th>Actions</th></tr></thead><tbody id="activeBusOwnersTable"></tbody></table>
+    </div>
+
 
         <div class="card">
       <h3>🚛 Pending Tow Company Applications (Form DOT-301)</h3>
@@ -1106,15 +1159,63 @@
         <div style="margin-bottom:8px;">
           <select id="phoneCharSelect" style="padding:5px 8px; font-size:0.76rem; border-radius:10px; background:rgba(15,23,42,0.85); border:1px solid rgba(255,255,255,0.2);" onchange="renderPhoneApp()"></select>
         </div>
-         <div id="iphoneBody"></div>
+        <div id="iphoneBody"></div>
       </div>
-      <button type="button" onclick="openPhoneScreen('HOME')" style="display:block; width:150px; margin:10px auto 2px; padding:5px 12px; background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.35); color:#fff; border-radius:999px; font-size:0.74rem; font-weight:800; letter-spacing:0.4px; cursor:pointer; text-align:center;">⌂ Home / Back</button>
+      <div>
+        <div id="iphonePageDots" style="text-align:center; font-size:0.7rem; letter-spacing:4px; color:rgba(255,255,255,0.75); margin-top:6px;"></div>
+        <div style="display:grid; grid-template-columns:1fr 1.2fr 1fr; gap:6px; margin:6px auto 2px; max-width:290px;">
+          <button type="button" onclick="phonePrevPage()" style="padding:5px 6px; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); color:#fff; border-radius:999px; font-size:0.72rem; font-weight:700; cursor:pointer;">◀ Prev</button>
+          <button type="button" onclick="openPhoneScreen('HOME')" style="padding:5px 10px; background:rgba(255,255,255,0.24); border:1px solid rgba(255,255,255,0.45); color:#fff; border-radius:999px; font-size:0.74rem; font-weight:800; cursor:pointer;">⌂ Home</button>
+          <button type="button" onclick="phoneNextPage()" style="padding:5px 6px; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); color:#fff; border-radius:999px; font-size:0.72rem; font-weight:700; cursor:pointer;">Next ▶</button>
+        </div>
+      </div>
     </div>
     <button class="btn-ghost" style="width:100%; margin-top:6px; border-radius:20px; font-size:0.75rem;" onclick="closePhoneModal()">Lock & Put Away Phone</button>
   </div>
 </div>
+<div id="backupRequestModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:440px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:10px;">
+      <strong>🚨 Request Officer / Unit Backup</strong>
+      <button class="btn-danger" style="padding:3px 8px;" onclick="closeBackupModal()">✕</button>
+    </div>
+    <label>Backup Response Level</label>
+    <select id="modalBackupCode">
+      <option value="Code 1 (Routine Backup)">Code 1 — Routine Non-Emergency</option>
+      <option value="Code 2 (Urgent — No Sirens)">Code 2 — Urgent Response</option>
+      <option value="Code 3 (Emergency Lights & Sirens)">Code 3 — Emergency Lights & Sirens</option>
+    </select>
+    <label>Current Location / Postal</label>
+    <input id="modalBackupLoc" placeholder="e.g. Postal 214 / Ocean Beach">
+    <label>Situation / Suspect Notes</label>
+    <input id="modalBackupNote" placeholder="e.g. Felony traffic stop, 2 occupants">
+    <button class="btn-danger" style="width:100%; margin-top:10px;" onclick="submitBackupModal()">🚨 Transmit Backup Request</button>
+  </div>
+</div>
 
-
+<div id="dispatchCallModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:480px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:10px;">
+      <strong>📡 Dispatch Call Creator & Public Safety Broadcast</strong>
+      <button class="btn-danger" style="padding:3px 8px;" onclick="closeDispatchModal()">✕</button>
+    </div>
+    <label>Call / Incident Type</label>
+    <input id="modalDispType" placeholder="e.g. 10-31 Armed Robbery / Traffic Collision">
+    <div class="grid-2">
+      <div><label>Location / Postal</label><input id="modalDispLoc" placeholder="e.g. Postal 305 / Vinewood"></div>
+      <div><label>Priority</label><select id="modalDispPrio"><option value="HIGH">🔴 HIGH / CODE 3</option><option value="NORMAL">🟡 NORMAL / CODE 2</option><option value="LOW">🟢 LOW / CODE 1</option></select></div>
+    </div>
+    <label>Dispatch Narrative / Units Requested</label>
+    <textarea id="modalDispDesc" rows="2" placeholder="Suspect description, weapon info, direction of travel..."></textarea>
+    <button class="btn-primary" style="width:100%; margin-top:8px;" onclick="submitDispatchCallModal()">📡 Create Active CAD Call</button>
+    <hr style="border-color:var(--border); margin:12px 0;">
+    <label>🚨 Broadcast Public Safety / Amber / Weather Alert (Pushes to All Phones)</label>
+    <div style="display:flex; gap:6px;">
+      <input id="modalPublicAlertText" placeholder="e.g. Active Manhunt in Downtown Vice City — Shelter in place">
+      <button class="btn-warn" onclick="submitPublicSafetyAlert()">Broadcast</button>
+    </div>
+  </div>
+</div>
 <div id="towRequestModal" class="modal-backdrop hidden">
   <div class="modal-box" style="max-width:460px;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:10px;">
@@ -1473,10 +1574,87 @@ function startLiveStream() {
   renderAll();
 }
 
-function logAudit(text) {
-  state.auditLog.unshift({ time: new Date().toLocaleTimeString(), text });
-  if (state.auditLog.length > 120) state.auditLog.pop();
+function sendDiscordEmbed(url, title, desc, color) {
+  if (!url || !url.startsWith('https://discord.com')) return;
+  fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      embeds: [{
+        title,
+        description: desc,
+        color: color || 3447003,
+        footer: { text: 'ESRP • State of Leonida CAD' },
+        timestamp: new Date().toISOString()
+      }]
+    })
+  }).catch(() => {});
 }
+
+function logAudit(msg) {
+  if (state.auditLog) delete state.auditLog;
+  const actor = currentUser ? `**${currentUser.gamertag}**` : 'System';
+  const sess = currentSession ? ` (${currentSession.charName} • ${currentSession.dept} [${currentSession.role}])` : '';
+  sendDiscordEmbed(state.auditWebhook, '🛡️ ESRP CAD Audit Entry', `${actor}${sess}\n${msg}`, 5793266);
+}
+
+async function saveDiscordWebhooks() {
+  state.auditWebhook = document.getElementById('opsAuditWebhook').value.trim();
+  state.sessionWebhook = document.getElementById('opsSessionWebhook').value.trim();
+  if (state.auditLog) delete state.auditLog;
+  await saveState();
+  showToast('🔔 Discord Webhook URLs saved!');
+}
+
+function testDiscordWebhooks() {
+  const aUrl = document.getElementById('opsAuditWebhook').value.trim() || state.auditWebhook;
+  const sUrl = document.getElementById('opsSessionWebhook').value.trim() || state.sessionWebhook;
+  if (aUrl) sendDiscordEmbed(aUrl, '🛡️ Staff Audit Webhook Connected', `Verified by **${currentUser.gamertag}** — All CAD audit logs now route permanently here.`, 3066993);
+  if (sUrl) sendDiscordEmbed(sUrl, '📢 Public Session Webhook Connected', `Verified by **${currentUser.gamertag}** — RP Session announcements will post here.`, 3447003);
+  showToast('🧪 Test embed(s) sent to Discord!');
+}
+
+async function grantOpsMoney() {
+  ensureEconState();
+  const target = document.getElementById('opsGiftTarget').value;
+  const acct = document.getElementById('opsGiftType').value;
+  const amt = parseInt(document.getElementById('opsGiftAmount').value, 10) || 0;
+  const reason = document.getElementById('opsGiftReason').value.trim() || 'Main Ops Grant / Giveaway';
+  if (!target || !amt) return alert('Select a recipient and enter a non-zero amount.');
+  const recipients = target === '__ALL__' ? state.citizens.map(c => c.name) : [target];
+  recipients.forEach(name => {
+    const w = getWallet(name);
+    if (acct === 'bank') w.bank = Math.max(0, w.bank + amt);
+    else if (acct === 'cash') w.cash = Math.max(0, w.cash + amt);
+    else w.dirty = Math.max(0, w.dirty + amt);
+    addBankTx(name, `${amt >= 0 ? '🎁 Grant' : '⚖️ Adjustment'} (${acct.toUpperCase()}): ${reason}`, amt);
+  });
+  logAudit(`Main Ops Economy Grant: **${amt >= 0 ? '+' : ''}$${amt.toLocaleString()}** (${acct.toUpperCase()}) -> **${target === '__ALL__' ? 'ALL CHARACTERS' : target}** (${reason})`);
+  await saveState();
+  showToast(`💸 Sent ${amt >= 0 ? '+' : ''}$${amt.toLocaleString()} to ${target === '__ALL__' ? 'all characters' : target}!`);
+}
+
+async function revokeBusinessOwner(busName) {
+  ensureEconState();
+  if (!confirm(`Remove current owner from ${busName}?`)) return;
+  if (state.businessOwners && state.businessOwners[busName]) delete state.businessOwners[busName];
+  const custom = (state.customBusinesses || []).find(b => b.name === busName);
+  if (custom) custom.owner = '';
+  logAudit(`Revoked Business Ownership for **${busName}**`);
+  await saveState();
+  showToast(`❌ Removed owner from ${busName}`);
+}
+
+async function deleteCustomBusiness(busName) {
+  ensureEconState();
+  if (!confirm(`Permanently delete custom business "${busName}"?`)) return;
+  state.customBusinesses = (state.customBusinesses || []).filter(b => b.name !== busName);
+  if (state.businessOwners) delete state.businessOwners[busName];
+  logAudit(`Deleted Custom Business **${busName}**`);
+  await saveState();
+  showToast(`🗑️ Deleted ${busName}`);
+}
+
 
 function applyBranding() {
   document.getElementById('aopBadge').textContent = 'AOP: ' + (state.settings.aop || 'Statewide');
@@ -2404,6 +2582,11 @@ async function registerAsset() {
   const model = document.getElementById('assetModel').value.trim();
   const identifier = document.getElementById('assetId').value.trim().toUpperCase();
   if (!ownerName || !model || !identifier) return alert('Select an Owner Character and enter Model & Plate/Serial.');
+    const charAssets = state.assets.filter(a => a.ownerName.toLowerCase() === owner.toLowerCase());
+  const isGun = type.includes('Firearm');
+  const countSame = charAssets.filter(a => isGun ? a.type.includes('Firearm') : !a.type.includes('Firearm')).length;
+  if (countSame >= 10) return alert(`${owner} has reached the maximum limit of 10 ${isGun ? 'registered firearms' : 'registered vehicles/vessels'}. Transfer or delete one first.`);
+
   state.assets.push({ id: Date.now().toString(), ownerId: currentUser.id, ownerName, type, model, identifier });
   awardPoints('AST-' + Date.now(), currentUser.gamertag, 'CIV', 'Asset Registered', 1);
   ['assetModel','assetId'].forEach(x => document.getElementById(x).value = '');
@@ -2899,27 +3082,175 @@ function getActivePhoneCit() {
   const name = document.getElementById('phoneCharSelect')?.value;
   return state.citizens.find(c => c.name === name) || state.citizens.find(c => c.ownerId === currentUser.id);
 }
+let _phonePage = 0;
+const CORE_PHONE_APPS = [
+  { id: 'FLEECA', icon: '💚', name: 'Fleeca Bank', core: true },
+  { id: 'IMSG', icon: '💬', name: 'Messages', core: true },
+  { id: 'IDCARD', icon: '🪪', name: 'Leonida ID', core: true },
+  { id: 'GARAGE', icon: '🚗', name: 'Garage/Imp', core: true },
+  { id: 'DIAL', icon: '🚨', name: '911 & Tow', core: true },
+  { id: 'APPSTORE', icon: '🔵', name: 'App Store', core: true }
+];
+const OPTIONAL_PHONE_APPS = [
+  { id: 'SERVICES', icon: '🚕', name: 'Services/Jobs', desc: 'Taxi, Mechanic, Delivery & On-Duty Businesses' },
+  { id: 'NEWS', icon: '📰', name: 'Weazel News', desc: 'Breaking News, Public Alerts & Active Warrants' },
+  { id: 'STORE', icon: '🏪', name: 'Auto & Armory', desc: 'Fontana Motorsports & Ammu-Nation Store' },
+  { id: 'WASH', icon: '💰', name: 'Cash & Hustle', desc: 'Street Cash, Check-Cashing & Fake IDs' }
+];
+
+function getInstalledPhoneApps() {
+  try {
+    const raw = localStorage.getItem('esrp_installed_apps');
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return ['SERVICES', 'NEWS', 'STORE', 'WASH'];
+}
+
+function toggleInstallPhoneApp(appId) {
+  const cur = new Set(getInstalledPhoneApps());
+  if (cur.has(appId)) cur.delete(appId);
+  else cur.add(appId);
+  localStorage.setItem('esrp_installed_apps', JSON.stringify([...cur]));
+  renderPhoneApp();
+}
+
+function phonePrevPage() {
+  if (_phoneApp !== 'HOME') { openPhoneScreen('HOME'); return; }
+  _phonePage = Math.max(0, _phonePage - 1);
+  renderPhoneApp();
+}
+
+function phoneNextPage() {
+  if (_phoneApp !== 'HOME') return;
+  const totalApps = CORE_PHONE_APPS.length + getInstalledPhoneApps().length;
+  const maxPage = Math.max(0, Math.ceil(totalApps / 6) - 1);
+  _phonePage = Math.min(maxPage, _phonePage + 1);
+  renderPhoneApp();
+}
 
 function renderPhoneApp() {
   const body = document.getElementById('iphoneBody');
+  const dots = document.getElementById('iphonePageDots');
   const cit = getActivePhoneCit();
   if (!body || !cit) return;
   const myInvs = (state.invoices || []).filter(i => i.to.toLowerCase() === cit.name.toLowerCase());
   const myMsgs = (state.texts || []).filter(t => t.to.toLowerCase() === cit.name.toLowerCase() || t.from.toLowerCase() === cit.name.toLowerCase());
 
   if (_phoneApp === 'HOME') {
+    const installedIds = new Set(getInstalledPhoneApps());
+    const allApps = [...CORE_PHONE_APPS, ...OPTIONAL_PHONE_APPS.filter(a => installedIds.has(a.id))];
+    const totalPages = Math.max(1, Math.ceil(allApps.length / 6));
+    if (_phonePage >= totalPages) _phonePage = totalPages - 1;
+    const slice = allApps.slice(_phonePage * 6, _phonePage * 6 + 6);
+    if (dots) dots.textContent = Array.from({ length: totalPages }, (_, i) => (i === _phonePage ? '●' : '○')).join(' ');
     body.innerHTML = `
-      <div style="text-align:center; margin:8px 0 14px;">
-        <div style="font-size:1.45rem; font-weight:800; letter-spacing:1px;">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
-        <div style="font-size:0.72rem; opacity:0.85;">${state.rpSessionActive ? '🟢 RP SESSION ACTIVE • PAYROLL ON' : '🔴 RP SESSION OFFLINE • PAYROLL LOCKED'}</div>
+      <div style="text-align:center; margin:4px 0 10px;">
+        <div style="font-size:1.38rem; font-weight:800; letter-spacing:1px;">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+        <div style="font-size:0.68rem; opacity:0.85;">${state.rpSessionActive ? '🟢 RP SESSION ACTIVE • PAYROLL ON' : '🔴 RP SESSION OFFLINE • PAYROLL LOCKED'}</div>
       </div>
       <div class="iphone-grid">
-        <div class="iphone-app-btn" onclick="openPhoneScreen('FLEECA')"><span class="iphone-app-icon">💚</span>Fleeca / BuckMe${myInvs.length ? `<span class="iphone-badge">${myInvs.length}</span>` : ''}</div>
-        <div class="iphone-app-btn" onclick="openPhoneScreen('IMSG')"><span class="iphone-app-icon">💬</span>Messages${myMsgs.length ? `<span class="iphone-badge">${myMsgs.length}</span>` : ''}</div>
-        <div class="iphone-app-btn" onclick="openPhoneScreen('SERVICES')"><span class="iphone-app-icon">🚕</span>Services / Jobs</div>
-        <div class="iphone-app-btn" onclick="openPhoneScreen('STORE')"><span class="iphone-app-icon">🏪</span>Auto & Armory</div>
-        <div class="iphone-app-btn" onclick="openPhoneScreen('WASH')"><span class="iphone-app-icon">💰</span>Cash Exchange</div>
-        <div class="iphone-app-btn" onclick="openPhoneScreen('DIAL')"><span class="iphone-app-icon">🚨</span>911 & Tow</div>
+        ${slice.map(app => {
+          const badge = app.id === 'FLEECA' && myInvs.length ? `<span class="iphone-badge">${myInvs.length}</span>`
+            : app.id === 'IMSG' && myMsgs.length ? `<span class="iphone-badge">${myMsgs.length}</span>` : '';
+          return `<div class="iphone-app-btn" onclick="openPhoneScreen('${app.id}')"><span class="iphone-app-icon">${app.icon}</span>${app.name}${badge}</div>`;
+        }).join('')}
+      </div>`;
+    return;
+  }
+  if (dots) dots.textContent = '';
+
+  if (_phoneApp === 'APPSTORE') {
+    const installedIds = new Set(getInstalledPhoneApps());
+    body.innerHTML = `
+      <div style="font-weight:800; font-size:0.86rem; margin-bottom:4px;">🔵 Leonida App Store</div>
+      <div style="font-size:0.68rem; opacity:0.8; margin-bottom:8px;">Customize your home screen apps (0 KB server storage).</div>
+      ${OPTIONAL_PHONE_APPS.map(app => {
+        const has = installedIds.has(app.id);
+        return `<div style="background:rgba(15,23,42,0.85); border:1px solid #334155; border-radius:10px; padding:7px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <div><strong style="font-size:0.78rem;">${app.icon} ${app.name}</strong><div style="font-size:0.66rem; opacity:0.78;">${app.desc}</div></div>
+          <button class="${has ? 'btn-danger' : 'btn-primary'}" style="padding:3px 9px; font-size:0.7rem; border-radius:999px;" onclick="toggleInstallPhoneApp('${app.id}')">${has ? 'Remove' : 'Get'}</button>
+        </div>`;
+      }).join('')}`;
+    return;
+  }
+
+  if (_phoneApp === 'IDCARD') {
+    const useFake = !!cit.fakeIdName && !!cit._useFakeId;
+    const dispName = useFake ? cit.fakeIdName : cit.name;
+    const dispDob = useFake ? (cit.fakeIdDob || '07/05/1994') : (cit.dob || 'N/A');
+    const leos = state.units.filter(u => u.role === 'LEO' || u.role === 'DISPATCH');
+    body.innerHTML = `
+      <div style="font-weight:800; font-size:0.84rem; margin-bottom:6px;">🪪 Digital Leonida Wallet</div>
+      <div style="background:linear-gradient(135deg,#d7d0cc,#e1d0ca,#ccc7c5); color:#3f3d42; border-radius:12px; padding:10px; border:1.5px solid #9ca3af; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-weight:800; font-size:0.76rem; color:#6e6d73;"><span>Leonida • DRIVER LICENSE</span><span>★ USA</span></div>
+        <div style="display:flex; gap:8px; margin-top:6px; align-items:center;">
+          <div style="width:52px; height:64px; background:#b8aba4; border-radius:3px; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:1.8rem;">${cit.photo ? `<img src="${cit.photo}" style="width:100%;height:100%;object-fit:cover;" onerror="this.remove()">` : '👤'}</div>
+          <div style="font-size:0.72rem; line-height:1.3;">
+            <strong>DLN:</strong> ${makeFlDlNum(dispName)}<br>
+            <strong>NAME:</strong> ${dispName.toUpperCase()}<br>
+            <strong>DOB:</strong> <span style="color:#a83232; font-weight:800;">${dispDob}</span> • <strong>CWL:</strong> ${useFake ? 'None' : (cit.cwl || 'None')}<br>
+            <strong style="color:#a83232;">${useFake ? 'SAFE DRIVER (FORGED)' : (cit.dl === 'Valid' ? 'SAFE DRIVER' : cit.dl.toUpperCase())}</strong>
+          </div>
+        </div>
+      </div>
+      ${cit.fakeIdName ? `<button class="btn-warn" style="width:100%; padding:4px; font-size:0.72rem; margin-bottom:6px;" onclick="toggleUseFakeId()">🎭 Switch to ${useFake ? 'Real Leonida ID' : 'Fake ID (' + cit.fakeIdName + ')'}</button>` : ''}
+      <div style="background:rgba(15,23,42,0.85); padding:7px; border-radius:10px;">
+        <div style="font-size:0.72rem; font-weight:700; margin-bottom:4px;">📲 Present ID During Traffic Stop</div>
+        <select id="showIdTargetUnit" style="padding:4px; font-size:0.72rem; margin-bottom:5px;">
+          <option value="ALL_LEO">📡 Broadcast to All On-Duty LEO (${leos.length})</option>
+          ${leos.map(u => `<option value="${u.callsign}">${u.callsign} — ${u.charName} (${u.dept})</option>`).join('')}
+        </select>
+        <button class="btn-primary" style="width:100%; padding:5px; font-size:0.74rem;" onclick="presentIdToOfficer()">🪪 Hand ID to Officer</button>
+      </div>`;
+    return;
+  }
+
+  if (_phoneApp === 'GARAGE') {
+    const myVehs = state.assets.filter(a => a.ownerName.toLowerCase() === cit.name.toLowerCase() && !a.type.includes('Firearm'));
+    const myGuns = state.assets.filter(a => a.ownerName.toLowerCase() === cit.name.toLowerCase() && a.type.includes('Firearm'));
+    const myImps = state.impounds.filter(i => (i.owner || '').toLowerCase() === cit.name.toLowerCase());
+    body.innerHTML = `
+      <div style="font-weight:800; font-size:0.84rem; margin-bottom:4px;">🚗 Garage, Insurance & Impound</div>
+      <div style="max-height:330px; overflow-y:auto;">
+        ${myImps.map(imp => {
+          const linkedVeh = myVehs.find(v => v.idNum.toLowerCase() === imp.plate.toLowerCase());
+          const finalFee = linkedVeh && linkedVeh.insured ? Math.round((imp.fee || 500) * 0.5) : (imp.fee || 500);
+          return `<div style="background:#7f1d1d; border:1px solid #f87171; border-radius:8px; padding:6px; margin-bottom:6px; font-size:0.72rem;">
+            <strong>🅿️ IMPOUNDED: ${imp.plate}</strong> (${imp.model})<br>Hold: ${imp.hold} • Fee: <strong>$${finalFee}</strong> ${linkedVeh && linkedVeh.insured ? '(🛡️ 50% Insured Discount)' : ''}<br>
+            <div style="display:flex; gap:4px; margin-top:4px;">
+              ${imp.hold === 'None' ? `<button class="btn-success" style="padding:2px 6px; font-size:0.68rem;" onclick="payImpoundPhone('${imp.id}',${finalFee})">Pay $${finalFee}</button>` : ''}
+              <button class="btn-danger" style="padding:2px 6px; font-size:0.68rem;" onclick="breakoutImpound('${imp.id}')">🔓 Break Out</button>
+            </div>
+          </div>`;
+        }).join('')}
+        <div style="font-size:0.72rem; font-weight:800; color:#93c5fd; margin:4px 0;">🏎️ My Vehicles (${myVehs.length}/10)</div>
+        ${myVehs.map(v => `<div style="background:rgba(15,23,42,0.85); border:1px solid #334155; border-radius:8px; padding:6px; margin-bottom:5px; font-size:0.72rem;">
+          <div style="display:flex; justify-content:space-between;"><strong>${v.model}</strong><span class="tag">${v.idNum}</span></div>
+          <div style="margin:3px 0;">${v.insured ? '🛡️ <span style="color:#4ade80;">Insured</span>' : '⚠️ <span style="color:#f87171;">Uninsured</span>'} ${v.stolen ? '• 🚨 <strong style="color:#ef4444;">STOLEN</strong>' : ''}</div>
+          <div style="display:flex; gap:4px; flex-wrap:wrap;">
+            <button class="${v.insured ? 'btn-ghost' : 'btn-success'}" style="padding:2px 6px; font-size:0.66rem;" onclick="toggleVehInsurance('${v.idNum.replace(/'/g,"\\'")}')">${v.insured ? 'Cancel Ins.' : '🛡️ Insure ($150)'}</button>
+            <button class="${v.stolen ? 'btn-primary' : 'btn-danger'}" style="padding:2px 6px; font-size:0.66rem;" onclick="toggleVehStolen('${v.idNum.replace(/'/g,"\\'")}')">${v.stolen ? '✅ Recovered' : '🚨 Report Stolen'}</button>
+            <button class="btn-warn" style="padding:2px 6px; font-size:0.66rem;" onclick="transferAssetPhone('${v.idNum.replace(/'/g,"\\'")}')">🔑 Transfer</button>
+          </div>
+        </div>`).join('') || '<div style="font-size:0.7rem; opacity:0.7;">No registered vehicles.</div>'}
+        <div style="font-size:0.72rem; font-weight:800; color:#fca5a5; margin:6px 0 4px;">🔫 My Firearms (${myGuns.length}/10)</div>
+        ${myGuns.map(g => `<div style="background:rgba(15,23,42,0.85); border:1px solid #334155; border-radius:8px; padding:6px; margin-bottom:5px; font-size:0.72rem; display:flex; justify-content:space-between; align-items:center;">
+          <div><strong>${g.model}</strong><br><small>SN: ${g.idNum}</small></div>
+          <button class="btn-warn" style="padding:2px 6px; font-size:0.66rem;" onclick="transferAssetPhone('${g.idNum.replace(/'/g,"\\'")}')">🔑 Transfer</button>
+        </div>`).join('') || '<div style="font-size:0.7rem; opacity:0.7;">No registered firearms.</div>'}
+      </div>`;
+    return;
+  }
+
+  if (_phoneApp === 'NEWS') {
+    const warrants = state.bolos.filter(b => b.status.includes('WARRANT') || b.status.includes('ACTIVE'));
+    body.innerHTML = `
+      <div style="font-weight:800; font-size:0.84rem; margin-bottom:4px;">📰 Weazel News & Public Alerts</div>
+      <div style="max-height:335px; overflow-y:auto;">
+        ${(state.publicAlerts || []).map(a => `<div style="background:#7f1d1d; border:1px solid #ef4444; border-radius:8px; padding:6px; margin-bottom:6px; font-size:0.72rem;"><strong>🚨 PUBLIC SAFETY ALERT:</strong> ${a.text}<div style="font-size:0.62rem; opacity:0.8;">${a.by} • ${a.time}</div></div>`).join('')}
+        ${(state.newsStories || []).map(n => `<div style="background:rgba(15,23,42,0.88); border:1px solid #38bdf8; border-radius:8px; padding:7px; margin-bottom:6px; font-size:0.73rem;"><strong>📺 ${n.headline}</strong><div style="margin:3px 0; opacity:0.9;">${n.body}</div><div style="font-size:0.62rem; color:#93c5fd;">By ${n.author} • ${n.time}</div></div>`).join('') || '<div style="font-size:0.72rem; opacity:0.75; margin-bottom:8px;">No breaking Weazel News stories posted yet.</div>'}
+        <div style="font-size:0.74rem; font-weight:800; color:#fca5a5; margin:6px 0 4px;">⚖️ Active Wanted / Warrants (${warrants.length})</div>
+        ${warrants.map(w => `<div style="background:rgba(15,23,42,0.85); border:1px solid #475569; border-radius:8px; padding:6px; margin-bottom:4px; font-size:0.7rem;"><strong>${w.subject}</strong> — ${w.charges}<br><small>${w.status}</small></div>`).join('') || '<div style="font-size:0.7rem; opacity:0.7;">No active public warrants.</div>'}
       </div>`;
     return;
   }
@@ -2934,7 +3265,7 @@ function renderPhoneApp() {
         <div style="font-size:1.35rem; font-weight:800; margin:4px 0;">$${(cit.bank||0).toLocaleString()}</div>
         <div style="font-size:0.74rem; opacity:0.9;">💵 Clean Cash: $${(cit.cash||0).toLocaleString()} • 💼 Unwashed: $${(cit.dirtyCash||0).toLocaleString()}</div>
       </div>
-      ${myInvs.map(inv => `<div style="background:#7c2d12; border:1px solid #f59e0b; border-radius:8px; padding:6px; margin-bottom:6px; font-size:0.75rem;"><strong>📄 Invoice from ${inv.company}:</strong> $${inv.amt} (${inv.desc})<br><button class="btn-success" style="padding:2px 8px; margin-top:4px;" onclick="payPhoneInvoice('${inv.id}')">Pay $${inv.amt}</button></div>`).join('')}
+      ${myInvs.map(inv => `<div style="background:#7c2d12; border:1px solid #f59e0b; border-radius:8px; padding:6px; margin-bottom:6px; font-size:0.75rem;"><strong>📄 ${inv.type === 'MEDICAL' ? '🏥 Hospital Bill' : 'Invoice'} from ${inv.company}:</strong> $${inv.amt} (${inv.desc})<br><button class="btn-success" style="padding:2px 8px; margin-top:4px;" onclick="payPhoneInvoice('${inv.id}')">Pay $${inv.amt}</button></div>`).join('')}
       <div class="grid-2" style="gap:6px; margin-bottom:6px;">
         <button class="btn-primary" style="font-size:0.72rem; padding:5px;" onclick="bankCashMove('DEP')">💵 Deposit All Cash</button>
         <button class="btn-ghost" style="font-size:0.72rem; padding:5px;" onclick="bankCashMove('WD')">🏧 Withdraw $250</button>
@@ -2946,7 +3277,7 @@ function renderPhoneApp() {
         <select id="buckmeTo" style="padding:4px; font-size:0.74rem; margin-bottom:4px;">${state.citizens.filter(c => c.name !== cit.name).map(c => `<option value="${c.name}">${c.name}</option>`).join('')}</select>
         <div style="display:flex; gap:4px;"><input id="buckmeAmt" type="number" placeholder="$ Amount" style="padding:4px; font-size:0.74rem;"><button class="btn-success" style="padding:4px 8px; font-size:0.74rem;" onclick="sendBuckMe()">Send</button></div>
       </div>
-      <div style="font-size:0.7rem; opacity:0.85; max-height:110px; overflow-y:auto;">${txs.map(t => `<div style="border-bottom:1px solid rgba(255,255,255,0.1); padding:2px 0;">${t.amt >= 0 ? '🟢 +' : '🔴 '}$${Math.abs(t.amt)} — ${t.desc}</div>`).join('') || 'No recent transactions.'}</div>`;
+      <div style="font-size:0.7rem; opacity:0.85; max-height:95px; overflow-y:auto;">${txs.map(t => `<div style="border-bottom:1px solid rgba(255,255,255,0.1); padding:2px 0;">${t.amt >= 0 ? '🟢 +' : '🔴 '}$${Math.abs(t.amt)} — ${t.desc}</div>`).join('') || 'No recent transactions.'}</div>`;
     return;
   }
 
@@ -2959,7 +3290,7 @@ function renderPhoneApp() {
       <select id="imsgPartnerSel" style="padding:5px; font-size:0.75rem; margin-bottom:6px;" onchange="_phoneChatPartner=this.value; renderPhoneApp();">
         ${others.map(c => `<option value="${c.name}" ${c.name === _phoneChatPartner ? 'selected' : ''}>To: ${c.name}</option>`).join('')}
       </select>
-      <div style="background:rgba(15,23,42,0.8); border-radius:12px; padding:8px; height:240px; overflow-y:auto; margin-bottom:6px;">
+      <div style="background:rgba(15,23,42,0.8); border-radius:12px; padding:8px; height:225px; overflow-y:auto; margin-bottom:6px;">
         ${thread.map(m => `<div class="${m.from === cit.name ? 'imsg-bubble-me' : 'imsg-bubble-them'}"><strong>${m.from}:</strong> ${m.text}<div style="font-size:0.62rem; opacity:0.7; text-align:right;">${m.time}</div></div>`).join('') || '<div style="font-size:0.75rem; opacity:0.7; text-align:center; margin-top:40px;">No messages with this contact yet.</div>'}
       </div>
       <div style="display:flex; gap:4px;"><input id="imsgTextInput" placeholder="iMessage..." style="padding:6px; font-size:0.76rem;"><button class="btn-primary" style="padding:6px 10px;" onclick="sendPhoneText()">↑</button></div>`;
@@ -2972,10 +3303,9 @@ function renderPhoneApp() {
     const sorted = [...allB].sort((a, b) => (staffedNames.has(b.name) ? 1 : 0) - (staffedNames.has(a.name) ? 1 : 0));
     body.innerHTML = `
       <div style="font-weight:800; font-size:0.84rem; margin-bottom:4px;">🚕 Leonida Services & Businesses</div>
-      <div style="font-size:0.7rem; opacity:0.8; margin-bottom:6px;">Companies with clocked-in workers are active; unstaffed jobs auto-gray out.</div>
       <input id="svcPostalInput" placeholder="Your Postal / Location (e.g. Postal 210)" style="padding:5px; font-size:0.75rem; margin-bottom:4px;">
       <input id="svcNoteInput" placeholder="What do you need? (e.g. Ride to VCIA)" style="padding:5px; font-size:0.75rem; margin-bottom:6px;">
-      <div style="max-height:285px; overflow-y:auto;">
+      <div style="max-height:265px; overflow-y:auto;">
         ${sorted.map(b => {
           const onDutyCount = state.units.filter(u => u.role === 'JOB' && u.dept === b.name).length;
           return `<div style="background:rgba(15,23,42,0.85); border:1px solid ${onDutyCount ? '#10b981' : '#334155'}; border-radius:10px; padding:7px; margin-bottom:5px; opacity:${onDutyCount ? '1' : '0.5'};">
@@ -3017,30 +3347,47 @@ function renderPhoneApp() {
 
   if (_phoneApp === 'WASH') {
     body.innerHTML = `
-      <div style="font-weight:800; font-size:0.84rem; margin-bottom:6px;">💰 Street Cash & Check-Cashing</div>
-      <div style="background:rgba(15,23,42,0.85); padding:8px; border-radius:10px; margin-bottom:8px; font-size:0.75rem;">
-        <div>💵 Clean Cash: <strong>$${(cit.cash||0).toLocaleString()}</strong></div>
-        <div>💼 Unwashed / Robbery Cash: <strong>$${(cit.dirtyCash||0).toLocaleString()}</strong></div>
+      <div style="font-weight:800; font-size:0.84rem; margin-bottom:6px;">💰 Street Cash, Laundering & Fake IDs</div>
+      <div style="background:rgba(15,23,42,0.85); padding:7px; border-radius:10px; margin-bottom:6px; font-size:0.74rem;">
+        <div>💵 Clean Cash: <strong>$${(cit.cash||0).toLocaleString()}</strong> • 💼 Unwashed: <strong>$${(cit.dirtyCash||0).toLocaleString()}</strong></div>
       </div>
-      <div style="background:rgba(15,23,42,0.85); padding:8px; border-radius:10px; margin-bottom:8px;">
-        <strong style="font-size:0.75rem;">🎭 Log Robbery / Street Take</strong>
-        <input id="robAmtInput" type="number" value="1200" style="padding:5px; font-size:0.74rem; margin:4px 0;">
-        <button class="btn-danger" style="width:100%; padding:5px; font-size:0.74rem;" onclick="logDirtyCash()">Add Unwashed Cash to Wallet</button>
+      <div style="background:rgba(15,23,42,0.85); padding:7px; border-radius:10px; margin-bottom:6px;">
+        <strong style="font-size:0.74rem;">🎭 Log Robbery / Street Take</strong>
+        <div style="display:flex; gap:4px; margin-top:4px;"><input id="robAmtInput" type="number" value="1200" style="padding:4px; font-size:0.74rem;"><button class="btn-danger" style="padding:4px 8px; font-size:0.72rem;" onclick="logDirtyCash()">+ Unwashed</button></div>
       </div>
-      <div style="background:rgba(15,23,42,0.85); padding:8px; border-radius:10px;">
-        <strong style="font-size:0.75rem;">🏦 Laundering / Check-Cashing (80% Clean Payout)</strong>
-        <button class="btn-success" style="width:100%; padding:5px; font-size:0.74rem; margin-top:6px;" onclick="launderDirtyCash()">Convert All Unwashed Cash to Bank</button>
+      <div style="background:rgba(15,23,42,0.85); padding:7px; border-radius:10px; margin-bottom:6px;">
+        <strong style="font-size:0.74rem;">🏦 Check-Cashing / Laundering (80% Payout)</strong>
+        <button class="btn-success" style="width:100%; padding:4px; font-size:0.72rem; margin-top:4px;" onclick="launderDirtyCash()">Convert All Unwashed Cash to Bank</button>
+      </div>
+      <div style="background:rgba(15,23,42,0.85); padding:7px; border-radius:10px;">
+        <strong style="font-size:0.74rem;">🕶️ Forged Leonida ID ($1,500 Unwashed Cash)</strong>
+        <input id="fakeIdNameInput" placeholder="Alias Name (e.g. Carlos Mendez)" style="padding:4px; font-size:0.72rem; margin:4px 0;">
+        <button class="btn-warn" style="width:100%; padding:4px; font-size:0.72rem;" onclick="buyFakeIdPhone()">Buy Forged Driver License</button>
       </div>`;
     return;
   }
 
   if (_phoneApp === 'DIAL') {
+    const myVehs = state.assets.filter(a => a.ownerName.toLowerCase() === cit.name.toLowerCase() && !a.type.includes('Firearm'));
     body.innerHTML = `
-      <div style="font-weight:800; font-size:0.85rem; margin-bottom:8px;">🚨 Emergency & Roadside Quick-Dial</div>
-      <button class="btn-danger" style="width:100%; padding:12px; margin-bottom:8px;" onclick="closePhoneModal(); document.getElementById('civ911Loc').focus();">📞 Dial 911 (Police / Fire / EMS)</button>
-      <button class="btn-warn" style="width:100%; padding:12px;" onclick="closePhoneModal(); openTowRequestModal();">🚛 Request Roadside Tow</button>`;
+      <div style="font-weight:800; font-size:0.84rem; margin-bottom:6px;">🚨 911 Emergency & Roadside Tow</div>
+      <div style="background:rgba(127,29,29,0.55); border:1px solid #ef4444; padding:7px; border-radius:10px; margin-bottom:8px;">
+        <strong style="font-size:0.75rem;">📞 Call 911 (Police / Fire / EMS)</strong>
+        <input id="phone911Loc" placeholder="Location / Postal (e.g. Postal 118)" style="padding:4px; font-size:0.73rem; margin:4px 0;">
+        <input id="phone911Desc" placeholder="Emergency details..." style="padding:4px; font-size:0.73rem; margin-bottom:5px;">
+        <button class="btn-danger" style="width:100%; padding:5px; font-size:0.73rem;" onclick="submitPhone911()">🚨 Transmit 911 Call</button>
+      </div>
+      <div style="background:rgba(120,53,15,0.55); border:1px solid #f59e0b; padding:7px; border-radius:10px;">
+        <strong style="font-size:0.75rem;">🚛 Request Roadside Tow</strong>
+        <select id="phoneTowPlate" style="padding:4px; font-size:0.73rem; margin:4px 0;">
+          ${myVehs.map(v => `<option value="${v.idNum}|${v.model}">${v.idNum} — ${v.model}</option>`).join('') || '<option value="UNKNOWN|Disabled Vehicle">Unregistered / Disabled Vehicle</option>'}
+        </select>
+        <input id="phoneTowLoc" placeholder="Location / Postal (e.g. Ocean Dr)" style="padding:4px; font-size:0.73rem; margin-bottom:5px;">
+        <button class="btn-warn" style="width:100%; padding:5px; font-size:0.73rem;" onclick="submitPhoneTow()">🚛 Dispatch Tow Truck</button>
+      </div>`;
   }
 }
+
 async function bankCashMove(dir) {
   const cit = getActivePhoneCit();
   if (!cit) return;
@@ -3182,54 +3529,212 @@ async function logDirtyCash() {
   renderPhoneApp();
   showToast(`💼 Added $${amt.toLocaleString()} unwashed cash to wallet`);
 }
-
 async function launderDirtyCash() {
   const cit = getActivePhoneCit();
   if (!cit || (cit.dirtyCash || 0) <= 0) return alert('No unwashed cash to exchange.');
-  const clean = Math.floor(cit.dirtyCash * 0.8);
+  const gross = cit.dirtyCash;
+  const clean = Math.round(gross * 0.8);
   cit.dirtyCash = 0;
   cit.bank = (cit.bank || 0) + clean;
-  addBankTx(cit.name, 'Check-Cashing / Exchange Deposit', clean);
+  addBankTx(cit.name, `Check-Cashing Payout (80% of $${gross})`, clean);
+  logAudit(`Check-Cashing / Laundering: **${cit.name}** converted $${gross} unwashed -> **$${clean}** clean`);
   await saveState();
   renderPhoneApp();
-  showToast(`💵 Exchanged unwashed cash — $${clean.toLocaleString()} deposited to Fleeca!`);
+  showToast(`🏦 $${clean.toLocaleString()} deposited to Fleeca Bank!`);
 }
 
-async function toggleRpSessionPay() {
-  ensureEconState();
-  state.rpSessionActive = !state.rpSessionActive;
-  logAudit(`${currentUser.gamertag} turned RP Session Payroll ${state.rpSessionActive ? 'ON (ACTIVE)' : 'OFF (LOCKED)'}`);
+function toggleUseFakeId() {
+  const cit = getActivePhoneCit();
+  if (!cit || !cit.fakeIdName) return;
+  cit._useFakeId = !cit._useFakeId;
+  renderPhoneApp();
+}
+
+async function buyFakeIdPhone() {
+  const cit = getActivePhoneCit();
+  const alias = document.getElementById('fakeIdNameInput')?.value.trim();
+  if (!cit || !alias) return alert('Enter an alias name for your forged ID.');
+  if ((cit.dirtyCash || 0) < 1500) return alert('Requires $1,500 in Unwashed Street Cash.');
+  cit.dirtyCash -= 1500;
+  cit.fakeIdName = alias;
+  cit.fakeIdDob = '07/05/1994';
+  cit._useFakeId = true;
+  logAudit(`Black Market Fake ID Purchased: **${cit.name}** -> Alias **${alias}** ($1,500 dirty cash)`);
   await saveState();
-  showToast(state.rpSessionActive ? '🟢 RP Session Payroll ACTIVE (2-min GTA hourly pay ON)' : '🔴 RP Session Payroll LOCKED');
+  renderPhoneApp();
+  showToast(`🕶️ Forged Leonida ID acquired for "${alias}"!`);
+}
+
+async function presentIdToOfficer() {
+  const cit = getActivePhoneCit();
+  const target = document.getElementById('showIdTargetUnit')?.value || 'ALL_LEO';
+  if (!cit) return;
+  const useFake = !!cit.fakeIdName && !!cit._useFakeId;
+  const dispName = useFake ? cit.fakeIdName : cit.name;
+  const dispDob = useFake ? (cit.fakeIdDob || '07/05/1994') : (cit.dob || 'N/A');
+  state.presentedId = {
+    id: 'PID-' + Date.now().toString().slice(-4),
+    targetUnit: target,
+    realName: cit.name,
+    name: dispName,
+    dln: makeFlDlNum(dispName),
+    dob: dispDob,
+    dl: useFake ? 'Valid' : (cit.dl || 'Valid'),
+    cwl: useFake ? 'None' : (cit.cwl || 'None'),
+    photo: cit.photo || '',
+    isFake: useFake,
+    time: new Date().toLocaleTimeString()
+  };
+  logAudit(`Presented Leonida ID to **${target}**: **${dispName}**${useFake ? ` (FORGED — Real: ${cit.name})` : ''}`);
+  await saveState();
+  showToast(`🪪 Presented ID (${dispName}) to ${target === 'ALL_LEO' ? 'On-Duty LEO' : target}!`);
+}
+
+async function toggleVehInsurance(plate) {
+  const cit = getActivePhoneCit();
+  const v = state.assets.find(a => a.idNum.toLowerCase() === plate.toLowerCase());
+  if (!cit || !v) return;
+  if (!v.insured) {
+    if ((cit.bank || 0) < 150) return alert('Insufficient Fleeca Checking balance ($150 required).');
+    cit.bank -= 150;
+    v.insured = true;
+    addBankTx(cit.name, `Leonida Auto Insurance Activated (${v.idNum})`, -150);
+    showToast(`🛡️ Insured ${v.idNum} for $150!`);
+  } else {
+    v.insured = false;
+    showToast(`❌ Cancelled insurance on ${v.idNum}`);
+  }
+  await saveState();
+  renderPhoneApp();
+}
+
+async function toggleVehStolen(plate) {
+  const cit = getActivePhoneCit();
+  const v = state.assets.find(a => a.idNum.toLowerCase() === plate.toLowerCase());
+  if (!cit || !v) return;
+  v.stolen = !v.stolen;
+  logAudit(`${v.stolen ? '🚨 Reported Vehicle STOLEN' : '✅ Marked Stolen Vehicle RECOVERED'}: **${v.idNum}** (${v.model}) by **${cit.name}**`);
+  await saveState();
+  renderPhoneApp();
+  showToast(v.stolen ? `🚨 ${v.idNum} flagged STOLEN in NCIC!` : `✅ ${v.idNum} cleared from Stolen list.`);
+}
+
+async function transferAssetPhone(idNum) {
+  const cit = getActivePhoneCit();
+  const asset = state.assets.find(a => a.idNum.toLowerCase() === idNum.toLowerCase());
+  if (!cit || !asset) return;
+  const newOwnerName = prompt(`Enter exact character name to transfer "${asset.model} (${asset.idNum})" to:`);
+  if (!newOwnerName) return;
+  const target = state.citizens.find(c => c.name.toLowerCase() === newOwnerName.trim().toLowerCase());
+  if (!target) return alert(`No registered character found named "${newOwnerName}".`);
+  if (target.name === cit.name) return alert('You already own this asset.');
+  const targetCount = state.assets.filter(a => a.ownerName === target.name && (asset.type.includes('Firearm') ? a.type.includes('Firearm') : !a.type.includes('Firearm'))).length;
+  if (targetCount >= 10) return alert(`${target.name} already has the maximum 10 assets in this category.`);
+  asset.ownerName = target.name;
+  asset.stolen = false;
+  logAudit(`Asset Title Transfer: **${asset.model} (${asset.idNum})** transferred from **${cit.name}** -> **${target.name}**`);
+  await saveState();
+  renderPhoneApp();
+  showToast(`🔑 Transferred ${asset.idNum} to ${target.name}!`);
+}
+
+async function payImpoundPhone(impId, fee) {
+  const cit = getActivePhoneCit();
+  const idx = state.impounds.findIndex(i => i.id === impId);
+  if (!cit || idx === -1) return;
+  if ((cit.bank || 0) < fee) return alert(`Insufficient Fleeca Checking balance ($${fee} required).`);
+  const imp = state.impounds[idx];
+  cit.bank -= fee;
+  addBankTx(cit.name, `State Impound Release (${imp.plate})`, -fee);
+  state.impounds.splice(idx, 1);
+  logAudit(`Impound Released via Phone: **${imp.plate}** by **${cit.name}** ($${fee})`);
+  await saveState();
+  renderPhoneApp();
+  showToast(`🚗 Released ${imp.plate} from State Impound for $${fee}!`);
+}
+
+async function submitPhone911() {
+  const cit = getActivePhoneCit();
+  const loc = document.getElementById('phone911Loc')?.value.trim();
+  const desc = document.getElementById('phone911Desc')?.value.trim();
+  if (!cit || !loc || !desc) return alert('Enter both a Location/Postal and Emergency details.');
+  const callId = '911-' + Math.floor(1000 + Math.random() * 9000);
+  state.calls.unshift({ id: callId, type: '911 Emergency', loc, desc: `[Caller: ${cit.name}] ${desc}`, priority: 'HIGH', units: [], time: new Date().toLocaleTimeString() });
+  logAudit(`911 Call via Phone (**${callId}**): **${cit.name}** @ **${loc}** — ${desc}`);
+  await saveState();
+  document.getElementById('phone911Loc').value = '';
+  document.getElementById('phone911Desc').value = '';
+  showToast(`🚨 911 Call #${callId} transmitted to Dispatch!`);
+}
+
+async function submitPhoneTow() {
+  const cit = getActivePhoneCit();
+  const raw = document.getElementById('phoneTowPlate')?.value || 'UNKNOWN|Disabled Vehicle';
+  const [plate, model] = raw.split('|');
+  const loc = document.getElementById('phoneTowLoc')?.value.trim();
+  if (!cit || !loc) return alert('Enter your current Location/Postal for the tow truck.');
+  const callId = 'TOW-' + Math.floor(1000 + Math.random() * 9000);
+  state.calls.unshift({ id: callId, type: 'Roadside Tow Request', loc, desc: `[Owner: ${cit.name}] ${model} (${plate}) — Roadside Assistance`, priority: 'NORMAL', units: [], time: new Date().toLocaleTimeString() });
+  logAudit(`Roadside Tow Requested via Phone (**${callId}**): **${cit.name}** • ${plate} @ **${loc}**`);
+  await saveState();
+  document.getElementById('phoneTowLoc').value = '';
+  showToast(`🚛 Tow Request #${callId} sent to Rotation Tow!`);
+}
+function toggleBusAppMode() {
+  const mode = document.getElementById('busAppMode')?.value || 'CLAIM';
+  document.getElementById('busClaimFields')?.classList.toggle('hidden', mode !== 'CLAIM');
+  document.getElementById('busCustomFields')?.classList.toggle('hidden', mode !== 'CUSTOM');
 }
 
 async function submitBusinessApp() {
   ensureEconState();
   const owner = document.getElementById('busOwnerSelect').value;
-  const name = document.getElementById('busNameInput').value.trim();
-  const sector = document.getElementById('busSectorSelect').value;
-  const pay = Math.min(75, Math.max(15, parseInt(document.getElementById('busPayInput').value || '25', 10)));
+  const mode = document.getElementById('busAppMode')?.value || 'CUSTOM';
   const loc = document.getElementById('busLocInput').value.trim();
-  if (!owner || !name) return alert('Select an Owner Character and enter a Business Name.');
-  if (getAllBusinesses().some(b => b.name.toLowerCase() === name.toLowerCase())) return alert('A business with that name already exists.');
+  if (!owner) return alert('Select an owner character first.');
+  let name = '', sector = '', pay = 25, isClaim = false;
+  if (mode === 'CLAIM') {
+    name = document.getElementById('busClaimSelect').value;
+    const existing = getAllBusinesses().find(b => b.name === name);
+    if (!existing) return alert('Select an available Leonida business.');
+    if (existing.owner) return alert(`${name} is already owned by ${existing.owner}.`);
+    sector = existing.sector;
+    pay = existing.pay;
+    isClaim = true;
+  } else {
+    name = document.getElementById('busNameInput').value.trim();
+    sector = document.getElementById('busSectorSelect').value;
+    pay = Math.min(75, Math.max(15, parseInt(document.getElementById('busPayInput').value, 10) || 25));
+    if (!name) return alert('Enter a business name.');
+    if (getAllBusinesses().some(b => b.name.toLowerCase() === name.toLowerCase())) return alert('A business with that name already exists.');
+  }
   const isMob = ['Cash Delivery & Armored Transport', 'Private Security', 'Taxi, Rideshare & Public Transit', 'Delivery, Freight & Logistics', 'Utilities, Sanitation & Trade Services', 'Automotive, Towing & Marine'].includes(sector);
-   const isHoldup = ['Cash Delivery & Armored Transport', 'Private Security', 'Taxi, Rideshare & Public Transit', 'Banking & Financial Institutions', 'Gun Stores & Pawn Shops', 'Gas Stations & Convenience Stores'].includes(sector);
-state.pendingBusinesses.unshift({ id: 'BUS-' + Math.floor(100 + Math.random() * 900), owner, name, sector, pay, loc: loc || 'Leonida', mode: isMob ? 'MOB' : 'STAT', holdup: isHoldup });
-  ['busNameInput', 'busLocInput'].forEach(x => document.getElementById(x).value = '');
+  const isHoldup = ['Cash Delivery & Armored Transport', 'Private Security', 'Taxi, Rideshare & Public Transit', 'Banking & Financial Institutions', 'Gun Stores & Pawn Shops', 'Gas Stations & Convenience Stores'].includes(sector);
+  state.pendingBusinesses.push({ id: 'BUS-' + Date.now().toString().slice(-4), owner, name, sector, pay, loc, mode: isMob ? 'MOB' : 'STAT', holdup: isHoldup, isClaim });
+  if (document.getElementById('busNameInput')) document.getElementById('busNameInput').value = '';
+  document.getElementById('busLocInput').value = '';
+  logAudit(`Submitted Form BUS-101 (${isClaim ? 'Claim Existing' : 'New Custom'}): **${name}** by **${owner}**`);
   await saveState();
-  showToast('💼 Form BUS-101 submitted for Staff approval!');
+  showToast('✍️ Form BUS-101 submitted for Staff approval!');
 }
 
 async function approveBusiness(id) {
   ensureEconState();
-  const idx = state.pendingBusinesses.findIndex(x => x.id === id);
+  const idx = state.pendingBusinesses.findIndex(p => p.id === id);
   if (idx === -1) return;
   const app = state.pendingBusinesses.splice(idx, 1)[0];
-  state.customBusinesses.push(app);
-  logAudit(`${currentUser.gamertag} approved Custom Business: ${app.name} (Owner: ${app.owner})`);
+  if (app.isClaim || LEONIDA_BUSINESSES.some(b => b.name === app.name)) {
+    state.businessOwners[app.name] = app.owner;
+  } else {
+    state.customBusinesses.push({ name: app.name, sector: app.sector, pay: app.pay, loc: app.loc, mode: app.mode, holdup: app.holdup, owner: app.owner });
+    state.businessOwners[app.name] = app.owner;
+  }
+  if (typeof state.treasuries[app.name] !== 'number') state.treasuries[app.name] = 0;
+  logAudit(`Approved Form BUS-101: **${app.name}** -> Owner: **${app.owner}**`);
   await saveState();
-  showToast(`✅ Approved Business: ${app.name}`);
+  showToast(`✅ Approved ${app.name} for ${app.owner}!`);
 }
+
 
 async function denyBusiness(id) {
   ensureEconState();
@@ -3474,6 +3979,13 @@ function renderAll() {
   const cOpts = myCharsForPhone.length ? myCharsForPhone.map(c => `<option value="${c.name}">${c.name}</option>`).join('') : '<option value="">Create a character first</option>';
   if (jobCharSel) jobCharSel.innerHTML = cOpts;
   if (busOwnerSel) busOwnerSel.innerHTML = cOpts;
+    const claimSel = document.getElementById('busClaimSelect');
+  if (claimSel) {
+    const prevClaim = claimSel.value;
+    claimSel.innerHTML = getAllBusinesses().map(b => `<option value="${b.name}" ${b.owner ? 'disabled' : ''}>${b.name} (${b.sector}) — ${b.owner ? '🔒 Owned by ' + b.owner : '✅ Available'}</option>`).join('');
+    if (prevClaim) claimSel.value = prevClaim;
+  }
+
   const jobCompSel = document.getElementById('jobCompanySelect');
   if (jobCompSel) {
     const prevComp = jobCompSel.value;
@@ -3486,10 +3998,26 @@ function renderAll() {
     rpBtn.className = state.rpSessionActive ? 'btn-success' : 'btn-danger';
     rpBtn.textContent = state.rpSessionActive ? '🟢 RP Session ACTIVE (Paychecks ON)' : '🔴 RP Session OFFLINE (Paychecks Locked)';
   }
+  const giftSel = document.getElementById('opsGiftTarget');
+  if (giftSel) {
+    const prevGift = giftSel.value;
+    giftSel.innerHTML = `<option value="__ALL__">🌟 ALL REGISTERED CHARACTERS (${state.citizens.length})</option>` + state.citizens.map(c => `<option value="${c.name}">${c.name} (${c.ownerName})</option>`).join('');
+    if (prevGift) giftSel.value = prevGift;
+  }
+  const aHook = document.getElementById('opsAuditWebhook');
+  if (aHook && document.activeElement !== aHook) aHook.value = state.auditWebhook || '';
+  const sHook = document.getElementById('opsSessionWebhook');
+  if (sHook && document.activeElement !== sHook) sHook.value = state.sessionWebhook || '';
   const pendBusTbl = document.getElementById('pendingBusTable');
   if (pendBusTbl) {
     pendBusTbl.innerHTML = (state.pendingBusinesses || []).map(p => `<tr><td><strong>${p.name}</strong></td><td>${p.owner}</td><td>${p.sector} ($${p.pay}/hr)</td><td><button class="btn-success" style="padding:3px 7px;" onclick="approveBusiness('${p.id}')">Approve</button> <button class="btn-danger" style="padding:3px 7px;" onclick="denyBusiness('${p.id}')">Deny</button></td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted);">No pending custom business applications.</td></tr>';
   }
+  const activeOwnTbl = document.getElementById('activeBusOwnersTable');
+  if (activeOwnTbl) {
+    const ownedList = getAllBusinesses().filter(b => b.owner);
+    activeOwnTbl.innerHTML = ownedList.map(b => `<tr><td><strong>${b.name}</strong></td><td>${b.owner}</td><td>${b.sector} ($${b.pay}/hr)</td><td><button class="btn-warn" style="padding:3px 7px;" onclick="revokeBusinessOwner('${b.name.replace(/'/g,"\\'")}')">Remove Owner</button>${(state.customBusinesses||[]).some(x=>x.name===b.name) ? ` <button class="btn-danger" style="padding:3px 7px;" onclick="deleteCustomBusiness('${b.name.replace(/'/g,"\\'")}')">Delete</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted);">No businesses currently have assigned owners.</td></tr>';
+  }
+
   if (currentSession && currentSession.role === 'JOB') {
     const cfg = getBusConfig(currentSession.dept);
     document.getElementById('sig100Btn')?.classList.add('hidden');
