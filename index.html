@@ -407,19 +407,17 @@
       <button class="btn-warn tow-only hidden" onclick="setUnitStatus('10-97 En Route to Hook')">10-97 Hook</button>
       <button class="btn-warn tow-only hidden" onclick="setUnitStatus('10-23 Winching / Recovery')">10-23 Winch</button>
       <button class="btn-primary tow-only hidden" onclick="setUnitStatus('In Tow to Lot')">In Tow</button>
-            <button class="btn-success job-stat-only hidden" onclick="setUnitStatus('🟢 Open / Available')">🟢 Open / Avail</button>
+      <button class="btn-success job-stat-only hidden" onclick="setUnitStatus('🟢 Open / Available')">🟢 Open / Avail</button>
       <button class="btn-warn job-mob-only hidden" onclick="setUnitStatus('En Route to Job / Fare')">En Route</button>
       <button class="btn-primary job-mob-only hidden" onclick="setUnitStatus('On Site / Fare Active')">On Site / Fare</button>
       <button class="btn-warn job-stat-only hidden" onclick="setUnitStatus('🟡 Busy / At Counter')">🟡 Busy</button>
       <button class="btn-ghost job-stat-only hidden" onclick="setUnitStatus('🔴 Closed / Break')">🔴 Break</button>
       <button id="jobHoldupBtn" class="btn-danger hidden" style="background:#991b1b;" onclick="triggerJobHoldup()">🆘 HOLD-UP ALARM</button>
-
       <button id="mdtReqTowBtn" class="btn-warn" onclick="openTowRequestModal()">🚛 Request Tow</button>
-
+      <button id="mdtReqBackupBtn" class="btn-danger field-only" onclick="openBackupModal()">🚨 Request Backup</button>
       <button class="btn-ghost" onclick="goOffDuty()">10-7 Off Duty</button>
     </div>
   </div>
-
   <div class="tabs" id="mdtTabs">
     <button class="tab-btn active" onclick="showTab('tabCalls', this)">Active & 911 Calls</button>
     <button class="tab-btn" onclick="showTab('tabArchive', this)">📁 Call Archive</button>
@@ -428,7 +426,8 @@
     <button class="tab-btn leo-only" onclick="showTab('tabPenal', this)">Florida Penal Code</button>
     <button class="tab-btn leo-only" onclick="showTab('tabArrest', this)">Arrest / Citation</button>
     <button class="tab-btn leo-only" onclick="showTab('tabBolos', this)">Warrants & BOLOs</button>
-<button class="tab-btn" onclick="showTab('tabImpound', this)">Impound Lot</button>
+    <button class="tab-btn leo-only" onclick="showTab('tabCaseFiles', this)">🗂️ Case Files (LE-201)</button>
+    <button class="tab-btn" onclick="showTab('tabImpound', this)">Impound Lot</button>
     <button class="tab-btn fire-only" onclick="showTab('tabFireReport', this)">EMS Run / ePCR</button>
     <button class="tab-btn" onclick="showTab('tabSubdiv', this)">Subdivisions</button>
     <button class="tab-btn" onclick="showTab('tabCodes', this)">10-Codes</button>
@@ -453,18 +452,17 @@
       </div>
     </div>
     <div class="grid-3">
-      <div id="dispatchCreateCard" class="card hidden">
-        <h3>🎧 Dispatch Call Creator</h3>
-        <label>Call Type</label><input id="callTitle" placeholder="e.g. Armed Robbery / MVC">
-        <label>Location / Postal</label><input id="callLoc" placeholder="e.g. Postal 304 / Ocean Dr">
-        <label>Priority</label><select id="callPriority"><option>Priority 1 (Emergency)</option><option>Priority 2 (Urgent)</option><option>Priority 3 (Routine)</option></select>
-        <label>Assign Units</label><div id="callAssignCheckboxes" class="perm-checks" style="margin-bottom:6px; background:#0f172a; padding:6px; border-radius:6px; border:1px solid var(--border);"><small style="color:var(--muted);">No units on duty.</small></div>
-
-        <label>Notes</label><textarea id="callDesc" rows="2"></textarea>
-        <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="createCall()">Dispatch Call</button>
+      <div id="presentedIdBanner" class="card hidden" style="border:1.5px solid #38bdf8; background:#0f172a; margin-bottom:10px;"></div>
+      <div id="dispatchCreateCard" class="card hidden" style="padding:10px 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong style="font-size:0.9rem;">🎧 Dispatch & Command Quick Actions</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-primary" onclick="openDispatchModal()">➕ New 911 / CAD Call</button>
+            <button class="btn-warn" onclick="openDispatchModal()">🚨 Broadcast Public Safety Alert</button>
+          </div>
+        </div>
       </div>
 <div class="card field-only">
-
         <h3>🚔 Self-Initiated Call (Solo)</h3>
         <label>Activity Type</label>
         <select id="selfCallType">
@@ -489,8 +487,6 @@
       </div>
     </div>
   </div>
-
-
   <div id="tabArchive" class="mdt-tab hidden">
     <div class="card">
       <h3>📁 Unified Call Archive (Last 50 Calls — All Departments)</h3>
@@ -498,7 +494,6 @@
       <table><thead><tr><th>Call #</th><th>Time</th><th>Dept / Type</th><th>Location</th><th>Units Assigned</th><th>Closed By</th></tr></thead><tbody id="archiveTable"></tbody></table>
     </div>
   </div>
-
   <div id="tabChat" class="mdt-tab hidden">
     <div class="card">
       <h3>💬 Department Radio Chat (<span id="chatDeptTitle">Department</span>)</h3>
@@ -615,7 +610,6 @@
           <div><strong>LEONIDA DEPT. OF MOTOR VEHICLES</strong><br><small>VEHICLE IMPOUND & STORAGE RECEIPT • FORM DMV-402</small></div>
           <span class="paper-stamp">TOW RELEASE</span>
         </div>
-
         <div class="paper-sec">
           <div class="paper-sec-title">SECTION I — VEHICLE & REGISTERED OWNER</div>
           <div class="grid-2">
@@ -634,7 +628,37 @@
       <div class="card"><h3>🅿️ Active Impound Lot</h3><table><thead><tr><th>Plate</th><th>Vehicle</th><th>Hold / Fee</th><th>Officer</th><th>Action</th></tr></thead><tbody id="impoundTable"></tbody></table></div>
     </div>
   </div>
-
+  <div id="tabCaseFiles" class="mdt-tab hidden">
+    <div class="grid-2">
+      <div class="card paper-form">
+        <div class="paper-header">
+          <div><strong>STATE OF LEONIDA — CRIMINAL INVESTIGATIONS BUREAU</strong><br><small>OFFICIAL DETECTIVE & EVIDENCE CASE FILE • FORM LE-201</small></div>
+          <span class="paper-stamp">CASE FILE</span>
+        </div>
+        <div class="paper-sec">
+          <div class="paper-sec-title">SECTION I — CASE IDENTIFICATION & SUSPECTS</div>
+          <div class="grid-2">
+            <div><label>Case Title / Operation Name</label><input id="caseTitleInput" placeholder="e.g. Vice Beach Armory Burglary"></div>
+            <div><label>Case Status</label><select id="caseStatusSelect"><option value="🟢 OPEN / ACTIVE">🟢 OPEN / ACTIVE</option><option value="🟡 PENDING WARRANT">🟡 PENDING WARRANT</option><option value="🔒 CLOSED / PROSECUTED">🔒 CLOSED / PROSECUTED</option></select></div>
+          </div>
+          <label>Primary Suspect(s) & Gang / Organization</label>
+          <input id="caseSuspectsInput" placeholder="e.g. Marcus Vance, Unknown Male #2">
+        </div>
+        <div class="paper-sec">
+          <div class="paper-sec-title">SECTION II — SEIZED EVIDENCE, SERIALS & NARRATIVE</div>
+          <label>Seized Weapons (Serial #s), Dirty Cash & Contraband</label>
+          <input id="caseEvidenceInput" placeholder="e.g. Glock 19 (SN-8841), $4,500 unwashed cash, Black Gauntlet">
+          <label>Investigative Summary & Witness Statements</label>
+          <textarea id="caseNotesInput" rows="3" placeholder="Document crime scene postal, CCTV findings, and probable cause..."></textarea>
+        </div>
+        <button class="btn-primary" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="submitCaseFile()">✍️ FILE OFFICIAL CASE DOSSIER FORM LE-201 (+2 PTS)</button>
+      </div>
+      <div class="card">
+        <h3>🗂️ Active & Archived LEO Case Files (40-File Cap)</h3>
+        <table><thead><tr><th>Case #</th><th>Title & Suspects</th><th>Status</th><th>Lead / Actions</th></tr></thead><tbody id="caseFilesTable"></tbody></table>
+      </div>
+    </div>
+  </div>
   <div id="tabFireReport" class="mdt-tab hidden">
     <div class="grid-2">
                   <div class="card paper-form">
@@ -653,6 +677,13 @@
           <div class="paper-sec-title">SECTION II — CLINICAL ASSESSMENT & INTERVENTIONS</div>
           <label>Chief Complaint / Mechanism of Injury</label><input id="emsInjuries" placeholder="e.g. GSW to left shoulder, MVC blunt trauma">
           <label>Vitals, ALS/BLS Procedures & Medications Administered</label><textarea id="emsTreatment" rows="3" placeholder="Document vitals (BP, HR, SpO2), tourniquet/IV/airway, medications..."></textarea>
+          <label>🏥 Send Hospital / Ambulance Bill to Patient's Fleeca Phone (Optional)</label>
+          <select id="emsBillAmt">
+          <option value="0">$0 — No Charge / Insured / AMA</option>
+          <option value="250">$250 — BLS Field Treatment & Bandaging</option>
+          <option value="650">$650 — ALS Ambulance Transport & Trauma Care</option>
+          <option value="1500">$1,500 — Emergency Surgery / ICU Life-Flight</option>
+          </select>
         </div>
         <button class="btn-danger" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="submitFireReport()">✍️ SIGN & FILE ePCR FORM FR-305 (+2 PTS)</button>
       </div>
@@ -2314,13 +2345,13 @@ function renderLookup(allowVoice = false) {
             <strong style="color:#93c5fd;">🗂️ FCIC / NCIC DOSSIER</strong>
             <button class="btn-danger" style="padding:4px 9px; font-size:0.76rem;" onclick="quickCiteCitizen('${c.name.replace(/'/g,"\\'")}','${c.dob||''}')">📝 Cite / Arrest</button>
           </div>
-
           <div class="of-box" style="margin-bottom:8px;">
             <label style="margin-top:0;">🚗 Registered Vehicles, Vessels & Firearms (${ownedAssets.length})</label>
             ${ownedAssets.length ? ownedAssets.map(a => {
               const imp = state.impounds.find(i => i.plate.toLowerCase() === a.identifier.toLowerCase());
               const vehBolo = state.bolos.find(b => b.subject.toLowerCase().includes(a.identifier.toLowerCase()));
-              return `<div style="padding:5px 0; border-bottom:1px solid var(--border); font-size:0.82rem; display:flex; justify-content:space-between; align-items:center;"><span><strong>${a.type}:</strong> ${a.model} • <span class="tag tag-inf">${a.identifier}</span></span><span>${imp?'<span class="tag tag-felony">IMPOUNDED</span>':''} ${vehBolo?'<span class="tag tag-felony">BOLO</span>':''}</span></div>`;
+              const isVeh = !a.type.includes('Firearm');
+              return `<div style="padding:5px 0; border-bottom:1px solid var(--border); font-size:0.82rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;"><span><strong>${a.type}:</strong> ${a.model} • <span class="tag tag-inf">${a.identifier}</span> ${isVeh ? (a.insured ? '<span class="tag" style="background:#065f46;color:#6ee7b7;">🛡️ INSURED</span>' : '<span class="tag tag-misd">⚠️ UNINSURED</span>') : ''}</span><span>${a.stolen?'<span class="tag tag-felony">🚨 STOLEN</span>':''} ${imp?'<span class="tag tag-felony">IMPOUNDED</span>':''} ${vehBolo?'<span class="tag tag-felony">BOLO</span>':''} ${isVeh ? `<button class="btn-warn" style="padding:1px 6px; font-size:0.7rem;" onclick="quickImpoundFromNcic('${a.identifier.replace(/'/g,"\\'")}','${a.model.replace(/'/g,"\\'")}','${c.name.replace(/'/g,"\\'")}')">🚛 Impound</button>` : ''}</span></div>`;
             }).join('') : '<small style="color:var(--muted);">No registered vehicles or firearms on file.</small>'}
           </div>
           <div class="of-box">
@@ -2481,21 +2512,27 @@ async function releaseImpound(id) {
   await saveState();
   showToast('✅ Vehicle released from impound.');
 }
-
 async function submitFireReport() {
   const patient = document.getElementById('emsPatient').value.trim();
   const injuries = document.getElementById('emsInjuries').value.trim();
   const treatment = document.getElementById('emsTreatment').value.trim();
   const hospital = document.getElementById('emsHospital').value;
+  const billAmt = parseInt(document.getElementById('emsBillAmt')?.value || '0', 10);
   if (!patient || !injuries) return alert('Enter Patient Name and Injuries.');
   const id = 'FR-' + Math.floor(1000 + Math.random() * 9000);
-  state.fireReports.unshift({ id, time: new Date().toLocaleTimeString(), patient, injuries, treatment, hospital, unit: currentSession ? `${currentSession.callsign} (${currentSession.charName})` : currentUser.gamertag });
+  state.fireReports.unshift({ id, time: new Date().toLocaleTimeString(), patient, injuries, treatment, hospital, billAmt, unit: currentSession ? `${currentSession.callsign} (${currentSession.charName})` : currentUser.gamertag });
+  if (state.fireReports.length > 40) state.fireReports.pop();
+  if (billAmt > 0 && state.citizens.some(c => c.name.toLowerCase() === patient.toLowerCase())) {
+    ensureEconState();
+    state.invoices.unshift({ id: 'MED-' + Date.now().toString().slice(-4), type: 'MEDICAL', company: hospital, to: patient, amt: billAmt, desc: `EMS Care (${id}): ${injuries}` });
+  }
   if (currentSession) awardPoints(id, currentSession.actorName, 'FIRE', 'EMS ePCR', 2);
+  logAudit(`Filed EMS ePCR **${id}** for **${patient}** (${hospital}${billAmt > 0 ? ` • Sent $${billAmt} Hospital Bill` : ''})`);
   ['emsPatient','emsInjuries','emsTreatment'].forEach(x => document.getElementById(x).value = '');
+  if (document.getElementById('emsBillAmt')) document.getElementById('emsBillAmt').value = '0';
   await saveState();
-  showToast(`🚑 ePCR ${id} Filed (+2 Pts)`);
+  showToast(billAmt > 0 ? `🚑 ePCR ${id} Filed + $${billAmt} Hospital Bill sent to ${patient}'s phone!` : `🚑 ePCR ${id} Filed (+2 Pts)`);
 }
-
 async function submitSubdivisionRequest() {
   const sub = document.getElementById('subRequestSelect').value;
   const notes = document.getElementById('subRequestNotes').value.trim();
@@ -2842,12 +2879,13 @@ function copySessionRecap() {
 }
 
 async function clearSessionData() {
-  if (!confirm('Wipe all active calls, on-duty units, department chats, and session leaderboard points?')) return;
+  if (!confirm('Wipe all active calls, on-duty units, department chats, texts, invoices, and session leaderboard points? (Signed Warrants, Stolen Vehicles & Impounds will remain active)')) return;
   state.calls = [];
   state.serviceRequests = [];
-state.texts = [];
-state.invoices = [];
-
+  state.texts = [];
+  state.invoices = [];
+  state.publicAlerts = [];
+  state.presentedId = null;
   state.units = [];
   state.sessionLedger = [];
   state.deptChats = { LEO: [], FIRE: [], DISPATCH: [] };
@@ -2856,20 +2894,62 @@ state.invoices = [];
   state.panicAlert = null;
   state.backupAlert = null;
   state.supAlert = '';
-  logAudit(`${currentUser.gamertag} executed Post-RP Session Wipe`);
+  if (state.auditLog) delete state.auditLog;
+  if (Array.isArray(state.impounds) && state.impounds.length > 75) state.impounds = state.impounds.slice(0, 75);
+  logAudit(`Executed Post-RP Session Wipe (Warrants, Stolen Cars & Impounds preserved)`);
   await saveState();
   showToast('🧹 Post-RP Wipe complete!');
 }
+async function submitCaseFile() {
+  const title = document.getElementById('caseTitleInput').value.trim();
+  const status = document.getElementById('caseStatusSelect').value;
+  const suspects = document.getElementById('caseSuspectsInput').value.trim();
+  const evidence = document.getElementById('caseEvidenceInput').value.trim();
+  const notes = document.getElementById('caseNotesInput').value.trim();
+  if (!title || !suspects) return alert('Enter both a Case Title and Primary Suspect(s).');
+  if (!Array.isArray(state.caseFiles)) state.caseFiles = [];
+  const id = 'LE201-' + Math.floor(1000 + Math.random() * 9000);
+  const lead = currentSession ? `${currentSession.callsign} (${currentSession.charName})` : currentUser.gamertag;
+  state.caseFiles.unshift({ id, time: new Date().toLocaleTimeString(), title, status, suspects, evidence, notes, lead });
+  if (state.caseFiles.length > 40) state.caseFiles.pop();
+  if (currentSession) awardPoints(id, currentSession.actorName, 'LEO', 'Case File LE-201', 2);
+  logAudit(`Filed LEO Case File **${id}**: **${title}** (Suspects: ${suspects})`);
+  ['caseTitleInput', 'caseSuspectsInput', 'caseEvidenceInput', 'caseNotesInput'].forEach(x => document.getElementById(x).value = '');
+  await saveState();
+  showToast(`🗂️ Case File ${id} filed (+2 Pts)`);
+}
+
+async function cycleCaseStatus(id) {
+  const cf = (state.caseFiles || []).find(x => x.id === id);
+  if (!cf) return;
+  const order = ['🟢 OPEN / ACTIVE', '🟡 PENDING WARRANT', '🔒 CLOSED / PROSECUTED'];
+  cf.status = order[(order.indexOf(cf.status) + 1) % order.length];
+  await saveState();
+}
+
+async function deleteCaseFile(id) {
+  if (!confirm('Delete this Case File?')) return;
+  state.caseFiles = (state.caseFiles || []).filter(x => x.id !== id);
+  await saveState();
+}
+
 function viewOfficialForm(type, id) {
   let html = '';
   const seal = `<div style="background:#f1f5f9; border:1.5px solid #0f172a; padding:6px 10px; margin-bottom:10px; font-size:0.75rem; color:#0f172a; font-weight:800; display:flex; justify-content:space-between;"><span>🏛️ STATE OF LEONIDA • OFFICIAL ELECTRONIC RECORD</span><span>VERIFIED CAD TRANSMISSION</span></div>`;
-
   if (type === 'ARREST') {
     const r = state.arrests.find(x => x.id === id);
     if (!r) return;
+    const susCit = state.citizens.find(c => c.name.toLowerCase() === (r.suspect || '').toLowerCase());
+    const mugBox = `<div style="width:74px; height:90px; background:#cbd5e1; border:1.5px solid #0f172a; border-radius:4px; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:2.2rem; flex-shrink:0;">${susCit && susCit.photo ? `<img src="${susCit.photo}" style="width:100%;height:100%;object-fit:cover;" onerror="this.remove()">` : '👤'}</div>`;
     document.getElementById('ofModalTitle').textContent = `STATE OF LEONIDA — ${r.type.toUpperCase()} (FORM LE-104)`;
     document.getElementById('ofModalSub').textContent = `Case / Docket #: ${r.id} • Filed at ${r.time}`;
-    html = seal + `<div class="of-grid"><div class="of-box"><label>Defendant / Subject</label><strong>${r.suspect}</strong></div><div class="of-box"><label>Date of Birth</label>${r.dob||'On File'}</div><div class="of-box"><label>Total Assessed Fine</label><strong>$${(r.fine||0).toLocaleString()}</strong></div><div class="of-box"><label>Sentence & Bond Status</label>${r.jail} • ${r.bail}</div></div><div class="of-box" style="margin-bottom:8px;"><label>Florida State Statutes Charged</label><strong>${r.charges}</strong></div><div class="of-box" style="margin-bottom:8px;"><label>Sworn Probable Cause Narrative</label>${r.notes||'No additional narrative recorded.'}</div><div class="of-box"><label>Certifying Law Enforcement Officer</label><strong>${r.officer}</strong> — Electronically Signed & Certified</div>`;
+    html = seal + `<div style="display:flex; gap:12px; align-items:center; margin-bottom:8px;">${mugBox}<div class="of-grid" style="flex:1; margin:0;"><div class="of-box"><label>Defendant / Subject</label><strong>${r.suspect}</strong></div><div class="of-box"><label>Date of Birth</label>${r.dob||'On File'}</div><div class="of-box"><label>Total Assessed Fine</label><strong>$${(r.fine||0).toLocaleString()}</strong></div><div class="of-box"><label>Sentence & Bond Status</label>${r.jail} • ${r.bail}</div></div></div><div class="of-box" style="margin-bottom:8px;"><label>Florida State Statutes Charged</label><strong>${r.charges}</strong></div><div class="of-box" style="margin-bottom:8px;"><label>Sworn Probable Cause Narrative</label>${r.notes||'No additional narrative recorded.'}</div><div class="of-box"><label>Certifying Law Enforcement Officer</label><strong>${r.officer}</strong> — Electronically Signed & Certified</div>`;
+  } else if (type === 'CASE') {
+    const r = (state.caseFiles || []).find(x => x.id === id);
+    if (!r) return;
+    document.getElementById('ofModalTitle').textContent = `LEONIDA CIB — INVESTIGATION CASE FILE (FORM LE-201)`;
+    document.getElementById('ofModalSub').textContent = `Case File #: ${r.id} • Opened at ${r.time}`;
+    html = seal + `<div class="of-grid"><div class="of-box"><label>Operation / Case Title</label><strong>${r.title}</strong></div><div class="of-box"><label>Case Status</label><strong>${r.status}</strong></div></div><div class="of-box" style="margin-bottom:8px;"><label>Primary Suspect(s) & Affiliates</label><strong>${r.suspects}</strong></div><div class="of-box" style="margin-bottom:8px;"><label>Seized Weapons, Serials & Dirty Cash Evidence</label>${r.evidence||'No physical evidence logged.'}</div><div class="of-box" style="margin-bottom:8px;"><label>Investigative Findings & Probable Cause</label>${r.notes||'See detective notes.'}</div><div class="of-box"><label>Lead Investigator</label><strong>${r.lead}</strong> — Criminal Investigations Bureau</div>`;
   } else if (type === 'EMS') {
     const r = state.fireReports.find(x => x.id === id);
     if (!r) return;
@@ -2887,7 +2967,7 @@ function viewOfficialForm(type, id) {
     if (!r) return;
     document.getElementById('ofModalTitle').textContent = `LEONIDA DMV — VEHICLE IMPOUND RECEIPT (FORM DMV-402)`;
     document.getElementById('ofModalSub').textContent = `Storage Receipt #: ${r.id}`;
-     html = seal + `<div class="of-grid"><div class="of-box"><label>License Plate</label><strong>${r.plate}</strong></div><div class="of-box"><label>Vehicle Description</label>${r.model}</div><div class="of-box"><label>Registered Owner</label>${r.owner||'Unknown / Unregistered'}</div><div class="of-box"><label>Hold Classification & Release Fee</label>${r.hold} • <strong>$${(r.fee||0).toLocaleString()}</strong></div></div><div class="of-box" style="margin-bottom:8px;"><label>Statutory Tow Reason</label>${r.reason||'Impounded per Florida Statute.'}</div><div class="of-box"><label>Impounding Officer</label><strong>${r.officer}</strong> — Authorized Tow Lot Seal</div>`;
+    html = seal + `<div class="of-grid"><div class="of-box"><label>License Plate</label><strong>${r.plate}</strong></div><div class="of-box"><label>Vehicle Description</label>${r.model}</div><div class="of-box"><label>Registered Owner</label>${r.owner||'Unknown / Unregistered'}</div><div class="of-box"><label>Hold Classification & Release Fee</label>${r.hold} • <strong>$${(r.fee||0).toLocaleString()}</strong></div></div><div class="of-box" style="margin-bottom:8px;"><label>Statutory Tow Reason</label>${r.reason||'Impounded per Florida Statute.'}</div><div class="of-box"><label>Impounding Officer</label><strong>${r.officer}</strong> — Authorized Tow Lot Seal</div>`;
   } else if (type === 'TOW') {
     const r = (state.towReports || []).find(x => x.id === id);
     if (!r) return;
@@ -2897,7 +2977,6 @@ function viewOfficialForm(type, id) {
   } else if (type === 'WRITEUP') {
     const r = state.writeUps.find(x => x.id === id);
     if (!r) return;
-urn;
     document.getElementById('ofModalTitle').textContent = `DEPARTMENT COMMAND — IC DISCIPLINARY NOTICE (FORM IA-501)`;
     document.getElementById('ofModalSub').textContent = `Internal File #: ${r.id} • Date: ${r.date}`;
     html = seal + `<div class="of-grid"><div class="of-box"><label>Officer / Unit Cited</label><strong>${r.target}</strong></div><div class="of-box"><label>Disciplinary Action</label><span class="tag tag-felony">${r.severity}</span></div></div><div class="of-box" style="margin-bottom:8px;"><label>In-Character Policy / SOP Violation</label><strong>${r.reason}</strong></div><div class="of-box" style="margin-bottom:8px;"><label>Supervisor Findings & Notes</label>${r.notes||'Placed in personnel file.'}</div><div class="of-box"><label>Issuing Command Supervisor</label><strong>${r.by}</strong></div>`;
@@ -2905,7 +2984,6 @@ urn;
   document.getElementById('ofModalBody').innerHTML = html;
   document.getElementById('officialFormModal').classList.remove('hidden');
 }
-
 function closeOfficialForm() { document.getElementById('officialFormModal').classList.add('hidden'); }
 
 function renderPermLeaderboard(dept, btn) {
@@ -3773,11 +3851,99 @@ async function acceptServiceReq(id) {
   await saveState();
   showToast(`✅ Accepted request from ${req.customer}`);
 }
-
 async function completeServiceReq(id) {
   state.serviceRequests = (state.serviceRequests || []).filter(r => r.id !== id);
+  logAudit(`Completed Service Request **${id}**`);
   await saveState();
   showToast('✅ Service request completed & cleared');
+}
+
+function openBackupModal() { document.getElementById('backupRequestModal')?.classList.remove('hidden'); }
+function closeBackupModal() { document.getElementById('backupRequestModal')?.classList.add('hidden'); }
+async function submitBackupModal() {
+  if (!currentSession) return;
+  const code = document.getElementById('modalBackupCode').value;
+  const loc = document.getElementById('modalBackupLoc').value.trim();
+  const note = document.getElementById('modalBackupNote').value.trim();
+  if (!loc) return alert('Enter your current Location / Postal.');
+  const callId = 'BKP-' + Math.floor(1000 + Math.random() * 9000);
+  state.calls.unshift({ id: callId, time: new Date().toLocaleTimeString(), status: 'ACTIVE', title: `🚨 BACKUP REQUEST (${code})`, desc: `[${currentSession.callsign} • ${currentSession.charName}] ${note || 'Officer requesting immediate backup'}`, loc, units: [currentSession.callsign] });
+  logAudit(`Backup Requested (**${callId}**): **${currentSession.callsign}** (${code}) @ **${loc}**`);
+  await saveState();
+  closeBackupModal();
+  playTone('newcall');
+  showToast(`🚨 Backup Request #${callId} transmitted!`);
+}
+
+function openDispatchModal() { document.getElementById('dispatchCallModal')?.classList.remove('hidden'); }
+function closeDispatchModal() { document.getElementById('dispatchCallModal')?.classList.add('hidden'); }
+async function submitDispatchCallModal() {
+  const title = document.getElementById('modalDispType').value.trim();
+  const loc = document.getElementById('modalDispLoc').value.trim();
+  const priority = document.getElementById('modalDispPrio').value;
+  const desc = document.getElementById('modalDispDesc').value.trim();
+  if (!title || !loc) return alert('Enter both Call Type and Location/Postal.');
+  const callId = 'CAD-' + Math.floor(1000 + Math.random() * 9000);
+  state.calls.unshift({ id: callId, time: new Date().toLocaleTimeString(), status: 'ACTIVE', title: `[${priority}] ${title}`, desc: desc || 'Dispatched via Leonida Communications', loc, units: [] });
+  logAudit(`CAD Call Created (**${callId}**): **${title}** @ **${loc}** [${priority}]`);
+  await saveState();
+  document.getElementById('modalDispType').value = '';
+  document.getElementById('modalDispLoc').value = '';
+  document.getElementById('modalDispDesc').value = '';
+  closeDispatchModal();
+  playTone('newcall');
+  showToast(`📡 Call #${callId} dispatched!`);
+}
+
+async function submitPublicSafetyAlert() {
+  const text = document.getElementById('modalPublicAlertText').value.trim();
+  if (!text) return alert('Enter a Public Safety Alert message.');
+  if (!Array.isArray(state.publicAlerts)) state.publicAlerts = [];
+  state.publicAlerts.unshift({ id: 'ALT-' + Date.now().toString().slice(-4), text, by: currentSession ? `${currentSession.callsign} (${currentSession.dept})` : currentUser.gamertag, time: new Date().toLocaleTimeString() });
+  if (state.publicAlerts.length > 10) state.publicAlerts.pop();
+  logAudit(`Broadcast Public Safety Alert: **${text}**`);
+  await saveState();
+  document.getElementById('modalPublicAlertText').value = '';
+  closeDispatchModal();
+  showToast('🚨 Public Safety Alert pushed to all phones!');
+}
+
+async function dismissPresentedId() {
+  state.presentedId = null;
+  await saveState();
+}
+
+async function publishWeazelStory() {
+  const headline = document.getElementById('weazelHeadlineInput')?.value.trim();
+  const body = document.getElementById('weazelBodyInput')?.value.trim();
+  if (!headline || !body) return alert('Enter both a Headline and Story body.');
+  if (!Array.isArray(state.newsStories)) state.newsStories = [];
+  state.newsStories.unshift({ id: 'NEWS-' + Date.now().toString().slice(-4), headline, body, author: currentSession ? `${currentSession.charName} (${currentSession.dept})` : currentUser.gamertag, time: new Date().toLocaleTimeString() });
+  if (state.newsStories.length > 15) state.newsStories.pop();
+  logAudit(`Published Weazel News Story: **${headline}**`);
+  await saveState();
+  showToast('📰 Breaking News published to all Leonida phones!');
+}
+
+async function updateOwnedBusinessSettings(busName) {
+  ensureEconState();
+  const newPay = Math.min(75, Math.max(15, parseInt(document.getElementById('ownerPayRateInput')?.value, 10) || 25));
+  const hiringMode = document.getElementById('ownerHiringModeSel')?.value || 'OPEN';
+  if (!state.businessSettings) state.businessSettings = {};
+  state.businessSettings[busName] = { pay: newPay, hiring: hiringMode };
+  const custom = (state.customBusinesses || []).find(b => b.name === busName);
+  if (custom) custom.pay = newPay;
+  logAudit(`Updated Business Settings for **${busName}**: Pay **$${newPay}/hr**, Hiring **${hiringMode}**`);
+  await saveState();
+  showToast(`🏢 Updated ${busName} settings!`);
+}
+
+function quickImpoundFromNcic(plate, model, owner) {
+  openTowRequestModal();
+  setTimeout(() => {
+    const vEl = document.getElementById('reqTowVeh');
+    if (vEl) vEl.value = `${plate} — ${model} (Owner: ${owner})`;
+  }, 50);
 }
 function ensureTowState() {
   if (!state.towCompanies) state.towCompanies = ['Leonida State / DOT Towing'];
@@ -4043,11 +4209,36 @@ function renderAll() {
       const myReqs = (state.serviceRequests || []).filter(r => r.company === currentSession.dept);
       qDiv.innerHTML = myReqs.length ? myReqs.map(r => `<div style="border:1px solid var(--border); padding:7px; border-radius:8px; margin-bottom:6px; font-size:0.8rem;"><strong>📲 ${r.customer}</strong> @ <strong>${r.loc}</strong> (${r.time})<br><small>${r.note}</small> • <span class="tag">${r.status}</span><div style="margin-top:5px;"><button class="btn-primary" style="padding:2px 7px;" onclick="acceptServiceReq('${r.id}')">Accept</button> <button class="btn-success" style="padding:2px 7px;" onclick="completeServiceReq('${r.id}')">Complete</button></div></div>`).join('') : '<div style="color:var(--muted); font-size:0.8rem;">No active customer requests for your business right now.</div>';
     }
-    const ownDiv = document.getElementById('jobOwnerContent');
+        const ownDiv = document.getElementById('jobOwnerContent');
     if (ownDiv) {
       const isOwner = (cfg.owner || '').toLowerCase() === currentSession.charName.toLowerCase();
-      ownDiv.innerHTML = isOwner ? `<strong>✅ Verified Owner of ${cfg.name}</strong><br>Company Treasury Balance: <strong style="color:#10b981;">$${(state.treasuries[cfg.name]||0).toLocaleString()}</strong> (Withdraw anytime in your Fleeca Bank phone app).` : `Employed at <strong>${cfg.name}</strong> (${cfg.sector}) • Pay Rate: <strong>$${cfg.pay}/hr</strong> (paid every 2 real mins while RP Session is Active).`;
-       }
+      const isWeazel = cfg.name.toLowerCase().includes('weazel') || cfg.name.toLowerCase().includes('noticias');
+      const curSet = (state.businessSettings && state.businessSettings[cfg.name]) || { pay: cfg.pay, hiring: 'OPEN' };
+      ownDiv.innerHTML = (isOwner
+        ? `<strong>✅ Verified Owner of ${cfg.name}</strong><br>Company Treasury Balance: <strong style="color:#10b981;">$${(state.treasuries[cfg.name]||0).toLocaleString()}</strong> (Withdraw anytime in Fleeca Bank).
+           <div class="grid-2" style="margin-top:8px; gap:6px;">
+             <div><label>Employee Hourly Pay ($15–$75)</label><input id="ownerPayRateInput" type="number" min="15" max="75" value="${curSet.pay}"></div>
+             <div><label>Hiring Status</label><select id="ownerHiringModeSel"><option value="OPEN" ${curSet.hiring==='OPEN'?'selected':''}>🟢 Open Hiring</option><option value="CLOSED" ${curSet.hiring==='CLOSED'?'selected':''}>🔴 Closed / Invite Only</option></select></div>
+           </div>
+           <button class="btn-primary" style="width:100%; margin-top:6px;" onclick="updateOwnedBusinessSettings('${cfg.name.replace(/'/g,"\\'")}')">💾 Save Company Settings</button>`
+        : `Employed at <strong>${cfg.name}</strong> (${cfg.sector}) • Pay Rate: <strong>$${curSet.pay}/hr</strong> (paid every 2 real mins while RP Session is Active).`)
+        + (isWeazel ? `<div style="margin-top:10px; border-top:1px solid var(--border); padding-top:8px;"><strong>📰 Publish Breaking Weazel News Story (Pushes to All Phones)</strong><input id="weazelHeadlineInput" placeholder="Breaking Headline..." style="margin:4px 0;"><textarea id="weazelBodyInput" rows="2" placeholder="Write news report..."></textarea><button class="btn-primary" style="width:100%; margin-top:6px;" onclick="publishWeazelStory()">📺 Publish News Story</button></div>` : '');
+    }
+  }
+  const pidBanner = document.getElementById('presentedIdBanner');
+  if (pidBanner) {
+    const pid = state.presentedId;
+    const showPid = pid && currentSession && (currentSession.role === 'LEO' || currentSession.role === 'DISPATCH') && (pid.targetUnit === 'ALL_LEO' || pid.targetUnit === currentSession.callsign);
+    pidBanner.classList.toggle('hidden', !showPid);
+    if (showPid) {
+      pidBanner.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div style="width:46px; height:56px; background:#334155; border-radius:4px; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:1.6rem;">${pid.photo ? `<img src="${pid.photo}" style="width:100%;height:100%;object-fit:cover;" onerror="this.remove()">` : '👤'}</div>
+          <div><strong style="color:#38bdf8;">🪪 PRESENTED LEONIDA DRIVER LICENSE (${pid.time})</strong><br><strong>${pid.name.toUpperCase()}</strong> • DLN: <strong>${pid.dln}</strong> • DOB: <strong>${pid.dob}</strong> • Status: <strong>${pid.dl}</strong> • CWL: <strong>${pid.cwl}</strong></div>
+        </div>
+        <button class="btn-danger" style="padding:4px 9px;" onclick="dismissPresentedId()">✕ Dismiss</button>
+      </div>`;
+    }
   }
   ensureTowState();
 
@@ -4122,6 +4313,10 @@ document.getElementById('unitsTable').innerHTML = state.units.filter(u => u.role
 document.getElementById('impoundTable').innerHTML = state.impounds.map(i => `<tr><td><strong>${i.plate}</strong></td><td>${i.model}</td><td>${i.hold} ($${i.fee})</td><td>${i.officer}</td><td><button class="btn-ghost" style="padding:3px 6px;" onclick="viewOfficialForm('IMPOUND','${i.id}')">Form</button> <button class="btn-success" style="padding:3px 6px;" onclick="releaseImpound('${i.id}')">Release</button></td></tr>`).join('');
 
   document.getElementById('fireReportsTable').innerHTML = state.fireReports.slice(0, 15).map(r => `<tr><td>${r.time}</td><td><strong>${r.patient}</strong></td><td>${r.hospital}</td><td><button class="btn-ghost" style="padding:2px 6px;" onclick="viewOfficialForm('EMS','${r.id}')">ePCR</button></td></tr>`).join('');
+    const caseTbl = document.getElementById('caseFilesTable');
+  if (caseTbl) {
+    caseTbl.innerHTML = (state.caseFiles || []).map(cf => `<tr><td><strong>${cf.id}</strong></td><td><strong>${cf.title}</strong><br><small style="color:var(--muted);">${cf.suspects}</small></td><td><button class="btn-ghost" style="padding:2px 6px; font-size:0.72rem;" onclick="cycleCaseStatus('${cf.id}')">${cf.status}</button></td><td>${cf.lead}<br><button class="btn-primary" style="padding:2px 6px; font-size:0.7rem;" onclick="viewOfficialForm('CASE','${cf.id}')">Form</button> <button class="btn-danger" style="padding:2px 6px; font-size:0.7rem;" onclick="deleteCaseFile('${cf.id}')">✕</button></td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted);">No open or archived LEO Case Files.</td></tr>';
+  }
   document.getElementById('mdtTenCodesTable').innerHTML = state.tenCodes.map(c => `<tr><td><strong>${c.code}</strong></td><td>${c.meaning}</td></tr>`).join('');
   const sesTotals = {};
   state.sessionLedger.forEach(e => { sesTotals[e.actorName] = (sesTotals[e.actorName] || 0) + e.pts; });
