@@ -297,97 +297,117 @@
   </div>
 </div>
 <div id="portalScreen" class="container hidden">
-  <div class="card" style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+  <div class="card" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px 16px;">
     <div>
-      <h2 style="border:none; margin:0; padding:0;">Welcome, <span id="portalWelcomeName">Member</span></h2>
-      <small style="color:var(--muted);">Create a character in Civilian Portal first, or apply for departments below.</small>
+      <h2 style="border:none; margin:0; padding:0; font-size:1.25rem;">Welcome, <span id="portalWelcomeName">Member</span></h2>
+      <small style="color:var(--muted);">Select a portal below to manage characters, clock into a job, or go on duty.</small>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="btn-purple" onclick="openDeptSignupModal()">📋 Department / Agency Sign-Up</button>
+      <button class="btn-purple" onclick="openDeptSignupModal()">📋 Dept / Agency Sign-Up</button>
       <button class="btn-ghost" onclick="openProfileModal()">👤 Edit Profile & Settings</button>
     </div>
   </div>
-  <div class="grid-2" style="margin-bottom:16px;">
-    <div id="cardLeo" class="card hidden">
-      <h3>🚓 Law Enforcement / DOJ MDT</h3>
-      <label>Select Character Profile (Required)</label><select id="leoCharSelect"></select>
-      <label>Approved Agency / Department</label><select id="leoDept"></select>
-      <label>Callsign</label><input id="leoCallsign" placeholder="e.g. 1A-12">
-      <button class="btn-primary" style="width:100%; margin-top:12px;" onclick="enterMdt('LEO')">Go On Duty (LEO)</button>
-    </div>
-    <div id="cardFire" class="card hidden">
-      <h3>🚒 Fire / EMS MDT</h3>
-      <label>Select Character Profile (Required)</label><select id="fireCharSelect"></select>
-      <label>Approved Fire / EMS Agency</label><select id="fireDept"></select>
-      <label>Apparatus / Unit #</label><input id="fireCallsign" placeholder="e.g. Rescue 1 / Engine 4">
-      <button class="btn-danger" style="width:100%; margin-top:12px;" onclick="enterMdt('FIRE')">Go On Duty (Fire/EMS)</button>
-    </div>
-    <div id="cardDispatch" class="card hidden">
-      <h3>🎧 Communications / Dispatch</h3>
-      <label>Select Character Profile (Required)</label><select id="dispCharSelect"></select>
-      <label>Console ID</label><input id="dispCallsign" placeholder="e.g. Dispatch-1">
-      <button class="btn-warn" style="width:100%; margin-top:12px;" onclick="enterMdt('DISPATCH')">Open Dispatch Console</button>
-    </div>
-        <div class="card">
-      <h3>💼 Commercial Job & Business CAD</h3>
-      <label>Select Character Profile (Required)</label>
-      <select id="jobCharSelect"></select>
-      <label>Company / Employer</label>
-      <select id="jobCompanySelect"></select>
-      <label>Job Role / Position</label>
-      <input id="jobRoleInput" placeholder="e.g. Armored Guard, Cab #14, Cashier">
-      <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="enterMdt('JOB')">Clock In (Commercial Job CAD)</button>
-    </div>
 
-        <div class="card">
-      <h3>🚛 Tow & Recovery CAD</h3>
-      <label>Select Character Profile (Required)</label>
-      <select id="towCharSelect"></select>
-      <label>Approved Tow Company</label>
-      <select id="towCompanySelect"><option value="Leonida State / DOT Towing">Leonida State / DOT Towing</option></select>
-      <label>Truck / Unit #</label>
-      <input id="towCallsignInput" placeholder="e.g. TOW-12">
-      <button class="btn-warn" style="width:100%; margin-top:10px;" onclick="enterMdt('TOW')">Go On Duty (Tow & Recovery)</button>
-    </div>
-    <div id="cardCiv" class="card">
-      <h3>🪪 Civilian & Character Portal</h3>
-      <p style="font-size:0.84rem; color:var(--muted);">Create Responder or Civilian characters, register vehicles & firearms, pay fines, and call 911.</p>
-      <button class="btn-success" style="width:100%; margin-top:26px;" onclick="enterCivPortal()">Enter Civilian Portal</button>
-    </div>
-  </div>
-
-
-
-  
-  <div class="grid-2" style="margin-bottom:16px;">
+  <div class="grid-2" style="align-items:start;">
     <div class="card">
-      <h3>🏆 Live RP Session Leaderboard</h3>
-      <table><thead><tr><th>Rank</th><th>Name</th><th>Dept</th><th>Pts</th></tr></thead><tbody id="sessionLeaderboardTable"></tbody></table>
-    </div>
-    <div class="card">
-      <h3>👑 All-Time Department Leaderboards</h3>
-      <div class="tabs">
-        <button class="tab-btn active" onclick="renderPermLeaderboard('LEO', this)">Law Enforcement</button>
-        <button class="tab-btn" onclick="renderPermLeaderboard('FIRE', this)">Fire / EMS</button>
-        <button class="tab-btn" onclick="renderPermLeaderboard('DISPATCH', this)">Dispatch</button>
-        <button class="tab-btn" onclick="renderPermLeaderboard('CIV', this)">Civilians</button>
+      <h3 style="margin-bottom:8px;">🚀 Portal & Duty Launcher</h3>
+      <div class="tabs" id="portalLauncherTabs" style="margin-bottom:12px;">
+        <button type="button" class="tab-btn active" onclick="switchPortalPane('PANE_CIV', this)">🪪 Civilian</button>
+        <button id="tabBtnLeo" type="button" class="tab-btn" onclick="switchPortalPane('PANE_LEO', this)">🚓 LEO / DOJ</button>
+        <button id="tabBtnFire" type="button" class="tab-btn" onclick="switchPortalPane('PANE_FIRE', this)">🚒 Fire / EMS</button>
+        <button id="tabBtnDisp" type="button" class="tab-btn" onclick="switchPortalPane('PANE_DISP', this)">🎧 Dispatch</button>
+        <button type="button" class="tab-btn" onclick="switchPortalPane('PANE_JOB', this)">💼 Jobs</button>
+        <button type="button" class="tab-btn" onclick="switchPortalPane('PANE_TOW', this)">🚛 Tow</button>
       </div>
-      <div id="permLeaderboardContainer"></div>
+
+      <div id="PANE_CIV" class="portal-pane">
+        <div id="cardCiv">
+          <h4 style="margin:0 0 6px; color:#86efac;">🪪 Civilian & Character Portal</h4>
+          <p style="font-size:0.84rem; color:var(--muted); margin:0 0 12px;">Create characters, register vehicles & firearms (up to 10 each), apply for business ownership, and manage your character profile.</p>
+          <button class="btn-success" style="width:100%; padding:10px;" onclick="enterCivPortal()">Enter Civilian Portal</button>
+        </div>
+      </div>
+
+      <div id="PANE_LEO" class="portal-pane hidden">
+        <div id="cardLeo">
+          <h4 style="margin:0 0 6px; color:#93c5fd;">🚓 Law Enforcement / DOJ MDT</h4>
+          <label>Select Character Profile (Required)</label><select id="leoCharSelect"></select>
+          <label>Approved Agency / Department</label><select id="leoDept"></select>
+          <label>Callsign</label><input id="leoCallsign" placeholder="e.g. 1A-12">
+          <button class="btn-primary" style="width:100%; margin-top:12px; padding:10px;" onclick="enterMdt('LEO')">Go On Duty (LEO)</button>
+        </div>
+      </div>
+
+      <div id="PANE_FIRE" class="portal-pane hidden">
+        <div id="cardFire">
+          <h4 style="margin:0 0 6px; color:#fca5a5;">🚒 Fire / EMS MDT</h4>
+          <label>Select Character Profile (Required)</label><select id="fireCharSelect"></select>
+          <label>Approved Fire / EMS Agency</label><select id="fireDept"></select>
+          <label>Apparatus / Unit #</label><input id="fireCallsign" placeholder="e.g. Rescue 1 / Engine 4">
+          <button class="btn-danger" style="width:100%; margin-top:12px; padding:10px;" onclick="enterMdt('FIRE')">Go On Duty (Fire/EMS)</button>
+        </div>
+      </div>
+
+      <div id="PANE_DISP" class="portal-pane hidden">
+        <div id="cardDispatch">
+          <h4 style="margin:0 0 6px; color:#fde047;">🎧 Communications / Dispatch</h4>
+          <label>Select Character Profile (Required)</label><select id="dispCharSelect"></select>
+          <label>Console ID</label><input id="dispCallsign" placeholder="e.g. Dispatch-1">
+          <button class="btn-warn" style="width:100%; margin-top:12px; padding:10px;" onclick="enterMdt('DISPATCH')">Open Dispatch Console</button>
+        </div>
+      </div>
+
+      <div id="PANE_JOB" class="portal-pane hidden">
+        <h4 style="margin:0 0 6px; color:#c4b5fd;">💼 Commercial Job & Business CAD</h4>
+        <label>Select Character Profile (Required)</label><select id="jobCharSelect"></select>
+        <label>Company / Employer</label><select id="jobCompanySelect"></select>
+        <label>Job Role / Position</label><input id="jobRoleInput" placeholder="e.g. Armored Guard, Cab #14, Cashier">
+        <button class="btn-primary" style="width:100%; margin-top:12px; padding:10px;" onclick="enterMdt('JOB')">Clock In (Commercial Job CAD)</button>
+      </div>
+
+      <div id="PANE_TOW" class="portal-pane hidden">
+        <h4 style="margin:0 0 6px; color:#fdba74;">🚛 Tow & Recovery CAD</h4>
+        <label>Select Character Profile (Required)</label><select id="towCharSelect"></select>
+        <label>Approved Tow Company</label><select id="towCompanySelect"><option value="Leonida State / DOT Towing">Leonida State / DOT Towing</option></select>
+        <label>Truck / Unit #</label><input id="towCallsignInput" placeholder="e.g. TOW-12">
+        <button class="btn-warn" style="width:100%; margin-top:12px; padding:10px;" onclick="enterMdt('TOW')">Go On Duty (Tow & Recovery)</button>
+      </div>
     </div>
-  </div>
-  <div class="grid-2">
+
     <div class="card">
-      <h3>📢 Recent CAD Updates & Changelogs</h3>
-      <div id="cadUpdatesFeed" style="max-height:220px; overflow-y:auto;"></div>
-    </div>
-    <div class="card">
-      <h3>💡 Submit a CAD Suggestion / Bug Report</h3>
-      <label>Subject / Feature Idea</label><input id="sugTitle" placeholder="e.g. Add boat patrol codes">
-      <label>Details</label><textarea id="sugDesc" rows="2" placeholder="Describe your idea or issue..."></textarea>
-      <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="submitSuggestion()">Send to Staff</button>
+      <h3 style="margin-bottom:8px;">📡 Community & CAD Hub</h3>
+      <div class="tabs" style="margin-bottom:12px;">
+        <button type="button" class="tab-btn active" onclick="switchHubPane('HUB_UPDATES', this)">📢 CAD Updates</button>
+        <button type="button" class="tab-btn" onclick="switchHubPane('HUB_LEADERS', this)">🏆 Leaderboards</button>
+        <button type="button" class="tab-btn" onclick="switchHubPane('HUB_SUGGEST', this)">💡 Suggestions</button>
+      </div>
+
+      <div id="HUB_UPDATES" class="hub-pane">
+        <div id="cadUpdatesFeed" style="max-height:310px; overflow-y:auto;"></div>
+      </div>
+
+      <div id="HUB_LEADERS" class="hub-pane hidden">
+        <strong style="font-size:0.82rem; color:#fde047;">🏆 Live RP Session Leaderboard</strong>
+        <table style="margin:6px 0 12px;"><thead><tr><th>Rank</th><th>Name</th><th>Dept</th><th>Pts</th></tr></thead><tbody id="sessionLeaderboardTable"></tbody></table>
+        <strong style="font-size:0.82rem; color:#93c5fd;">👑 All-Time Department Leaderboards</strong>
+        <div class="tabs" style="margin-top:6px;">
+          <button type="button" class="tab-btn active" onclick="renderPermLeaderboard('LEO', this)">LEO</button>
+          <button type="button" class="tab-btn" onclick="renderPermLeaderboard('FIRE', this)">Fire/EMS</button>
+          <button type="button" class="tab-btn" onclick="renderPermLeaderboard('DISPATCH', this)">Dispatch</button>
+          <button type="button" class="tab-btn" onclick="renderPermLeaderboard('CIV', this)">Civilians</button>
+        </div>
+        <div id="permLeaderboardContainer"></div>
+      </div>
+
+      <div id="HUB_SUGGEST" class="hub-pane hidden">
+        <label style="margin-top:0;">Subject / Feature Idea</label><input id="sugTitle" placeholder="e.g. Add boat patrol codes">
+        <label>Details</label><textarea id="sugDesc" rows="3" placeholder="Describe your idea or bug report..."></textarea>
+        <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="submitSuggestion()">Send to Staff</button>
+      </div>
     </div>
   </div>
 </div>
+
 <div id="mdtScreen" class="container hidden">
   <div class="card" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
     <div>
@@ -1803,6 +1823,19 @@ function formatShiftHours(sec) {
   const hrs = Math.floor((sec || 0) / 3600);
   const mins = Math.floor(((sec || 0) % 3600) / 60);
   return `${hrs}h ${mins}m`;
+}
+
+  function switchPortalPane(paneId, btn) {
+  document.querySelectorAll('.portal-pane').forEach(el => el.classList.add('hidden'));
+  document.getElementById(paneId)?.classList.remove('hidden');
+  document.querySelectorAll('#portalLauncherTabs .tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+function switchHubPane(paneId, btn) {
+  document.querySelectorAll('.hub-pane').forEach(el => el.classList.add('hidden'));
+  document.getElementById(paneId)?.classList.remove('hidden');
+  btn?.parentElement?.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
 }
 
 function backToPortals() {
