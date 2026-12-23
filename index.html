@@ -415,8 +415,8 @@
       <button id="jobHoldupBtn" class="btn-danger hidden" style="background:#991b1b;" onclick="triggerJobHoldup()">🆘 HOLD-UP ALARM</button>
       <button id="mdtReqTowBtn" class="btn-warn" onclick="openTowRequestModal()">🚛 Request Tow</button>
       <button id="mdtReqBackupBtn" class="btn-danger field-only" onclick="openBackupModal()">🚨 Backup / Fire Aid</button>
-      <button id="mdtSoloCallBtn" class="btn-primary field-only" onclick="openSoloCallModal()">🚔 Solo Call</button>
-      <button id="mdtDispCallBtn" class="btn-primary dispatch-only hidden" onclick="openDispatchModal()">➕ New Call / Alert</button>
+      <button id="mdtSoloCallBtn" class="btn-primary no-tow" onclick="openSoloCallModal()">➕ Create a Call</button>
+      <button id="mdtDispCallBtn" class="btn-warn dispatch-only hidden" onclick="openDispatchModal()">🚨 Public Alert</button>
       <button class="btn-ghost" onclick="goOffDuty()">10-7 Off Duty</button>
     </div>
   </div>
@@ -1198,21 +1198,31 @@
 </div>
 
 <div id="soloCallModal" class="modal-backdrop hidden">
-  <div class="modal-box" style="max-width:440px;">
+  <div class="modal-box" style="max-width:480px;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:10px;">
-      <strong>🚔 Start Self-Initiated Solo Call</strong>
+      <strong>➕ Create CAD Call (Quick Presets or Custom)</strong>
       <button class="btn-danger" style="padding:3px 8px;" onclick="closeSoloCallModal()">✕</button>
     </div>
-    <label>Activity Type</label>
-    <select id="modalSoloType">
-      <option value="10-11 Traffic Stop">10-11 Traffic Stop</option>
-      <option value="Subject / Suspicious Stop">Subject / Suspicious Stop</option>
-      <option value="Motorist Assist / Welfare Check">Motorist Assist / Welfare Check</option>
-      <option value="Area Patrol / Investigation">Area Patrol / Investigation</option>
-    </select>
-    <label>Location & Plate / Details</label>
-    <input id="modalSoloLoc" placeholder="e.g. Postal 210 • White Gauntlet">
-    <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="submitSoloCallModal()">🚔 Create & Attach Solo Call</button>
+    <label style="margin-top:0;">⚡ 1-Tap Quick Presets (Auto-Fills Below)</label>
+    <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;">
+      <button type="button" class="btn-ghost" style="padding:3px 8px; font-size:0.74rem;" onclick="applyCallPreset('10-11 Traffic Stop','NORMAL')">🚓 10-11 Traffic Stop</button>
+      <button type="button" class="btn-ghost" style="padding:3px 8px; font-size:0.74rem;" onclick="applyCallPreset('Subject / Ped Stop','NORMAL')">🚶 Ped Stop</button>
+      <button type="button" class="btn-ghost" style="padding:3px 8px; font-size:0.74rem;" onclick="applyCallPreset('Motorist Assist / Welfare Check','LOW')">🛠️ Motorist Assist</button>
+      <button type="button" class="btn-ghost" style="padding:3px 8px; font-size:0.74rem;" onclick="applyCallPreset('Medical Emergency / Trauma','HIGH')">🚑 Medical / Fire</button>
+      <button type="button" class="btn-ghost" style="padding:3px 8px; font-size:0.74rem;" onclick="applyCallPreset('10-31 Crime in Progress','HIGH')">🚨 Crime in Progress</button>
+    </div>
+    <label>Call / Incident Type</label>
+    <input id="modalSoloType" placeholder="e.g. 10-11 Traffic Stop or Armed Robbery">
+    <div class="grid-2">
+      <div><label>Location / Postal</label><input id="modalSoloLoc" placeholder="e.g. Postal 210 / Ocean Dr"></div>
+      <div><label>Priority</label><select id="modalSoloPrio"><option value="NORMAL">🟡 NORMAL / CODE 2</option><option value="HIGH">🔴 HIGH / CODE 3</option><option value="LOW">🟢 LOW / CODE 1</option></select></div>
+    </div>
+    <label>Details / Plate / Suspect Narrative</label>
+    <textarea id="modalSoloDesc" rows="2" placeholder="Plate, vehicle color, suspect description, or scene notes..."></textarea>
+    <label style="display:flex; align-items:center; gap:6px; margin-top:8px; cursor:pointer;">
+      <input type="checkbox" id="modalSoloAttachChk" checked style="width:auto; margin:0;"> Auto-attach my unit to this call
+    </label>
+    <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="submitSoloCallModal()">📡 Create & Dispatch Call</button>
   </div>
 </div>
 <div id="dispatchCallModal" class="modal-backdrop hidden">
@@ -3867,20 +3877,36 @@ async function submitBackupModal() {
   playTone('newcall');
   showToast(`🚨 Request #${callId} transmitted!`);
 }
-function openSoloCallModal() { document.getElementById('soloCallModal')?.classList.remove('hidden'); }
+function openSoloCallModal() {
+  const chk = document.getElementById('modalSoloAttachChk');
+  if (chk) chk.checked = currentSession && currentSession.role !== 'DISPATCH';
+  document.getElementById('soloCallModal')?.classList.remove('hidden');
+}
 function closeSoloCallModal() { document.getElementById('soloCallModal')?.classList.add('hidden'); }
+function applyCallPreset(type, prio) {
+  const tEl = document.getElementById('modalSoloType');
+  const pEl = document.getElementById('modalSoloPrio');
+  if (tEl) tEl.value = type;
+  if (pEl) pEl.value = prio;
+  document.getElementById('modalSoloLoc')?.focus();
+}
 async function submitSoloCallModal() {
   if (!currentSession) return;
-  const type = document.getElementById('modalSoloType').value;
+  const type = document.getElementById('modalSoloType').value.trim();
   const loc = document.getElementById('modalSoloLoc').value.trim();
-  if (!loc) return alert('Enter Location & Plate / Details.');
-  const callId = 'SOLO-' + Math.floor(1000 + Math.random() * 9000);
-  state.calls.unshift({ id: callId, time: new Date().toLocaleTimeString(), status: 'ACTIVE', title: `🚔 ${type}`, desc: `Self-initiated by ${currentSession.callsign} (${currentSession.charName})`, loc, units: [currentSession.callsign] });
-  logAudit(`Self-Initiated Solo Call (**${callId}**): **${currentSession.callsign}** — ${type} @ **${loc}**`);
+  const priority = document.getElementById('modalSoloPrio')?.value || 'NORMAL';
+  const desc = document.getElementById('modalSoloDesc')?.value.trim();
+  const autoAttach = document.getElementById('modalSoloAttachChk')?.checked && currentSession.role !== 'DISPATCH';
+  if (!type || !loc) return alert('Enter both a Call Type and Location / Postal.');
+  const callId = 'CAD-' + Math.floor(1000 + Math.random() * 9000);
+  const creator = `${currentSession.callsign} (${currentSession.charName})`;
+  state.calls.unshift({ id: callId, time: new Date().toLocaleTimeString(), status: 'ACTIVE', title: `[${priority}] ${type}`, desc: desc ? `${desc} • Created by ${creator}` : `Created by ${creator}`, loc, units: autoAttach ? [currentSession.callsign] : [] });
+  logAudit(`CAD Call Created (**${callId}**): **[${priority}] ${type}** @ **${loc}** by **${creator}**`);
   await saveState();
-  document.getElementById('modalSoloLoc').value = '';
+  ['modalSoloType', 'modalSoloLoc', 'modalSoloDesc'].forEach(x => { const el = document.getElementById(x); if (el) el.value = ''; });
   closeSoloCallModal();
-  showToast(`🚔 Solo Call #${callId} active & attached!`);
+  playTone('newcall');
+  showToast(`📡 Call #${callId} created${autoAttach ? ' & attached' : ''}!`);
 }
 function openDispatchModal() { document.getElementById('dispatchCallModal')?.classList.remove('hidden'); }
 function closeDispatchModal() { document.getElementById('dispatchCallModal')?.classList.add('hidden'); }
