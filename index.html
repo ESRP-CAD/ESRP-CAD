@@ -414,7 +414,9 @@
       <button class="btn-ghost job-stat-only hidden" onclick="setUnitStatus('🔴 Closed / Break')">🔴 Break</button>
       <button id="jobHoldupBtn" class="btn-danger hidden" style="background:#991b1b;" onclick="triggerJobHoldup()">🆘 HOLD-UP ALARM</button>
       <button id="mdtReqTowBtn" class="btn-warn" onclick="openTowRequestModal()">🚛 Request Tow</button>
-      <button id="mdtReqBackupBtn" class="btn-danger field-only" onclick="openBackupModal()">🚨 Request Backup</button>
+      <button id="mdtReqBackupBtn" class="btn-danger field-only" onclick="openBackupModal()">🚨 Backup / Fire Aid</button>
+      <button id="mdtSoloCallBtn" class="btn-primary field-only" onclick="openSoloCallModal()">🚔 Solo Call</button>
+      <button id="mdtDispCallBtn" class="btn-primary dispatch-only hidden" onclick="openDispatchModal()">➕ New Call / Alert</button>
       <button class="btn-ghost" onclick="goOffDuty()">10-7 Off Duty</button>
     </div>
   </div>
@@ -451,41 +453,7 @@
         </div>
       </div>
     </div>
-    <div class="grid-3">
       <div id="presentedIdBanner" class="card hidden" style="border:1.5px solid #38bdf8; background:#0f172a; margin-bottom:10px;"></div>
-      <div id="dispatchCreateCard" class="card hidden" style="padding:10px 14px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <strong style="font-size:0.9rem;">🎧 Dispatch & Command Quick Actions</strong>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn-primary" onclick="openDispatchModal()">➕ New 911 / CAD Call</button>
-            <button class="btn-warn" onclick="openDispatchModal()">🚨 Broadcast Public Safety Alert</button>
-          </div>
-        </div>
-      </div>
-<div class="card field-only">
-        <h3>🚔 Self-Initiated Call (Solo)</h3>
-        <label>Activity Type</label>
-        <select id="selfCallType">
-          <option value="10-11 Traffic Stop">10-11 Traffic Stop</option>
-          <option value="Subject / Suspicious Stop">Subject / Suspicious Stop</option>
-          <option value="Motorist Assist / Welfare Check">Motorist Assist / Welfare Check</option>
-          <option value="Area Patrol / Investigation">Area Patrol / Investigation</option>
-        </select>
-        <label>Location & Plate / Details</label><input id="selfCallLoc" placeholder="e.g. Postal 210 • White Gauntlet">
-        <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="startSelfCall()">Start Solo Call</button>
-      </div>
-<div class="card field-only">
-     <h3>🚨 Request Backup / Mutual Aid</h3>
-
-        <label>Units Needed</label><input id="backupCount" type="number" min="1" max="10" value="1">
-        <label>Urgency</label><select id="backupCode"><option value="Code 3 (Lights & Sirens)">Code 3 (Emergency)</option><option value="Code 2 (Urgent)">Code 2 (Urgent)</option><option value="Code 1 (Routine)">Code 1 (Routine)</option></select>
-        <label>Location / Postal & Reason</label><input id="backupLoc" placeholder="e.g. Postal 412 • Felony Stop">
-        <div style="display:flex; gap:8px; margin-top:10px;">
-          <button class="btn-danger" style="flex:1;" onclick="requestBackup('LEO')">🚓 LEO Backup</button>
-          <button class="btn-warn" style="flex:1;" onclick="requestBackup('FIRE')">🚑 Fire/EMS Aid</button>
-        </div>
-      </div>
-    </div>
   </div>
   <div id="tabArchive" class="mdt-tab hidden">
     <div class="card">
@@ -1207,23 +1175,46 @@
 <div id="backupRequestModal" class="modal-backdrop hidden">
   <div class="modal-box" style="max-width:440px;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:10px;">
-      <strong>🚨 Request Officer / Unit Backup</strong>
+      <strong>🚨 Request Backup / Fire & EMS Mutual Aid</strong>
       <button class="btn-danger" style="padding:3px 8px;" onclick="closeBackupModal()">✕</button>
     </div>
-    <label>Backup Response Level</label>
+    <label>Agency Requested</label>
+    <select id="modalBackupAgency">
+      <option value="LEO">🚓 Law Enforcement Backup</option>
+      <option value="FIRE">🚑 Fire / EMS Medical & Rescue Aid</option>
+    </select>
+    <label>Response Level</label>
     <select id="modalBackupCode">
-      <option value="Code 1 (Routine Backup)">Code 1 — Routine Non-Emergency</option>
-      <option value="Code 2 (Urgent — No Sirens)">Code 2 — Urgent Response</option>
       <option value="Code 3 (Emergency Lights & Sirens)">Code 3 — Emergency Lights & Sirens</option>
+      <option value="Code 2 (Urgent — No Sirens)">Code 2 — Urgent Response</option>
+      <option value="Code 1 (Routine Backup)">Code 1 — Routine Non-Emergency</option>
     </select>
     <label>Current Location / Postal</label>
     <input id="modalBackupLoc" placeholder="e.g. Postal 214 / Ocean Beach">
-    <label>Situation / Suspect Notes</label>
+    <label>Situation / Suspect / Patient Notes</label>
     <input id="modalBackupNote" placeholder="e.g. Felony traffic stop, 2 occupants">
-    <button class="btn-danger" style="width:100%; margin-top:10px;" onclick="submitBackupModal()">🚨 Transmit Backup Request</button>
+    <button class="btn-danger" style="width:100%; margin-top:10px;" onclick="submitBackupModal()">🚨 Transmit Aid Request</button>
   </div>
 </div>
 
+<div id="soloCallModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:440px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:10px;">
+      <strong>🚔 Start Self-Initiated Solo Call</strong>
+      <button class="btn-danger" style="padding:3px 8px;" onclick="closeSoloCallModal()">✕</button>
+    </div>
+    <label>Activity Type</label>
+    <select id="modalSoloType">
+      <option value="10-11 Traffic Stop">10-11 Traffic Stop</option>
+      <option value="Subject / Suspicious Stop">Subject / Suspicious Stop</option>
+      <option value="Motorist Assist / Welfare Check">Motorist Assist / Welfare Check</option>
+      <option value="Area Patrol / Investigation">Area Patrol / Investigation</option>
+    </select>
+    <label>Location & Plate / Details</label>
+    <input id="modalSoloLoc" placeholder="e.g. Postal 210 • White Gauntlet">
+    <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="submitSoloCallModal()">🚔 Create & Attach Solo Call</button>
+  </div>
+</div>
 <div id="dispatchCallModal" class="modal-backdrop hidden">
   <div class="modal-box" style="max-width:480px;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:10px;">
@@ -3862,19 +3853,35 @@ function openBackupModal() { document.getElementById('backupRequestModal')?.clas
 function closeBackupModal() { document.getElementById('backupRequestModal')?.classList.add('hidden'); }
 async function submitBackupModal() {
   if (!currentSession) return;
+  const agency = document.getElementById('modalBackupAgency')?.value || 'LEO';
   const code = document.getElementById('modalBackupCode').value;
   const loc = document.getElementById('modalBackupLoc').value.trim();
   const note = document.getElementById('modalBackupNote').value.trim();
   if (!loc) return alert('Enter your current Location / Postal.');
-  const callId = 'BKP-' + Math.floor(1000 + Math.random() * 9000);
-  state.calls.unshift({ id: callId, time: new Date().toLocaleTimeString(), status: 'ACTIVE', title: `🚨 BACKUP REQUEST (${code})`, desc: `[${currentSession.callsign} • ${currentSession.charName}] ${note || 'Officer requesting immediate backup'}`, loc, units: [currentSession.callsign] });
-  logAudit(`Backup Requested (**${callId}**): **${currentSession.callsign}** (${code}) @ **${loc}**`);
+  const callId = (agency === 'FIRE' ? 'EMS-' : 'BKP-') + Math.floor(1000 + Math.random() * 9000);
+  const label = agency === 'FIRE' ? '🚑 FIRE / EMS AID REQUEST' : '🚨 LEO BACKUP REQUEST';
+  state.calls.unshift({ id: callId, time: new Date().toLocaleTimeString(), status: 'ACTIVE', title: `${label} (${code})`, desc: `[${currentSession.callsign} • ${currentSession.charName}] ${note || 'Unit requesting immediate assistance'}`, loc, units: [currentSession.callsign] });
+  logAudit(`${label} (**${callId}**): **${currentSession.callsign}** (${code}) @ **${loc}**`);
   await saveState();
   closeBackupModal();
   playTone('newcall');
-  showToast(`🚨 Backup Request #${callId} transmitted!`);
+  showToast(`🚨 Request #${callId} transmitted!`);
 }
-
+function openSoloCallModal() { document.getElementById('soloCallModal')?.classList.remove('hidden'); }
+function closeSoloCallModal() { document.getElementById('soloCallModal')?.classList.add('hidden'); }
+async function submitSoloCallModal() {
+  if (!currentSession) return;
+  const type = document.getElementById('modalSoloType').value;
+  const loc = document.getElementById('modalSoloLoc').value.trim();
+  if (!loc) return alert('Enter Location & Plate / Details.');
+  const callId = 'SOLO-' + Math.floor(1000 + Math.random() * 9000);
+  state.calls.unshift({ id: callId, time: new Date().toLocaleTimeString(), status: 'ACTIVE', title: `🚔 ${type}`, desc: `Self-initiated by ${currentSession.callsign} (${currentSession.charName})`, loc, units: [currentSession.callsign] });
+  logAudit(`Self-Initiated Solo Call (**${callId}**): **${currentSession.callsign}** — ${type} @ **${loc}**`);
+  await saveState();
+  document.getElementById('modalSoloLoc').value = '';
+  closeSoloCallModal();
+  showToast(`🚔 Solo Call #${callId} active & attached!`);
+}
 function openDispatchModal() { document.getElementById('dispatchCallModal')?.classList.remove('hidden'); }
 function closeDispatchModal() { document.getElementById('dispatchCallModal')?.classList.add('hidden'); }
 async function submitDispatchCallModal() {
