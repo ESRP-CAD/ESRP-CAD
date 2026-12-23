@@ -2779,9 +2779,20 @@ async function postCadUpdate() {
   if (!title || !desc) return alert('Enter Title and Summary.');
   state.updates.unshift({ id: Date.now().toString(), title, desc, by: currentUser.gamertag, date: new Date().toLocaleDateString() });
   ['updTitle','updDesc'].forEach(x => document.getElementById(x).value = '');
+  logAudit(`Posted CAD Update: **${title}**`);
   await saveState();
   showToast('📢 CAD Update published!');
 }
+
+async function deleteCadUpdate(id) {
+  if (!confirm('Delete this CAD Update?')) return;
+  state.updates = (state.updates || []).filter((u, idx) => String(u.id || idx) !== String(id));
+  logAudit(`Deleted CAD Update (${id})`);
+  await saveState();
+  showToast('🗑️ CAD Update removed!');
+}
+
+
 
 async function submitSuggestion() {
   const title = document.getElementById('sugTitle').value.trim();
@@ -4346,13 +4357,14 @@ document.getElementById('fireReportsTable').innerHTML = state.fireReports.slice(
   document.getElementById('mdtTenCodesTable').innerHTML = state.tenCodes.map(c => `<tr><td><strong>${c.code}</strong></td><td>${c.meaning}</td></tr>`).join('');
   const sesTotals = {};
   state.sessionLedger.forEach(e => { sesTotals[e.actorName] = (sesTotals[e.actorName] || 0) + e.pts; });
+  
   const sesSorted = Object.entries(sesTotals).sort((a, b) => b[1] - a[1]).slice(0, 10);
   document.getElementById('sessionLeaderboardTable').innerHTML = sesSorted.length
     ? sesSorted.map(([n, p], i) => `<tr><td>#${i+1}</td><td><strong>${n}</strong></td><td>Active</td><td>${p}</td></tr>`).join('')
     : '<tr><td colspan="4" style="color:var(--muted);">No points logged in this RP session yet.</td></tr>';
   renderPermLeaderboard(window._activePermDept || 'LEO');
-
-  document.getElementById('cadUpdatesFeed').innerHTML = state.updates.map(u => `<div class="of-box" style="margin-bottom:6px;"><strong>${u.title}</strong> <small style="color:var(--muted);">(${u.date} by ${u.by})</small><br><small>${u.desc}</small></div>`).join('') || '<small style="color:var(--muted);">No updates posted yet.</small>';
+const canDelUpd = currentUser && (currentUser.isStaff || currentUser.isMainOps);
+document.getElementById('cadUpdatesFeed').innerHTML = (state.updates || []).map((u, idx) => `<div class="of-box" style="margin-bottom:6px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><div><strong>${u.title}</strong> <small style="color:var(--muted);">(${u.date} by ${u.by})</small><br><small>${u.desc}</small></div>${canDelUpd ? `<button class="btn-danger" style="padding:2px 7px; font-size:0.7rem; flex-shrink:0;" onclick="deleteCadUpdate('${u.id || idx}')">🗑️ Delete</button>` : ''}</div>`).join('') || '<small style="color:var(--muted);">No updates posted yet.</small>';
 
   const myCits = state.citizens.filter(c => c.ownerId === currentUser.id);
   document.getElementById('assetOwnerSelect').innerHTML = myCits.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
