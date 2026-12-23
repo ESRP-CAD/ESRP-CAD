@@ -12,12 +12,12 @@
       --green: #16a34a; --amber: #d97706; --purple: #7c3aed; --gold: #eab308;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-             body {
+                body {
       margin: 0;
       min-height: 100vh;
       color: var(--text);
       border: 18px solid #cbd5e1;
-      border-top-width: 24px;
+      border-top-width: 26px;
       border-bottom-width: 34px;
       border-radius: 22px;
       box-shadow:
@@ -26,14 +26,12 @@
         inset 0 0 0 11px #1e293b,
         inset 0 0 0 13px #090d16,
         inset 0 0 36px rgba(0, 0, 0, 0.85);
-      background-color: #0b071e;
+      background-color: #0e0a24;
       background-image:
-        radial-gradient(circle at 50% 48%, rgba(251, 113, 133, 0.55) 0%, rgba(244, 63, 94, 0.32) 18%, rgba(249, 115, 22, 0.16) 34%, transparent 60%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 1440 500' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='vc' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b071e' stop-opacity='0'/%3E%3Cstop offset='55%25' stop-color='%23ec4899' stop-opacity='0.28'/%3E%3Cstop offset='82%25' stop-color='%2306b6d4' stop-opacity='0.34'/%3E%3Cstop offset='100%25' stop-color='%23040712' stop-opacity='0.95'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1440' height='500' fill='url(%23vc)'/%3E%3Ccircle cx='720' cy='260' r='135' fill='%23fb7185' fill-opacity='0.30'/%3E%3Cpath d='M0,380 L55,380 L55,295 L95,295 L95,355 L135,355 L135,245 L185,245 L185,335 L225,335 L225,205 L280,205 L280,320 L325,320 L325,270 L375,270 L375,360 L430,360 L430,180 L480,180 L480,235 L520,235 L520,150 L580,150 L580,305 L630,305 L630,220 L685,220 L685,330 L785,330 L785,195 L845,195 L845,285 L895,285 L895,165 L955,165 L955,300 L1015,300 L1015,230 L1070,230 L1070,340 L1135,340 L1135,215 L1190,215 L1190,310 L1255,310 L1255,265 L1315,265 L1315,355 L1375,355 L1375,285 L1440,285 L1440,500 L0,500 Z' fill='%23060918' fill-opacity='0.92'/%3E%3Crect x='448' y='205' width='6' height='75' fill='%2338bdf8' fill-opacity='0.55'/%3E%3Crect x='542' y='175' width='6' height='95' fill='%23f472b6' fill-opacity='0.55'/%3E%3Crect x='918' y='190' width='6' height='85' fill='%2322d3ee' fill-opacity='0.55'/%3E%3Cpath d='M110,415 Q122,340 135,295 M135,295 Q100,280 82,302 M135,295 Q112,265 92,272 M135,295 Q158,268 178,278 M135,295 Q168,285 184,308' stroke='%23030612' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M1320,415 Q1308,335 1295,285 M1295,285 Q1260,270 1242,292 M1295,285 Q1272,255 1252,262 M1295,285 Q1318,258 1338,268 M1295,285 Q1328,275 1344,298' stroke='%23030612' stroke-width='6' fill='none' stroke-linecap='round'/><path d='M0,412 Q360,398 720,412 T1440,412 L1440,500 L0,500 Z' fill='%23030712'/></svg>"),
-        linear-gradient(180deg, #080616 0%, #1c103d 48%, #47144d 78%, #0a293d 90%, #040712 100%);
-      background-repeat: no-repeat, no-repeat, no-repeat;
-      background-position: center center, center bottom, center center;
-      background-size: 100% 100%, 100% 420px, 100% 100%;
+        radial-gradient(circle at 50% 42%, rgba(251, 113, 133, 0.48) 0%, rgba(244, 63, 94, 0.28) 18%, rgba(249, 115, 22, 0.16) 34%, transparent 60%),
+        radial-gradient(circle at 85% 18%, rgba(56, 189, 248, 0.30), transparent 48%),
+        radial-gradient(circle at 15% 22%, rgba(192, 38, 211, 0.26), transparent 45%),
+        linear-gradient(180deg, #090818 0%, #1a0f36 48%, #3b1245 76%, #0b2538 88%, #050814 100%);
       background-attachment: fixed;
     }
     body::before {
@@ -45,9 +43,11 @@
       height: 22px;
       pointer-events: none;
       z-index: 9998;
-      background-repeat: no-repeat;
-      background-size: 100% 100%;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 1000 22' preserveAspectRatio='none'%3E%3Cpolygon points='18,0 285,0 268,18 28,18' fill='%2323272e' stroke='%230f172a' stroke-width='1'/%3E%3Cpolygon points='715,0 982,0 972,18 732,18' fill='%2323272e' stroke='%230f172a' stroke-width='1'/%3E%3Crect x='455' y='2' width='90' height='15' rx='3' fill='%2394a3b8' stroke='%23334155' stroke-width='1.2'/%3E%3Crect x='484' y='5' width='32' height='9' rx='2' fill='%23334155'/%3E%3C/svg%3E");
+      background:
+        linear-gradient(115deg, transparent 2%, #1f242c 2.2%, #2b313c 25%, transparent 25.2%),
+        linear-gradient(245deg, transparent 2%, #1f242c 2.2%, #2b313c 25%, transparent 25.2%),
+        linear-gradient(90deg, transparent 45.5%, #334155 45.5%, #0f172a 47%, #94a3b8 47%, #94a3b8 53%, #0f172a 53%, #334155 54.5%, transparent 54.5%);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.55);
     }
     body::after {
       content: 'Panasonic   [ TOUGHBOOK ]   🟢   🟢   🟢';
@@ -73,6 +73,7 @@
       body::before { height: 10px; }
       body::after { font-size: 0.54rem; padding: 1px 8px; letter-spacing: 0.5px; }
     }
+
 
     @media (max-width: 640px) {
       body { border-width: 8px; border-bottom-width: 20px; border-radius: 12px; }
