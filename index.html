@@ -12,18 +12,20 @@
       --green: #16a34a; --amber: #d97706; --purple: #7c3aed; --gold: #eab308;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-       body {
+          body {
       margin: 0;
       min-height: 100vh;
       color: var(--text);
-      border: 14px solid #1e2430;
-      border-top-width: 18px;
-      border-bottom-width: 26px;
-      border-radius: 18px;
+      border: 18px solid #cbd5e1;
+      border-top-width: 22px;
+      border-bottom-width: 34px;
+      border-radius: 22px;
       box-shadow:
-        inset 0 0 0 3px #090b10,
-        inset 0 0 0 5px #475569,
-        inset 0 0 42px rgba(0, 0, 0, 0.85);
+        inset 0 0 0 2px #f8fafc,
+        inset 0 0 0 5px #64748b,
+        inset 0 0 0 11px #1e293b,
+        inset 0 0 0 13px #090d16,
+        inset 0 0 36px rgba(0, 0, 0, 0.85);
       background-color: #0e0a24;
       background-image:
         radial-gradient(circle at 50% 42%, rgba(251, 113, 133, 0.42) 0%, rgba(244, 63, 94, 0.25) 18%, rgba(249, 115, 22, 0.14) 32%, transparent 58%),
@@ -32,20 +34,48 @@
         linear-gradient(180deg, #090818 0%, #1a0f36 48%, #3b1245 76%, #0b2538 88%, #050814 100%);
       background-attachment: fixed;
     }
-    body::after {
-      content: 'PANASONIC TOUGHBOOK CF-33 • LEONIDA MOBILE DATA TERMINAL   ● PWR   ● SSD   ● 5G';
+    body::before {
+      content: '🔒 CF-31 RUGGED LATCH';
       position: fixed;
-      bottom: 5px;
+      top: 2px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 0.66rem;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #475569;
+      border-radius: 0 0 8px 8px;
+      padding: 1px 14px;
+      font-size: 0.6rem;
       font-weight: 800;
-      letter-spacing: 1.5px;
-      color: #94a3b8;
+      letter-spacing: 1px;
+      z-index: 9998;
+      pointer-events: none;
+    }
+    body::after {
+      content: 'Panasonic   [ TOUGHBOOK CF-31 ]   ● PWR   ● SSD   ● 5G';
+      position: fixed;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #e2e8f0, #94a3b8);
+      color: #0f172a;
+      border: 1.5px solid #334155;
+      border-radius: 4px;
+      padding: 2px 14px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 1px;
       z-index: 9998;
       pointer-events: none;
       white-space: nowrap;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
     }
+    @media (max-width: 640px) {
+      body { border-width: 8px; border-bottom-width: 20px; border-radius: 12px; }
+      body::before { font-size: 0.5rem; padding: 0 8px; }
+      body::after { font-size: 0.54rem; padding: 1px 8px; letter-spacing: 0.5px; }
+    }
+
     @media (max-width: 640px) {
       body { border-width: 6px; border-bottom-width: 14px; border-radius: 10px; }
       body::after { font-size: 0.52rem; letter-spacing: 0.6px; }
