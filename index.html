@@ -1825,12 +1825,14 @@ function formatShiftHours(sec) {
   return `${hrs}h ${mins}m`;
 }
 
-  function switchPortalPane(paneId, btn) {
+function switchPortalPane(paneId, btn) {
   document.querySelectorAll('.portal-pane').forEach(el => el.classList.add('hidden'));
   document.getElementById(paneId)?.classList.remove('hidden');
   document.querySelectorAll('#portalLauncherTabs .tab-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
+  if (typeof populateTowDropdowns === 'function') populateTowDropdowns();
 }
+
 function switchHubPane(paneId, btn) {
   document.querySelectorAll('.hub-pane').forEach(el => el.classList.add('hidden'));
   document.getElementById(paneId)?.classList.remove('hidden');
