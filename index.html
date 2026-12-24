@@ -621,7 +621,10 @@
 
   <div id="tabLookup" class="mdt-tab hidden">
     <div class="card">
-      <h3>🔍 NCIC / DMV / Active BOLO & Warrant Database</h3>
+   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+     <h3 style="margin:0; border:none; padding:0;">🔍 NCIC / DMV / Active BOLO & Warrant Database</h3>
+     <button class="btn-purple" style="padding:5px 10px; font-size:0.78rem;" onclick="toggleWitnessLineup()">📸 Witness Mugshot Lineup</button>
+   </div>
       <div class="ac-wrap">
         <input id="lookupQuery" placeholder="Select or type Full Name, Plate #, or Firearm Serial #..." oninput="showNcicDropdown()" onfocus="showNcicDropdown()" onkeydown="if(event.key==='Enter'){document.getElementById('lookupAC').classList.add('hidden');renderLookup(true);}" autocomplete="off">
         <div id="lookupAC" class="ac-list hidden"></div>
@@ -2690,22 +2693,49 @@ function renderLookup(allowVoice = false) {
   if (!q) { box.innerHTML = 'Select or type a registered name, plate, or serial number to search.'; hitBox.classList.add('hidden'); _lastSpokenNcic = ''; return; }
 
   const boloHits = state.bolos.filter(b => b.subject.toLowerCase().includes(q) || (b.charges||'').toLowerCase().includes(q));
+  const morgueHits = (state.morgueReports || []).filter(r => r.name.toLowerCase().includes(q));
+  const fakeMatch = state.presentedId && state.presentedId.isFake && state.presentedId.name.toLowerCase().includes(q);
+  const stolenAstHits = state.assets.filter(a => a.stolen && (a.identifier.toLowerCase().includes(q) || a.ownerName.toLowerCase().includes(q)));
+
+  const alerts = [];
+  if (morgueHits.length) {
+    alerts.push(morgueHits.map(m => `⚰️ DECEASED — CERTIFICATE OF DEATH ON FILE (${m.id}): ${m.name.toUpperCase()} (${m.manner}) <button class="btn-primary" style="padding:2px 7px; margin-left:6px;" onclick="viewDeathCertificateModal('${m.id}')">📜 View Certificate</button>`).join(' | '));
+  }
+  if (fakeMatch) {
+    alerts.push(`⚠️ FLHSMV ALERT: NO STATE RECORD FOR "${state.presentedId.name.toUpperCase()}" — COUNTERFEIT / FORGED CREDENTIAL DETECTED (F.S. 322.212)`);
+  }
+  if (stolenAstHits.length) {
+    alerts.push(`🚨 STOLEN VEHICLE / ASSET HIT: ` + stolenAstHits.map(s => `${s.identifier} (${s.model} — Owner: ${s.ownerName})`).join(' | '));
+  }
   if (boloHits.length) {
+    alerts.push(`🚨 ACTIVE BOLO / WARRANT HIT (${boloHits.length}): ` + boloHits.map(b => `[${b.type || b.status}] ${b.subject} — ${b.charges} <button class="btn-ghost" style="padding:2px 6px; margin-left:6px;" onclick="viewOfficialForm('WARRANT','${b.id}')">View Warrant</button>`).join(' | '));
+  }
+
+  if (alerts.length) {
     hitBox.classList.remove('hidden');
-    hitBox.innerHTML = `🚨 ACTIVE BOLO / WARRANT HIT (${boloHits.length}): ` + boloHits.map(b => `[${b.type}] ${b.subject} — ${b.charges} <button class="btn-ghost" style="padding:2px 6px; margin-left:6px;" onclick="viewOfficialForm('WARRANT','${b.id}')">View Warrant</button>`).join(' | ');
-  } else hitBox.classList.add('hidden');
+    hitBox.innerHTML = alerts.join('<br>');
+  } else {
+    hitBox.classList.add('hidden');
+  }
 
   const cits = state.citizens.filter(c => c.name.toLowerCase().includes(q));
   const asts = state.assets.filter(a => a.identifier.toLowerCase().includes(q) || a.ownerName.toLowerCase().includes(q) || a.model.toLowerCase().includes(q));
 
   if (allowVoice) {
-    const key = q + '|' + cits.map(c => c.id).join(',') + '|' + boloHits.map(b => b.id).join(',');
+    const key = q + '|' + cits.map(c => c.name).join(',') + '|' + boloHits.map(b => b.id).join(',') + '|' + morgueHits.map(m => m.id).join(',');
     if (key !== _lastSpokenNcic) {
       const flags = [];
+      if (morgueHits.length) flags.push('Deceased on file');
+      if (fakeMatch) flags.push('Unverified forged identification');
+      if (stolenAstHits.length) flags.push('Stolen vehicle hit');
       if (boloHits.length) flags.push('Wanted');
       if (cits.some(c => c.cwl === 'Valid CWL')) flags.push('C W L');
       if (cits.some(c => c.dl && c.dl !== 'Valid')) flags.push('Suspended driver license');
-      if (flags.length) { _lastSpokenNcic = key; speakNcicAlert(flags); }
+      if (flags.length) {
+        _lastSpokenNcic = key;
+        if (boloHits.length || stolenAstHits.length || fakeMatch) playTone('call');
+        speakNcicAlert(flags);
+      }
     }
   }
 
@@ -3281,6 +3311,83 @@ function openEsrpDiscord() {
   
 if ('speechSynthesis' in window) { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices(); }
 let _lastPlayedEasId = null;
+
+async function quickLeoTrafficStop() {
+  if (!activeUnit) return;
+  const loc = prompt('Traffic Stop Location / Postal (e.g. Ocean Drive & 5th / Postal 214):', 'Ocean Drive');
+  if (!loc) return;
+  const desc = prompt('Vehicle Description / Plate (Optional):', '10-11 Traffic Stop');
+  await setUnitStatus('10-23 On Scene');
+  const id = '911-' + Math.floor(1000 + Math.random() * 9000);
+  state.calls.unshift({
+    id, time: new Date().toLocaleTimeString(), caller: activeUnit.callsign,
+    type: '10-11 Traffic Stop', loc, desc: desc || 'Traffic Stop',
+    priority: 'Routine', units: [activeUnit.callsign]
+  });
+  logAudit(`${activeUnit.callsign} (${activeUnit.charName}) initiated Quick 10-11 Traffic Stop at ${loc}`);
+  await saveState();
+  showToast(`⚡ Quick 10-11 Traffic Stop created at ${loc}!`);
+}
+
+async function quickLeoPursuitToggle() {
+  if (!activeUnit) return;
+  await setUnitStatus('10-80 In Pursuit');
+  const myCall = (state.calls || []).find(c => (c.units || []).includes(activeUnit.callsign));
+  if (myCall && !myCall.type.includes('10-80')) {
+    myCall.type = '🚨 10-80 PURSUIT — ' + myCall.type;
+    myCall.priority = 'Emergency';
+  }
+  playTone('backup');
+  logAudit(`${activeUnit.callsign} (${activeUnit.charName}) declared 10-80 Pursuit!`);
+  await saveState();
+  showToast('🚨 Status set to 10-80 Pursuit!');
+}
+
+async function quickLeoRequestId() {
+  if (!activeUnit) return;
+  state.supAlert = `🪪 ${activeUnit.callsign} (${activeUnit.dept}) is requesting Driver License, Registration & Insurance via Phone Wallet.`;
+  logAudit(`${activeUnit.callsign} sent ID/Registration request prompt`);
+  await saveState();
+  showToast('🪪 ID & Registration request sent!');
+}
+
+async function quickFireTraumaAlert() {
+  if (!activeUnit) return;
+  const info = prompt('Trauma Type & ETA to Leonida Medical Center (e.g. GSW to Chest • ETA 3 Mins):');
+  if (!info) return;
+  state.supAlert = `🏥 HOSPITAL TRAUMA ALERT from ${activeUnit.callsign} (${activeUnit.dept}): ${info}`;
+  playTone('firedrop');
+  logAudit(`${activeUnit.callsign} transmitted Hospital Trauma Alert: ${info}`);
+  await saveState();
+  showToast('🏥 Hospital Trauma Alert transmitted!');
+}
+
+async function quickDispatchBolo() {
+  const plateOrName = prompt('BOLO Plate, Vehicle, or Suspect Name:');
+  if (!plateOrName) return;
+  const reason = prompt('BOLO Reason / Last Seen Location:', 'Wanted / Stolen Vehicle');
+  if (!reason) return;
+  const id = 'BOLO-' + Math.floor(1000 + Math.random() * 9000);
+  state.bolos.unshift({
+    id, status: 'ACTIVE BOLO', subject: plateOrName,
+    charges: 'BOLO / Be On The Lookout', details: reason,
+    by: activeUnit ? activeUnit.callsign : 'Dispatch'
+  });
+  playTone('call');
+  logAudit(`Dispatch broadcast Quick BOLO (${id}): ${plateOrName} — ${reason}`);
+  await saveState();
+  showToast(`📻 Active BOLO broadcast for ${plateOrName}!`);
+}
+
+async function quickDispatchToneAll() {
+  const msg = prompt('Radio Attention Message to Tone All On-Duty Units:', 'Attention all units — stand by for priority dispatch broadcast.');
+  if (!msg) return;
+  state.supAlert = `🔊 DISPATCH TONE: ${msg}`;
+  playTone('call');
+  logAudit(`Dispatch toned all units: ${msg}`);
+  await saveState();
+  showToast('🔊 Attention tone sent to all units!');
+}
 
 function renderMorgueTab() {
   const sel = document.getElementById('meDeceasedSelect');
@@ -4149,6 +4256,7 @@ function renderPhoneApp() {
           <div style="display:flex; justify-content:space-between;"><strong>${v.model}</strong><span class="tag">${v.idNum}</span></div>
           <div style="margin:3px 0;">${v.insured ? '🛡️ <span style="color:#4ade80;">Insured</span>' : '⚠️ <span style="color:#f87171;">Uninsured</span>'} ${v.stolen ? '• 🚨 <strong style="color:#ef4444;">STOLEN</strong>' : ''}</div>
           <div style="display:flex; gap:4px; flex-wrap:wrap;">
+            <button class="btn-primary" style="padding:2px 6px; font-size:0.66rem;" onclick="presentRegToOfficer('${v.idNum.replace(/'/g,"\\'")}')">📄 Hand Reg & Ins</button>
             <button class="${v.insured ? 'btn-ghost' : 'btn-success'}" style="padding:2px 6px; font-size:0.66rem;" onclick="toggleVehInsurance('${v.idNum.replace(/'/g,"\\'")}')">${v.insured ? 'Cancel Ins.' : '🛡️ Insure ($150)'}</button>
             <button class="${v.stolen ? 'btn-primary' : 'btn-danger'}" style="padding:2px 6px; font-size:0.66rem;" onclick="toggleVehStolen('${v.idNum.replace(/'/g,"\\'")}')">${v.stolen ? '✅ Recovered' : '🚨 Report Stolen'}</button>
             <button class="btn-warn" style="padding:2px 6px; font-size:0.66rem;" onclick="transferAssetPhone('${v.idNum.replace(/'/g,"\\'")}')">🔑 Transfer</button>
@@ -4510,6 +4618,32 @@ async function presentIdToOfficer() {
   await saveState();
   showToast(`🪪 Presented ID (${dispName}) to ${target === 'ALL_LEO' ? 'On-Duty LEO' : target}!`);
 }
+  
+async function presentRegToOfficer(plate) {
+  const cit = getActivePhoneCit();
+  const v = state.assets.find(a => a.idNum.toLowerCase() === plate.toLowerCase());
+  if (!cit || !v) return;
+  const leos = state.units.filter(u => u.role === 'LEO' || u.role === 'DISPATCH');
+  let target = 'ALL_LEO';
+  if (leos.length) {
+    const pick = prompt(`Enter Officer Callsign to hand Registration & Insurance to (or leave as ALL_LEO):\nOn-Duty Units: ${leos.map(u => `${u.callsign} (${u.charName})`).join(', ')}`, leos[0].callsign);
+    if (pick === null) return;
+    target = pick.trim() || 'ALL_LEO';
+  }
+  state.presentedReg = {
+    id: 'PREG-' + Date.now().toString().slice(-4),
+    targetUnit: target,
+    ownerName: cit.name,
+    plate: v.idNum,
+    model: v.model,
+    insured: !!v.insured,
+    stolen: !!v.stolen,
+    time: new Date().toLocaleTimeString()
+  };
+  logAudit(`Presented Vehicle Registration & Insurance to **${target}**: **${v.idNum}** (${v.model} • ${v.insured ? 'INSURED' : 'UNINSURED'})`);
+  await saveState();
+  showToast(`📄 Handed Registration (${v.idNum}) to ${target}!`);
+}
 
 async function toggleVehInsurance(plate) {
   const cit = getActivePhoneCit();
@@ -4782,10 +4916,55 @@ async function submitPublicSafetyAlert() {
   closeDispatchModal();
   showToast('🚨 Public Safety Alert pushed to all phones!');
 }
-
 async function dismissPresentedId() {
   state.presentedId = null;
   await saveState();
+}
+
+async function dismissPresentedReg() {
+  state.presentedReg = null;
+  await saveState();
+}
+
+function quickRunInNcic(query) {
+  const ncicBtn = Array.from(document.querySelectorAll('#mdtTabs .tab-btn')).find(b => (b.getAttribute('onclick') || '').includes('tabLookup'));
+  if (typeof showTab === 'function') showTab('tabLookup', ncicBtn || null);
+  const inp = document.getElementById('lookupQuery');
+  if (inp) inp.value = query;
+  document.getElementById('lookupAC')?.classList.add('hidden');
+  if (typeof renderLookup === 'function') renderLookup(true);
+}
+
+function toggleWitnessLineup() {
+  const res = document.getElementById('lookupResults');
+  if (!res) return;
+  const cits = (state.citizens || []).filter(c => !c.deceased);
+  res.innerHTML = `
+    <div style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+      <strong style="color:#38bdf8;">📸 Leonida Registered Citizen & Witness Lineup (${cits.length})</strong>
+      <small style="color:var(--muted);">Click any portrait to run full NCIC</small>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(135px, 1fr)); gap:8px;">
+      ${cits.map(c => `<div class="of-box" style="padding:8px; text-align:center; cursor:pointer;" onclick="quickRunInNcic('${c.name.replace(/'/g,"\\'")}')">
+        <div style="width:64px; height:76px; margin:0 auto 6px; background:#1e293b; border-radius:6px; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:2rem;">${c.photo ? `<img src="${c.photo}" style="width:100%;height:100%;object-fit:cover;" onerror="this.remove()">` : '👤'}</div>
+        <strong style="font-size:0.78rem; color:#f8fafc;">${c.name}</strong><br>
+        <small style="color:#94a3b8;">DOB: ${c.dob || 'N/A'}</small>
+      </div>`).join('')}
+    </div>`;
+}
+
+
+async function payEmployeeBonus(empName, compName) {
+  ensureEconState();
+  const emp = state.citizens.find(c => c.name.toLowerCase() === empName.toLowerCase());
+  if (!emp) return alert('Employee character not found.');
+  if ((state.treasuries[compName] || 0) < 250) return alert(`${compName} treasury needs at least $250 to issue a shift bonus.`);
+  state.treasuries[compName] -= 250;
+  emp.bank = Number(emp.bank || 0) + 250;
+  addBankTx(emp.name, `${compName} Shift Bonus`, 250);
+  logAudit(`${compName} paid $250 Shift Bonus to ${emp.name}`);
+  await saveState();
+  showToast(`💸 Sent $250 Shift Bonus to ${emp.name}!`);
 }
 
 async function publishWeazelStory() {
@@ -4828,7 +5007,8 @@ function ensureTowState() {
 
 function populateTowDropdowns() {
   ensureTowState();
-  const myChars = currentUser ? state.citizens.filter(c => c.ownerId === currentUser.id) : [];
+  const myChars = currentUser ? state.citizens.filter(c => c.ownerId === currentUser.id && !c.deceased) : [];
+
   const charOpts = myChars.length ? myChars.map(c => `<option value="${c.name}">${c.name}</option>`).join('') : '<option value="">Create a character first</option>';
   const towCharSel = document.getElementById('towCharSelect');
   const dotOwnerSel = document.getElementById('dotOwnerSelect');
@@ -5095,7 +5275,11 @@ function renderAll() {
              <div><label>Employee Hourly Pay ($15–$75)</label><input id="ownerPayRateInput" type="number" min="15" max="75" value="${curSet.pay}"></div>
              <div><label>Hiring Status</label><select id="ownerHiringModeSel"><option value="OPEN" ${curSet.hiring==='OPEN'?'selected':''}>🟢 Open Hiring</option><option value="CLOSED" ${curSet.hiring==='CLOSED'?'selected':''}>🔴 Closed / Invite Only</option></select></div>
            </div>
-           <button class="btn-primary" style="width:100%; margin-top:6px;" onclick="updateOwnedBusinessSettings('${cfg.name.replace(/'/g,"\\'")}')">💾 Save Company Settings</button>`
+           <button class="btn-primary" style="width:100%; margin-top:6px;" onclick="updateOwnedBusinessSettings('${cfg.name.replace(/'/g,"\\'")}')">💾 Save Company Settings</button>
+           <div style="margin-top:8px; border-top:1px solid var(--border); padding-top:6px;">
+             <strong style="font-size:0.8rem; color:#93c5fd;">👥 Live Clocked-In Staff (${state.units.filter(u => u.role === 'JOB' && u.dept === cfg.name).length})</strong>
+             ${state.units.filter(u => u.role === 'JOB' && u.dept === cfg.name).map(emp => `<div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; margin-top:4px; background:rgba(15,23,42,0.7); padding:4px 8px; border-radius:6px;"><span><strong>${emp.charName}</strong> (${emp.callsign})</span><button class="btn-success" style="padding:2px 7px; font-size:0.72rem;" onclick="payEmployeeBonus('${emp.charName.replace(/'/g,"\\'")}', '${cfg.name.replace(/'/g,"\\'")}')">💸 $250 Shift Bonus</button></div>`).join('') || '<div style="font-size:0.74rem; color:var(--muted);">No employees clocked in right now.</div>'}
+           </div>`
         : `Employed at <strong>${cfg.name}</strong> (${cfg.sector}) • Pay Rate: <strong>$${curSet.pay}/hr</strong> (paid every 2 real mins while RP Session is Active).`)
         + (isWeazel ? `<div style="margin-top:10px; border-top:1px solid var(--border); padding-top:8px;"><strong>📰 Publish Breaking Weazel News Story (Pushes to All Phones)</strong><input id="weazelHeadlineInput" placeholder="Breaking Headline..." style="margin:4px 0;"><textarea id="weazelBodyInput" rows="2" placeholder="Write news report..."></textarea><button class="btn-primary" style="width:100%; margin-top:6px;" onclick="publishWeazelStory()">📺 Publish News Story</button></div>` : '');
     }
@@ -5103,18 +5287,41 @@ function renderAll() {
   const pidBanner = document.getElementById('presentedIdBanner');
   if (pidBanner) {
     const pid = state.presentedId;
-    const showPid = pid && currentSession && (currentSession.role === 'LEO' || currentSession.role === 'DISPATCH') && (pid.targetUnit === 'ALL_LEO' || pid.targetUnit === currentSession.callsign);
-    pidBanner.classList.toggle('hidden', !showPid);
-    if (showPid) {
-      pidBanner.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <div style="width:46px; height:56px; background:#334155; border-radius:4px; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:1.6rem;">${pid.photo ? `<img src="${pid.photo}" style="width:100%;height:100%;object-fit:cover;" onerror="this.remove()">` : '👤'}</div>
-          <div><strong style="color:#38bdf8;">🪪 PRESENTED LEONIDA DRIVER LICENSE (${pid.time})</strong><br><strong>${pid.name.toUpperCase()}</strong> • DLN: <strong>${pid.dln}</strong> • DOB: <strong>${pid.dob}</strong> • Status: <strong>${pid.dl}</strong> • CWL: <strong>${pid.cwl}</strong></div>
-        </div>
-        <button class="btn-danger" style="padding:4px 9px;" onclick="dismissPresentedId()">✕ Dismiss</button>
-      </div>`;
+    const preg = state.presentedReg;
+    const isLeoDisp = currentSession && (currentSession.role === 'LEO' || currentSession.role === 'DISPATCH');
+    const showPid = pid && isLeoDisp && (pid.targetUnit === 'ALL_LEO' || pid.targetUnit === currentSession.callsign);
+    const showPreg = preg && isLeoDisp && (preg.targetUnit === 'ALL_LEO' || preg.targetUnit === currentSession.callsign);
+    pidBanner.classList.toggle('hidden', !(showPid || showPreg));
+    if (showPid || showPreg) {
+      let html = '';
+      if (showPid) {
+        html += `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; ${showPreg ? 'margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid rgba(148,163,184,0.25);' : ''}">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="width:46px; height:56px; background:#334155; border-radius:4px; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:1.6rem;">${pid.photo ? `<img src="${pid.photo}" style="width:100%;height:100%;object-fit:cover;" onerror="this.remove()">` : '👤'}</div>
+            <div><strong style="color:#38bdf8;">🪪 PRESENTED LEONIDA DRIVER LICENSE (${pid.time})</strong><br><strong>${pid.name.toUpperCase()}</strong> • DLN: <strong>${pid.dln}</strong> • DOB: <strong>${pid.dob}</strong> • Status: <strong>${pid.dl}</strong> • CWL: <strong>${pid.cwl}</strong></div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-primary" style="padding:4px 9px;" onclick="quickRunInNcic('${pid.name.replace(/'/g,"\\'")}')">🔍 Run in NCIC</button>
+            <button class="btn-danger" style="padding:4px 9px;" onclick="dismissPresentedId()">✕ Dismiss</button>
+          </div>
+        </div>`;
+      }
+      if (showPreg) {
+        html += `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <strong style="color:#86efac;">📄 PRESENTED VEHICLE REGISTRATION & INSURANCE (${preg.time})</strong><br>
+            Plate: <strong>${preg.plate}</strong> • Vehicle: <strong>${preg.model}</strong> • Owner: <strong>${preg.ownerName}</strong> • Insurance: <strong>${preg.insured ? '🛡️ INSURED' : '⚠️ UNINSURED'}</strong>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-primary" style="padding:4px 9px;" onclick="quickRunInNcic('${preg.plate.replace(/'/g,"\\'")}')">🔍 Run Plate in NCIC</button>
+            <button class="btn-danger" style="padding:4px 9px;" onclick="dismissPresentedReg()">✕ Dismiss</button>
+          </div>
+        </div>`;
+      }
+      pidBanner.innerHTML = html;
     }
   }
+
   ensureTowState();
 
 const hasActiveTow = state.units.some(u => u.role === 'TOW' && (u.status === '10-8 Available' || u.status === '10-6 Busy'));
