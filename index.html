@@ -2057,19 +2057,23 @@ function logAudit(msg) {
 }
 
 async function saveDiscordWebhooks() {
-  state.auditWebhook = document.getElementById('opsAuditWebhook').value.trim();
-  state.sessionWebhook = document.getElementById('opsSessionWebhook').value.trim();
+  state.discordInviteUrl = (document.getElementById('opsDiscordInvite')?.value || '').trim();
+  state.auditWebhook = (document.getElementById('opsAuditWebhook')?.value || '').trim();
+  state.sessionWebhook = (document.getElementById('opsSessionWebhook')?.value || '').trim();
+  state.disciplineWebhook = (document.getElementById('opsDisciplineWebhook')?.value || '').trim();
   if (state.auditLog) delete state.auditLog;
   await saveState();
-  showToast('🔔 Discord Webhook URLs saved!');
+  showToast('🔔 Discord Links & All 3 Webhook URLs saved!');
 }
 
 function testDiscordWebhooks() {
-  const aUrl = document.getElementById('opsAuditWebhook').value.trim() || state.auditWebhook;
-  const sUrl = document.getElementById('opsSessionWebhook').value.trim() || state.sessionWebhook;
+  const aUrl = (document.getElementById('opsAuditWebhook')?.value || '').trim() || state.auditWebhook;
+  const sUrl = (document.getElementById('opsSessionWebhook')?.value || '').trim() || state.sessionWebhook;
+  const dUrl = (document.getElementById('opsDisciplineWebhook')?.value || '').trim() || state.disciplineWebhook;
   if (aUrl) sendDiscordEmbed(aUrl, '🛡️ Staff Audit Webhook Connected', `Verified by **${currentUser.gamertag}** — All CAD audit logs now route permanently here.`, 3066993);
   if (sUrl) sendDiscordEmbed(sUrl, '📢 Public Session Webhook Connected', `Verified by **${currentUser.gamertag}** — RP Session announcements will post here.`, 3447003);
-  showToast('🧪 Test embed(s) sent to Discord!');
+  if (dUrl) sendDiscordEmbed(dUrl, '⚖️ Disciplinary & Ban Webhook Connected', `Verified by **${currentUser.gamertag}** — OOC Warnings, IC Write-Ups & Bans will log here.`, 15158332);
+  showToast('🧪 Test embed(s) sent to all configured Discord webhooks!');
 }
 
 async function grantOpsMoney() {
@@ -5594,8 +5598,8 @@ function switchAdminSubTab(groupClass, paneId, btn) {
 
 function sendDisciplineLog(title, details) {
   logAudit(`${title}: ${details}`);
-  if (typeof sendDiscordWebhook === 'function' && state.disciplineWebhook) {
-    sendDiscordWebhook(state.disciplineWebhook, title, details, 15158332);
+  if (typeof sendDiscordEmbed === 'function' && state.disciplineWebhook) {
+    sendDiscordEmbed(state.disciplineWebhook, title, details, 15158332);
   }
 }
 
