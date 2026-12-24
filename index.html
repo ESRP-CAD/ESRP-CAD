@@ -3497,12 +3497,12 @@ function playEasWeatherAudio(alertObj, forceReplay = false) {
       const utter = new SpeechSynthesisUtterance(script);
       const voices = window.speechSynthesis.getVoices() || [];
       const maleVoice =
-        voices.find(v => /en-US/i.test(v.lang) && /(aaron|eddy|reed|microsoft andrew|microsoft guy|microsoft mark|microsoft david)/i.test(v.name)) ||
+        voices.find(v => /en-US/i.test(v.lang) && /(reed|microsoft david|aaron|microsoft mark|microsoft guy)/i.test(v.name)) ||
         voices.find(v => /en-US/i.test(v.lang) && !/(fred|alex|samantha|victoria|karen|moira|tessa|zira|hazel|susan|jenny|aria|google us english|female)/i.test(v.name));
       if (maleVoice) utter.voice = maleVoice;
       utter.lang = 'en-US';
-      utter.rate = 1.02;
-      utter.pitch = 1.0;
+      utter.rate = 0.94;
+      utter.pitch = 0.90;
       window.speechSynthesis.speak(utter);
     }, 7350);
   } catch (e) {}
