@@ -5902,7 +5902,17 @@ openMainOpsPanel = function() {
   renderMainOpsUsers = function() {
   renderAdminExtras();
 };
-
+// Preserve every <select> dropdown choice across 15s Firebase background syncs
+const _origRenderAllWithSelects = renderAll;
+renderAll = function() {
+  const savedSelects = {};
+  document.querySelectorAll('select[id]').forEach(s => { if (s.value) savedSelects[s.id] = s.value; });
+  _origRenderAllWithSelects();
+  Object.entries(savedSelects).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el && Array.from(el.options).some(o => o.value === val)) el.value = val;
+  });
+};
 </script>
 </body>
 </html>
