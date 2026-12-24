@@ -308,6 +308,13 @@
   <span id="supAlertText"></span>
   <button class="btn-ghost" style="padding:4px 8px;" onclick="clearSupAlert()">Acknowledge</button>
 </div>
+  <div id="easWeatherBanner" class="alert-bar panic-bar hidden">
+  <span id="easWeatherText">🌪️ SEVERE WEATHER ALERT</span>
+  <div style="display:flex; gap:6px;">
+    <button class="btn-warn" style="padding:4px 8px;" onclick="playEasWeatherAudio(state.activeWeatherAlert, true)">🔊 Replay NOAA</button>
+    <button class="btn-ghost" style="padding:4px 8px;" onclick="clearActiveWeatherAlert()">Clear</button>
+  </div>
+</div>
 
 <header>
   <div class="brand">
@@ -507,53 +514,73 @@
 </div>
 
 <div id="mdtScreen" class="container hidden">
-  <div class="card" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-    <div>
-      <strong id="unitHeaderLabel">Unit</strong> • <span id="unitStatusBadge" class="tag tag-inf">10-8 Available</span>
-      <span id="unitSubBadge"></span> • <small style="color:var(--muted);">Shift: <span id="shiftTimer">00:00:00</span></small>
+  <div class="card" style="margin-bottom:12px; padding:12px 14px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div>
+        <strong id="unitHeaderLabel" style="font-size:0.98rem;">Unit</strong> • <span id="unitStatusBadge" class="tag tag-inf">10-8 Available</span>
+        <span id="unitSubBadge"></span> • <small style="color:var(--muted);">Shift: <span id="shiftTimer">00:00:00</span></small>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <button id="zelloMdtBtn" class="btn-purple hidden" onclick="openZelloChannel()">📻 Zello</button>
+        <select id="mdtQuickStatusSel" onchange="if(this.value) setUnitStatus(this.value)" style="width:auto; padding:6px 10px; font-weight:700; border-color:#38bdf8;">
+          <option value="10-8 Available">🟢 10-8 Available</option>
+          <option value="10-97 En Route">🔵 10-97 En Route</option>
+          <option value="10-23 On Scene">🟣 10-23 On Scene</option>
+          <option value="10-6 Busy">🟡 10-6 Busy</option>
+          <option value="10-80 In Pursuit">🚨 10-80 Pursuit</option>
+          <option value="10-97 En Route to Hook">🚛 10-97 Hook (Tow)</option>
+          <option value="10-23 Winching / Recovery">🚛 10-23 Winch (Tow)</option>
+          <option value="In Tow to Lot">🚛 In Tow to Lot</option>
+          <option value="🟢 Open / Available">🟢 Open / Avail (Job)</option>
+          <option value="🟡 Busy / At Counter">🟡 Busy (Job)</option>
+          <option value="🔴 Closed / Break">🔴 Break (Job)</option>
+        </select>
+        <button class="btn-danger no-tow" onclick="triggerCode99()">🚨 10-99</button>
+        <button class="btn-danger" style="background:#991b1b;" onclick="triggerPanic()">🆘 PANIC</button>
+        <button class="btn-ghost" onclick="goOffDuty()">10-7 Off Duty</button>
+      </div>
     </div>
-    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button id="zelloMdtBtn" class="btn-purple hidden" onclick="openZelloChannel()">📻 Join Zello Channel</button>
-      <button class="btn-success" onclick="setUnitStatus('10-8 Available')">10-8</button>
-      <button class="btn-warn" onclick="setUnitStatus('10-6 Busy')">10-6</button>
-      <button class="btn-primary field-only" onclick="setUnitStatus('10-97 En Route')">10-97</button>
-      <button class="btn-primary field-only" onclick="setUnitStatus('10-23 On Scene')">10-23</button>
 
-<button class="btn-danger no-tow" onclick="triggerCode99()">🚨 10-99</button>
-      <button class="btn-danger" style="background:#991b1b;" onclick="triggerPanic()">🆘 PANIC</button>
-      <button id="sig100Btn" class="btn-warn hidden" onclick="toggleSignal100()">📻 Signal 100</button>
-      <button class="btn-warn tow-only hidden" onclick="setUnitStatus('10-97 En Route to Hook')">10-97 Hook</button>
-      <button class="btn-warn tow-only hidden" onclick="setUnitStatus('10-23 Winching / Recovery')">10-23 Winch</button>
-      <button class="btn-primary tow-only hidden" onclick="setUnitStatus('In Tow to Lot')">In Tow</button>
-      <button class="btn-success job-stat-only hidden" onclick="setUnitStatus('🟢 Open / Available')">🟢 Open / Avail</button>
-      <button class="btn-warn job-mob-only hidden" onclick="setUnitStatus('En Route to Job / Fare')">En Route</button>
-      <button class="btn-primary job-mob-only hidden" onclick="setUnitStatus('On Site / Fare Active')">On Site / Fare</button>
-      <button class="btn-warn job-stat-only hidden" onclick="setUnitStatus('🟡 Busy / At Counter')">🟡 Busy</button>
-      <button class="btn-ghost job-stat-only hidden" onclick="setUnitStatus('🔴 Closed / Break')">🔴 Break</button>
-      <button id="jobHoldupBtn" class="btn-danger hidden" style="background:#991b1b;" onclick="triggerJobHoldup()">🆘 HOLD-UP ALARM</button>
-      <button id="mdtReqTowBtn" class="btn-warn" onclick="openTowRequestModal()">🚛 Request Tow</button>
-      <button id="mdtReqBackupBtn" class="btn-danger field-only" onclick="openBackupModal()">🚨 Backup / Fire Aid</button>
+    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; padding-top:8px; border-top:1px solid rgba(148,163,184,0.18);">
       <button id="mdtSoloCallBtn" class="btn-primary no-tow" onclick="openSoloCallModal()">➕ Create a Call</button>
+      <button id="mdtReqBackupBtn" class="btn-danger field-only" onclick="openBackupModal()">🚨 Backup / Fire Aid</button>
+      <button id="mdtReqTowBtn" class="btn-warn" onclick="openTowRequestModal()">🚛 Request Tow</button>
+
+      <!-- LEO Quick Actions -->
+      <button class="btn-primary leo-only" onclick="quickLeoTrafficStop()">⚡ Quick 10-11 Stop</button>
+      <button class="btn-danger leo-only" onclick="quickLeoPursuitToggle()">🚨 10-80 Pursuit</button>
+      <button class="btn-ghost leo-only" onclick="quickLeoRequestId()">🪪 Request ID / Reg</button>
+
+      <!-- Fire/EMS Quick Trauma Alert -->
+      <button class="btn-danger fire-only hidden" onclick="quickFireTraumaAlert()">🏥 Hospital Trauma Alert</button>
+
+      <!-- Dispatch Quick Actions -->
+      <button id="sig100Btn" class="btn-warn hidden" onclick="toggleSignal100()">📻 Signal 100</button>
       <button id="mdtDispCallBtn" class="btn-warn dispatch-only hidden" onclick="openDispatchModal()">🚨 Public Alert</button>
-      <button class="btn-ghost" onclick="goOffDuty()">10-7 Off Duty</button>
+      <button class="btn-primary dispatch-only hidden" onclick="quickDispatchBolo()">📻 Quick BOLO</button>
+      <button class="btn-purple dispatch-only hidden" onclick="quickDispatchToneAll()">🔊 Tone All Units</button>
+      <button class="btn-primary dispatch-only hidden" onclick="openWeatherEasModal()">🌦️ Weather / EAS</button>
+
+      <!-- Commercial Job / Weazel News Quick Actions -->
+      <button id="weazelWeatherBtn" class="btn-primary job-only hidden" onclick="openWeatherEasModal()">🌦️ Weather / EAS</button>
+      <button id="jobHoldupBtn" class="btn-danger hidden" style="background:#991b1b;" onclick="triggerJobHoldup()">🆘 HOLD-UP ALARM</button>
     </div>
   </div>
-  <div class="tabs" id="mdtTabs">
-    <button class="tab-btn active" onclick="showTab('tabCalls', this)">Active & 911 Calls</button>
-    <button class="tab-btn" onclick="showTab('tabArchive', this)">📁 Call Archive</button>
-    <button class="tab-btn" onclick="showTab('tabChat', this)">💬 Dept Radio Chat</button>
-    <button class="tab-btn" onclick="showTab('tabLookup', this)">NCIC & BOLO Lookup</button>
-    <button class="tab-btn leo-only" onclick="showTab('tabPenal', this)">Florida Penal Code</button>
-    <button class="tab-btn leo-only" onclick="showTab('tabArrest', this)">Arrest / Citation</button>
-    <button class="tab-btn leo-only" onclick="showTab('tabBolos', this)">Warrants & BOLOs</button>
-    <button class="tab-btn leo-only" onclick="showTab('tabCaseFiles', this)">🗂️ Case Files (LE-201)</button>
-    <button class="tab-btn" onclick="showTab('tabImpound', this)">Impound Lot</button>
-    <button class="tab-btn fire-only" onclick="showTab('tabFireReport', this)">EMS Run / ePCR</button>
-    <button class="tab-btn" onclick="showTab('tabSubdiv', this)">Subdivisions</button>
-    <button class="tab-btn" onclick="showTab('tabCodes', this)">10-Codes</button>
-    <button class="tab-btn tow-only hidden" onclick="showTab('tabTowForm', this)">🚛 Tow Sheet (TOW-101)</button>
-          <button class="tab-btn job-only hidden" onclick="showTab('tabJobDesk', this)">💼 Job Desk & Billing</button>
 
+  <div class="tabs" id="mdtTabs">
+    <button class="tab-btn active" onclick="showTab('tabCalls', this)">📡 Active Calls</button>
+    <button class="tab-btn" onclick="showTab('tabArchive', this)">📁 Archive</button>
+    <button class="tab-btn" onclick="showTab('tabChat', this)">💬 Radio Chat</button>
+    <button class="tab-btn" onclick="showTab('tabLookup', this)">🔍 NCIC & BOLOs</button>
+    <button class="tab-btn leo-only" onclick="showTab('tabArrest', this)">📝 Arrest / Cite</button>
+    <button class="tab-btn leo-only" onclick="showTab('tabBolos', this)">⚖️ Warrants & BOLOs</button>
+    <button class="tab-btn leo-only" onclick="showTab('tabCaseFiles', this)">🗂️ Case Files</button>
+    <button class="tab-btn" onclick="showTab('tabImpound', this)">🚗 Impound</button>
+    <button class="tab-btn fire-only" onclick="showTab('tabFireReport', this)">🚑 EMS / ePCR</button>
+    <button class="tab-btn leo-fire-only" onclick="showTab('tabMorgue', this)">⚰️ Morgue (ME-401)</button>
+    <button class="tab-btn" onclick="showTab('tabCodes', this)">📚 Codes & Penal</button>
+    <button class="tab-btn tow-only hidden" onclick="showTab('tabTowForm', this)">🚛 Tow Sheet</button>
+    <button class="tab-btn job-only hidden" onclick="showTab('tabJobDesk', this)">💼 Job Desk & Billing</button>
   </div>
 
   <div id="tabCalls" class="mdt-tab">
@@ -745,6 +772,68 @@
       </div>
     </div>
   </div>
+
+<div id="tabMorgue" class="mdt-tab hidden">
+  <div class="grid-2" style="align-items:start;">
+    <div class="paper-form">
+      <div class="paper-header">
+        <div>
+          <strong>STATE OF LEONIDA • OFFICE OF THE MEDICAL EXAMINER</strong><br>
+          <small>FORM ME-401 • OFFICIAL CERTIFICATE OF DEATH & PRONOUNCEMENT</small>
+        </div>
+        <span class="paper-stamp">SEALED RECORD</span>
+      </div>
+
+      <label style="color:#0f172a; font-weight:700;">Deceased Citizen / Character Profile (Required)</label>
+      <select id="meDeceasedSelect" style="background:#fff; color:#0f172a; border-color:#475569;"></select>
+
+      <div class="grid-2" style="gap:8px;">
+        <div>
+          <label style="color:#0f172a; font-weight:700;">Date & Time Pronounced (EST)</label>
+          <input id="meTimeInput" style="background:#fff; color:#0f172a; border-color:#475569;" placeholder="e.g. 12/24/2026 • 12:45 PM EST">
+        </div>
+        <div>
+          <label style="color:#0f172a; font-weight:700;">Location / Postal of Death</label>
+          <input id="meLocInput" style="background:#fff; color:#0f172a; border-color:#475569;" placeholder="e.g. Ocean Drive / Postal 214">
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:8px;">
+        <div>
+          <label style="color:#0f172a; font-weight:700;">Manner of Death</label>
+          <select id="meMannerSelect" style="background:#fff; color:#0f172a; border-color:#475569;">
+            <option value="Homicide">Homicide</option>
+            <option value="Accidental / Motor Vehicle Crash">Accidental / Motor Vehicle Crash</option>
+            <option value="Natural Causes">Natural Causes</option>
+            <option value="Suicide">Suicide</option>
+            <option value="Officer-Involved / Justifiable">Officer-Involved / Justifiable</option>
+            <option value="Undetermined / Pending Autopsy">Undetermined / Pending Autopsy</option>
+          </select>
+        </div>
+        <div>
+          <label style="color:#0f172a; font-weight:700;">Morgue Cold-Storage Status</label>
+          <select id="meStorageSelect" style="background:#fff; color:#0f172a; border-color:#475569;">
+            <option value="In Morgue — Awaiting Autopsy">In Morgue — Awaiting Autopsy</option>
+            <option value="Autopsy Complete — Held for Investigation">Autopsy Complete — Held for Investigation</option>
+            <option value="Released to Funeral Home / Next of Kin">Released to Funeral Home / Next of Kin</option>
+          </select>
+        </div>
+      </div>
+
+      <label style="color:#0f172a; font-weight:700;">Primary Cause of Death & Autopsy / Scene Findings</label>
+      <textarea id="meCauseInput" rows="2" style="background:#fff; color:#0f172a; border-color:#475569;" placeholder="e.g. Multiple gunshot wounds to torso; pronounced on scene by Rescue 1."></textarea>
+
+      <button class="btn-danger" style="width:100%; margin-top:10px; padding:10px; font-family:inherit;" onclick="submitDeathCertificate()">⚰️ Sign & Seal Death Certificate (Locks Character)</button>
+      <small style="color:#334155; display:block; margin-top:6px;">Sealing Form ME-401 marks the character DECEASED across NCIC, closes open warrants, and allows the player to transfer estate bank funds & bury the character.</small>
+    </div>
+
+    <div class="card">
+      <h3>🧊 Vice-Dade / Leonida Morgue Log & Death Certificates</h3>
+      <div id="morgueRecordsList" style="max-height:460px; overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+  
   <div id="tabFireReport" class="mdt-tab hidden">
     <div class="grid-2">
                   <div class="card paper-form">
@@ -1284,6 +1373,104 @@
     </div>
   </div>
 </div>
+
+  <div id="weatherEasModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:600px; border-color:#38bdf8;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; border:none; padding:0; color:#38bdf8;">🌦️ Leonida Weather Desk & NOAA / EAS Alert System</h3>
+      <button class="btn-ghost" style="padding:4px 10px;" onclick="closeWeatherEasModal()">✕ Close</button>
+    </div>
+
+    <div class="of-box" style="margin-bottom:10px;">
+      <strong style="color:#86efac; font-size:0.86rem;">1. Update Daily Forecast & Snow Level (Silent Phone Update)</strong>
+      <div class="grid-2" style="gap:8px; margin-top:4px;">
+        <div>
+          <label>Current Leonida Weather</label>
+          <select id="wxCurrentSel">
+            <option value="☀️ Clear & Sunny (86°F)">☀️ Clear & Sunny (86°F)</option>
+            <option value="⛅ Partly Cloudy & Breezy (82°F)">⛅ Partly Cloudy & Breezy (82°F)</option>
+            <option value="🌧️ Tropical Rain / Squall (76°F)">🌧️ Tropical Rain / Squall (76°F)</option>
+            <option value="🌫️ Dense Coastal Fog (70°F)">🌫️ Dense Coastal Fog (70°F)</option>
+            <option value="⛈️ Severe Thunderstorm (73°F)">⛈️ Severe Thunderstorm (73°F)</option>
+            <option value="🌀 Tropical Storm / Hurricane (74°F)">🌀 Tropical Storm / Hurricane (74°F)</option>
+            <option value="❄️ Holiday Snowfall / Winter Storm (31°F)">❄️ Holiday Snowfall / Winter Storm (31°F)</option>
+          </select>
+        </div>
+        <div>
+          <label>Expected Next Weather</label>
+          <select id="wxExpectedSel">
+            <option value="⛅ Warm Coastal Breeze (82°F)">⛅ Warm Coastal Breeze (82°F)</option>
+            <option value="☀️ Clear Skies & High Visibility (88°F)">☀️ Clear Skies & High Visibility (88°F)</option>
+            <option value="🌧️ Scattered Showers Moving In (75°F)">🌧️ Scattered Showers Moving In (75°F)</option>
+            <option value="⛈️ Severe Storm Cell Approaching (72°F)">⛈️ Severe Storm Cell Approaching (72°F)</option>
+            <option value="🌀 Hurricane Landfall Expected (71°F)">🌀 Hurricane Landfall Expected (71°F)</option>
+            <option value="❄️ Heavy Snowfall & Black Ice (28°F)">❄️ Heavy Snowfall & Black Ice (28°F)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2" style="gap:8px;">
+        <div>
+          <label>Snow Emergency Status</label>
+          <select id="wxSnowSel">
+            <option value="None">None (Normal Roads)</option>
+            <option value="Snow Emergency Level 1 (Caution)">❄️ Snow Emergency Level 1 (Caution)</option>
+            <option value="Snow Emergency Level 2 (Essential Travel)">❄️ Snow Emergency Level 2 (Essential Travel)</option>
+            <option value="Snow Emergency Level 3 (Roads Closed)">🚨 Snow Emergency Level 3 (Roads Closed)</option>
+          </select>
+        </div>
+        <div>
+          <label>Forecast Summary Note</label>
+          <input id="wxNoteInput" placeholder="e.g. Gusty winds along Vice Beach">
+        </div>
+      </div>
+      <button class="btn-primary" style="width:100%; margin-top:8px;" onclick="saveLeonidaForecast()">🌦️ Update Leonida Weather App</button>
+    </div>
+
+    <div class="of-box" style="border-color:#dc2626;">
+      <strong style="color:#fca5a5; font-size:0.86rem;">2. Broadcast Real-Life NOAA / EAS Severe Weather Tone & Voice</strong>
+      <div class="grid-2" style="gap:8px; margin-top:4px;">
+        <div>
+          <label>Severe Warning Type</label>
+          <select id="easTypeSel">
+            <option value="Tornado Warning">🌪️ Tornado Warning</option>
+            <option value="Hurricane Warning">🌀 Hurricane Warning</option>
+            <option value="Severe Thunderstorm Warning">⛈️ Severe Thunderstorm Warning</option>
+            <option value="Flash Flood Warning">🌊 Flash Flood Warning</option>
+            <option value="Winter Storm and Blizzard Warning">❄️ Winter Storm / Blizzard Warning</option>
+            <option value="Civil Danger and Tsunami Warning">🚨 Tsunami / Coastal Surge Warning</option>
+          </select>
+        </div>
+        <div>
+          <label>Alert Duration</label>
+          <select id="easDurationSel">
+            <option value="15">15 Minutes</option>
+            <option value="30" selected>30 Minutes</option>
+            <option value="45">45 Minutes</option>
+            <option value="60">1 Hour</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Affected Leonida Counties (Check All That Apply)</label>
+      <div class="perm-checks" id="easCountyChecks" style="margin-bottom:6px;">
+        <label><input type="checkbox" value="Vice-Dade County" checked> Vice-Dade County</label>
+        <label><input type="checkbox" value="Leonida Keys"> Leonida Keys</label>
+        <label><input type="checkbox" value="Kelly County"> Kelly County</label>
+        <label><input type="checkbox" value="Ambrosia County"> Ambrosia County</label>
+        <label><input type="checkbox" value="Port Gellhorn & Grassrivers"> Port Gellhorn & Grassrivers</label>
+      </div>
+
+      <label>Optional Storm Chaser / Radar Spotting Details</label>
+      <input id="easDetailsInput" placeholder="Optional: e.g. Large tornado spotted near Ocean Drive moving NE at 30 mph">
+
+      <div style="display:grid; grid-template-columns:2fr 1fr; gap:8px; margin-top:10px;">
+        <button class="btn-danger" style="padding:9px;" onclick="broadcastEasWeatherAlert()">🚨 Broadcast EAS Tone + NOAA Voice</button>
+        <button class="btn-ghost" style="padding:9px;" onclick="clearActiveWeatherAlert()">✅ Expire Warning</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="profileModal" class="modal-backdrop hidden">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
@@ -1866,9 +2053,11 @@ async function deleteCustomBusiness(busName) {
   showToast(`🗑️ Deleted ${busName}`);
 }
 
-
 function applyBranding() {
-  document.getElementById('aopBadge').textContent = 'AOP: ' + (state.settings.aop || 'Statewide');
+  const activeAop = state.aop || (state.settings && state.settings.aop) || 'Statewide Leonida';
+  document.getElementById('aopBadge').textContent = 'AOP: ' + activeAop;
+  const pAopEl = document.getElementById('portalAopBanner');
+  if (pAopEl) pAopEl.textContent = `Active AOP: ${activeAop} • Select a portal below to manage characters, clock into a job, or launch your Toughbook.`;
   const img = document.getElementById('customLogoImg'), badge = document.getElementById('defaultLogoBadge');
   if (state.settings.logo) { img.src = state.settings.logo; img.classList.remove('hidden'); badge.classList.add('hidden'); }
   else { img.classList.add('hidden'); badge.classList.remove('hidden'); }
@@ -1888,7 +2077,19 @@ function applyBranding() {
   const sup = document.getElementById('supAlertBanner');
   if (state.supAlert) { sup.classList.remove('hidden'); document.getElementById('supAlertText').textContent = '📡 COMMAND ALERT: ' + state.supAlert; }
   else sup.classList.add('hidden');
+  const eas = state.activeWeatherAlert && (!state.activeWeatherAlert.expiresAt || Date.now() < state.activeWeatherAlert.expiresAt) ? state.activeWeatherAlert : null;
+  const easBar = document.getElementById('easWeatherBanner');
+  if (easBar) {
+    if (eas) {
+      easBar.classList.remove('hidden');
+      document.getElementById('easWeatherText').textContent = `🌪️ NWS ${eas.type.toUpperCase()} — ${eas.counties} (Until ${eas.untilStr})${eas.details ? ' • ' + eas.details : ''}`;
+      playEasWeatherAudio(eas, false);
+    } else {
+      easBar.classList.add('hidden');
+    }
+  }
 }
+
 async function handleForgotPassword() {
   await loadState();
   const email = document.getElementById('fpEmail').value.trim().toLowerCase();
@@ -2777,10 +2978,13 @@ async function saveCitizen() {
   const roleType = document.getElementById('civRoleType').value;
     const name = document.getElementById('civName').value.trim();
   if (state.citizens.some(c => c.name.trim().toLowerCase() === name.toLowerCase() && c.name !== orig)) return alert(`A character named "${name}" already exists. Character names must be unique.`);
+  if (!orig && (state.morgueReports || []).some(r => r.name.trim().toLowerCase() === name.toLowerCase())) return alert(`"${name}" has a sealed Certificate of Death on file and cannot be reused.`);
 
   const dob = document.getElementById('civDob').value.trim();
   if (!name || !dob) return alert('Enter Character Name and Date of Birth.');
+  const existing = orig ? state.citizens.find(c => c.ownerId === currentUser.id && c.name === orig) : null;
   const payload = {
+    ...(existing || {}),
     ownerId: currentUser.id, ownerName: currentUser.gamertag, roleType, name, dob,
     dl: document.getElementById('civDl').value, cwl: document.getElementById('civCwl').value,
     pilot: document.getElementById('civPilot').value, fwc: document.getElementById('civFwc').value,
@@ -2793,18 +2997,53 @@ async function saveCitizen() {
     cancelEditCiv();
     showToast(`✅ Character ${name} updated!`);
   } else {
-    if (state.citizens.some(c => c.name.toLowerCase() === name.toLowerCase())) return alert('A character with that name already exists.');
     state.citizens.push(payload);
     awardPoints('CIV-' + Date.now(), currentUser.gamertag, 'CIV', 'Character Created', 2);
     showToast(`🪪 Character ${name} created (+2 Pts)!`);
   }
-  ['civName','civDob','civMedCond'].forEach(x => document.getElementById(x).value = '');
+  ['civName','civDob','civMedCond'].forEach(x => { if (document.getElementById(x)) document.getElementById(x).value = ''; });
   await saveState();
+}
+
+async function transferDeceasedEstate(deadName) {
+  const dead = state.citizens.find(c => c.ownerId === currentUser.id && c.name === deadName && c.deceased);
+  if (!dead) return;
+  const living = state.citizens.filter(c => c.ownerId === currentUser.id && !c.deceased);
+  if (!living.length) return alert('Create a living character first to receive the estate inheritance.');
+  const bankAmt = Number(dead.bank || 0);
+  const cashAmt = Number(dead.cash || 0);
+  const total = bankAmt + cashAmt;
+  if (total <= 0) return alert(`${dead.name} has $0 in Bank & Clean Cash to transfer.`);
+  const targetName = living.length === 1 ? living[0].name : prompt(`Transfer $${total.toLocaleString()} estate to which living character?\nAvailable: ${living.map(c => c.name).join(', ')}`, living[0].name);
+  if (!targetName) return;
+  const heir = living.find(c => c.name.toLowerCase() === targetName.trim().toLowerCase());
+  if (!heir) return alert('Living character not found.');
+  heir.bank = Number(heir.bank || 0) + bankAmt;
+  heir.cash = Number(heir.cash || 0) + cashAmt;
+  dead.bank = 0;
+  dead.cash = 0;
+  logAudit(`${currentUser.gamertag} transferred $${total.toLocaleString()} estate funds from deceased ${dead.name} to ${heir.name}`);
+  await saveState();
+  showToast(`💸 Transferred $${total.toLocaleString()} estate to ${heir.name}!`);
+}
+
+async function buryDeceasedCharacter(deadName) {
+  const dead = state.citizens.find(c => c.ownerId === currentUser.id && c.name === deadName && c.deceased);
+  if (!dead) return;
+  const rem = Number(dead.bank || 0) + Number(dead.cash || 0);
+  if (rem > 0 && !confirm(`${dead.name} still has $${rem.toLocaleString()} in un-transferred funds! Bury anyway? (Cancel to transfer funds first)`)) return;
+  if (!confirm(`Permanently bury & release ${dead.name} from your character roster? Their Death Certificate (${dead.deathCertId || 'ME-401'}) will remain archived in the Morgue.`)) return;
+  state.citizens = state.citizens.filter(c => !(c.ownerId === currentUser.id && c.name === deadName));
+  logAudit(`${currentUser.gamertag} buried deceased character ${deadName} (freed roster slot)`);
+  await saveState();
+  showToast(`🪦 ${deadName} has been buried and your roster slot is free!`);
 }
 
 function editCitizen(name) {
   const c = state.citizens.find(x => x.ownerId === currentUser.id && x.name === name);
   if (!c) return;
+  if (c.deceased) return alert(`${c.name} is pronounced DECEASED (${c.deathCertId || 'Form ME-401'}) and cannot be edited.`);
+
   document.getElementById('editingCivOriginalName').value = c.name;
   document.getElementById('civFormTitle').textContent = '✏️ Edit Character: ' + c.name;
   document.getElementById('civRoleType').value = c.roleType || 'Civilian';
@@ -3038,6 +3277,254 @@ function openEsrpDiscord() {
   const url = (state.discordInviteUrl || '').trim();
   if (!url) return alert('Main Ops has not set the ESRP Discord invite link yet.');
   window.open(url, '_blank', 'noopener');
+}
+
+let _lastPlayedEasId = null;
+
+function renderMorgueTab() {
+  const sel = document.getElementById('meDeceasedSelect');
+  if (sel) {
+    const living = (state.citizens || []).filter(c => !c.deceased);
+    sel.innerHTML = living.length
+      ? living.map(c => `<option value="${c.name}">${c.name} (DOB: ${c.dob || 'N/A'} • ${c.roleType || 'Civilian'})</option>`).join('')
+      : '<option value="">-- No Living Characters Available --</option>';
+  }
+  const timeEl = document.getElementById('meTimeInput');
+  if (timeEl && !timeEl.value) {
+    timeEl.value = new Date().toLocaleDateString('en-US') + ' • ' + getEasternTimeStr();
+  }
+  const list = document.getElementById('morgueRecordsList');
+  if (!list) return;
+  const recs = state.morgueReports || [];
+  list.innerHTML = recs.length ? recs.map(r => `
+    <div class="of-box" style="margin-bottom:8px; border-color:#7f1d1d;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <strong style="color:#fca5a5;">⚰️ ${r.name}</strong>
+        <span class="tag tag-felony">${r.id}</span>
+      </div>
+      <div style="font-size:0.76rem; color:#cbd5e1; margin-top:3px;">
+        <strong>Manner:</strong> ${r.manner} • <strong>Time:</strong> ${r.time}<br>
+        <strong>Location:</strong> ${r.loc} • <strong>Coroner/Unit:</strong> ${r.by}<br>
+        <strong>Status:</strong> <span style="color:#fde047;">${r.storageStatus}</span>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+        <button class="btn-primary" style="padding:4px 8px; font-size:0.74rem;" onclick="viewDeathCertificateModal('${r.id}')">📜 View Death Certificate</button>
+        <button class="btn-ghost" style="padding:4px 8px; font-size:0.74rem;" onclick="cycleMorgueStorage('${r.id}')">🔄 Update Autopsy / Release</button>
+      </div>
+    </div>`).join('') : '<small style="color:var(--muted);">No sealed Certificates of Death on file.</small>';
+}
+
+async function submitDeathCertificate() {
+  const citName = document.getElementById('meDeceasedSelect')?.value;
+  const time = document.getElementById('meTimeInput')?.value.trim() || getEasternTimeStr();
+  const loc = document.getElementById('meLocInput')?.value.trim() || 'Unknown Location';
+  const manner = document.getElementById('meMannerSelect')?.value || 'Undetermined';
+  const storageStatus = document.getElementById('meStorageSelect')?.value || 'In Morgue — Awaiting Autopsy';
+  const cause = document.getElementById('meCauseInput')?.value.trim();
+  if (!citName || !cause) return alert('Select a character and enter the Primary Cause of Death.');
+  const cit = (state.citizens || []).find(c => c.name === citName);
+
+  // Auto-close any open warrants for the deceased character
+  (state.bolos || []).forEach(b => {
+    if (b.subject && b.subject.toLowerCase() === cit.name.toLowerCase() && b.status !== 'CLOSED (SUBJECT DECEASED)') {
+      b.status = 'CLOSED (SUBJECT DECEASED)';
+    }
+  });
+
+  state.morgueReports = state.morgueReports || [];
+  state.morgueReports.unshift({
+    id: certId,
+    citId: cit.id,
+    ownerId: cit.ownerId,
+    name: cit.name,
+    dob: cit.dob || 'N/A',
+    gender: cit.gender || 'N/A',
+    photo: cit.photo || '',
+    time, loc, manner, storageStatus, cause,
+    by: activeUnit ? `${activeUnit.callsign} — ${activeUnit.charName} (${activeUnit.dept})` : currentUser.gamertag
+  });
+  if (state.morgueReports.length > 40) state.morgueReports.length = 40;
+
+  document.getElementById('meCauseInput').value = '';
+  document.getElementById('meLocInput').value = '';
+  logAudit(`Sealed Death Certificate ${certId} for ${cit.name} (${manner} — ${cause}) by ${activeUnit ? activeUnit.charName : currentUser.gamertag}`);
+  await saveState();
+  renderMorgueTab();
+  viewDeathCertificateModal(certId);
+  showToast(`⚰️ Death Certificate ${certId} sealed!`);
+}
+
+async function cycleMorgueStorage(certId) {
+  const rec = (state.morgueReports || []).find(r => r.id === certId);
+  if (!rec) return;
+  const stages = [
+    'In Morgue — Awaiting Autopsy',
+    'Autopsy Complete — Held for Investigation',
+    'Released to Funeral Home / Next of Kin'
+  ];
+  const idx = stages.indexOf(rec.storageStatus);
+  rec.storageStatus = stages[(idx + 1) % stages.length];
+  logAudit(`Updated Morgue status for ${rec.name} (${certId}) -> ${rec.storageStatus}`);
+  await saveState();
+  renderMorgueTab();
+  showToast(`🧊 Updated status: ${rec.storageStatus}`);
+}
+
+function viewDeathCertificateModal(certId) {
+  const rec = (state.morgueReports || []).find(r => r.id === certId);
+  if (!rec) return alert('Death Certificate record not found.');
+  let modal = document.getElementById('deathCertViewerModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'deathCertViewerModal';
+    modal.className = 'modal-backdrop';
+    document.body.appendChild(modal);
+  }
+  modal.classList.remove('hidden');
+  modal.innerHTML = `
+    <div class="modal-box paper-form" style="max-width:620px;">
+      <div class="paper-header">
+        <div>
+          <strong>STATE OF LEONIDA • DEPARTMENT OF HEALTH & MEDICAL EXAMINER</strong><br>
+          <small>CERTIFICATE OF DEATH • FORM ME-401 • RECORD #${rec.id}</small>
+        </div>
+        <span class="paper-stamp">DECEASED</span>
+      </div>
+      <div style="display:flex; gap:12px; align-items:center; margin-bottom:10px; border-bottom:1px solid #94a3b8; padding-bottom:8px;">
+        <div style="width:64px; height:76px; background:#cbd5e1; border:1px solid #334155; display:flex; align-items:center; justify-content:center; font-size:2rem; overflow:hidden;">
+          ${rec.photo ? `<img src="${rec.photo}" style="width:100%;height:100%;object-fit:cover;" onerror="this.remove()">` : '👤'}
+        </div>
+        <div style="font-size:0.84rem; line-height:1.45;">
+          <strong>DECEDENT FULL NAME:</strong> ${rec.name.toUpperCase()}<br>
+          <strong>DATE OF BIRTH:</strong> ${rec.dob} • <strong>SEX:</strong> ${rec.gender}<br>
+          <strong>DATE & TIME PRONOUNCED:</strong> ${rec.time}<br>
+          <strong>PLACE OF DEATH:</strong> ${rec.loc}
+        </div>
+      </div>
+      <div style="font-size:0.84rem; line-height:1.5; margin-bottom:10px;">
+        <strong>MANNER OF DEATH:</strong> ${rec.manner.toUpperCase()}<br>
+        <strong>IMMEDIATE CAUSE OF DEATH & FINDINGS:</strong><br>
+        <div style="background:#e2e8f0; border:1px solid #64748b; padding:8px; margin-top:4px;">${rec.cause}</div>
+      </div>
+      <div style="font-size:0.8rem; border-top:2px solid #0f172a; padding-top:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div><strong>CERTIFYING CORONER / OFFICER:</strong> ${rec.by}<br><strong>DISPOSITION:</strong> ${rec.storageStatus}</div>
+        <button class="btn-primary" style="font-family:sans-serif;" onclick="document.getElementById('deathCertViewerModal').classList.add('hidden')">Close Certificate</button>
+      </div>
+    </div>`;
+}
+
+function openWeatherEasModal() {
+  const w = state.weather || {};
+  if (w.current) document.getElementById('wxCurrentSel').value = w.current;
+  if (w.expected) document.getElementById('wxExpectedSel').value = w.expected;
+  if (w.snowLevel) document.getElementById('wxSnowSel').value = w.snowLevel;
+  document.getElementById('wxNoteInput').value = w.note || '';
+  document.getElementById('weatherEasModal').classList.remove('hidden');
+}
+
+function closeWeatherEasModal() {
+  document.getElementById('weatherEasModal').classList.add('hidden');
+}
+
+async function saveLeonidaForecast() {
+  state.weather = {
+    current: document.getElementById('wxCurrentSel').value,
+    expected: document.getElementById('wxExpectedSel').value,
+    snowLevel: document.getElementById('wxSnowSel').value,
+    note: document.getElementById('wxNoteInput').value.trim(),
+    updatedBy: activeUnit ? `${activeUnit.charName} (${activeUnit.dept})` : currentUser.gamertag
+  };
+  logAudit(`${state.weather.updatedBy} updated Leonida Weather: ${state.weather.current} -> ${state.weather.expected} (Snow: ${state.weather.snowLevel})`);
+  await saveState();
+  closeWeatherEasModal();
+  showToast('🌦️ Leonida Weather App updated for all players!');
+}
+
+function playEasWeatherAudio(alertObj, forceReplay = false) {
+  if (!alertObj || audioMuted) return;
+  if (!forceReplay && _lastPlayedEasId === alertObj.id) return;
+  _lastPlayedEasId = alertObj.id;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = ctx.currentTime;
+    // 1. Triple SAME Header Data Burst
+    for (let b = 0; b < 3; b++) {
+      const start = now + b * 0.45;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(2083, start);
+      osc.frequency.setValueAtTime(1562, start + 0.08);
+      osc.frequency.setValueAtTime(2083, start + 0.16);
+      osc.frequency.setValueAtTime(1562, start + 0.24);
+      gain.gain.setValueAtTime(0.08, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.34);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(start); osc.stop(start + 0.35);
+    }
+    // 2. Dual-Tone EAS Attention Signal (853 Hz + 960 Hz)
+    [853, 960].forEach(freq => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + 1.45);
+      gain.gain.setValueAtTime(0.09, now + 1.45);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 3.25);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now + 1.45); osc.stop(now + 3.3);
+    });
+    // 3. Robotic NOAA Weather Radio Voice
+    setTimeout(() => {
+      if (!('speechSynthesis' in window) || audioMuted) return;
+      window.speechSynthesis.cancel();
+      const extra = alertObj.details ? ` ${alertObj.details}.` : '';
+      const script = `The National Weather Service in Vice City has issued a ${alertObj.type} for the following counties in the State of Leonida: ${alertObj.counties}, until ${alertObj.untilStr}.${extra} Take immediate safety precautions.`;
+      const utter = new SpeechSynthesisUtterance(script);
+      utter.rate = 0.92;
+      utter.pitch = 0.78;
+      window.speechSynthesis.speak(utter);
+    }, 3350);
+  } catch (e) {}
+}
+
+function testEasWeatherBroadcast() {
+  playEasWeatherAudio({
+    id: 'TEST-' + Date.now(),
+    type: 'Tornado Warning',
+    counties: 'Vice-Dade County and Leonida Keys',
+    untilStr: getEasternTimeStr(),
+    details: 'This is a pre-session Emergency Alert System test broadcast'
+  }, true);
+}
+
+async function broadcastEasWeatherAlert() {
+  const type = document.getElementById('easTypeSel').value;
+  const mins = parseInt(document.getElementById('easDurationSel').value || '30', 10);
+  const checked = Array.from(document.querySelectorAll('#easCountyChecks input:checked')).map(c => c.value);
+  const counties = checked.length ? checked.join(', ') : 'All Leonida Counties';
+  const details = document.getElementById('easDetailsInput').value.trim();
+  const expDate = new Date(Date.now() + mins * 60000);
+  const untilStr = expDate.toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', hour12: true }) + ' EST';
+  const issuedBy = activeUnit ? `${activeUnit.charName} (${activeUnit.dept})` : currentUser.gamertag;
+  state.activeWeatherAlert = {
+    id: 'EAS-' + Date.now(),
+    type, counties, details, untilStr,
+    expiresAt: Date.now() + mins * 60000,
+    issuedBy
+  };
+  logAudit(`${issuedBy} triggered NOAA/EAS ${type} for ${counties} until ${untilStr}${details ? ` — ${details}` : ''}`);
+  await saveState();
+  closeWeatherEasModal();
+  playEasWeatherAudio(state.activeWeatherAlert, true);
+  showToast(`🚨 NOAA/EAS ${type} broadcast to all devices!`);
+}
+
+async function clearActiveWeatherAlert() {
+  state.activeWeatherAlert = null;
+  logAudit(`${activeUnit ? activeUnit.charName : currentUser.gamertag} expired/cleared active Severe Weather Warning`);
+  await saveState();
+  closeWeatherEasModal();
+  showToast('✅ Severe Weather Warning expired!');
 }
 
 function openSessionHostPanel() {
@@ -3466,14 +3953,17 @@ const CORE_PHONE_APPS = [
   { id: 'IDCARD', icon: '🪪', name: 'Leonida ID', core: true },
   { id: 'GARAGE', icon: '🚗', name: 'Garage/Imp', core: true },
   { id: 'DIAL', icon: '🚨', name: '911 & Tow', core: true },
+  { id: 'WEATHER', icon: '🌦️', name: 'Weather', core: true },
   { id: 'APPSTORE', icon: '🔵', name: 'App Store', core: true }
 ];
 const OPTIONAL_PHONE_APPS = [
   { id: 'SERVICES', icon: '🚕', name: 'Services/Jobs', desc: 'Taxi, Mechanic, Delivery & On-Duty Businesses' },
   { id: 'NEWS', icon: '📰', name: 'Weazel News', desc: 'Breaking News, Public Alerts & Active Warrants' },
   { id: 'STORE', icon: '🏪', name: 'Auto & Armory', desc: 'Fontana Motorsports & Ammu-Nation Store' },
-  { id: 'WASH', icon: '💰', name: 'Cash & Hustle', desc: 'Street Cash, Check-Cashing & Fake IDs' }
+  { id: 'WASH', icon: '💰', name: 'Cash & Hustle', desc: 'Street Cash, Check-Cashing & Fake IDs' },
+  { id: 'DISCORD', icon: '🎮', name: 'ESRP Discord', desc: 'Launch Official ESRP Discord Server App / Tab' }
 ];
+
 
 function getInstalledPhoneApps() {
   try {
@@ -3535,6 +4025,39 @@ function renderPhoneApp() {
     return;
   }
   if (dots) dots.textContent = '';
+
+    if (_phoneApp === 'DISCORD') {
+    openEsrpDiscord();
+    openPhoneScreen('HOME');
+    return;
+  }
+
+  if (_phoneApp === 'WEATHER') {
+    const w = state.weather || { current: '☀️ Clear & Sunny (86°F)', expected: '⛅ Warm Coastal Breeze (82°F)', note: 'Normal Leonida patrol conditions.', snowLevel: 'None' };
+    const eas = state.activeWeatherAlert && (!state.activeWeatherAlert.expiresAt || Date.now() < state.activeWeatherAlert.expiresAt) ? state.activeWeatherAlert : null;
+    body.innerHTML = `
+      <div style="font-weight:800; font-size:0.86rem; margin-bottom:6px;">🌦️ Leonida Weather & EAS</div>
+      ${eas ? `
+        <div style="background:#7f1d1d; border:1.5px solid #ef4444; border-radius:10px; padding:8px; margin-bottom:8px;">
+          <div style="font-weight:900; font-size:0.78rem; color:#fecaca;">🚨 ${eas.type.toUpperCase()}</div>
+          <div style="font-size:0.7rem; color:#fee2e2; margin-top:3px;"><strong>Counties:</strong> ${eas.counties}</div>
+          <div style="font-size:0.7rem; color:#fee2e2;"><strong>Expires:</strong> ${eas.untilStr}</div>
+          ${eas.details ? `<div style="font-size:0.69rem; color:#fef2f2; margin-top:3px;">${eas.details}</div>` : ''}
+          <button class="btn-danger" style="width:100%; margin-top:6px; padding:4px; font-size:0.72rem;" onclick="playEasWeatherAudio(state.activeWeatherAlert, true)">🔊 Replay NOAA Broadcast</button>
+        </div>` : `<div style="background:rgba(20,83,45,0.55); border:1px solid #22c55e; border-radius:8px; padding:6px 8px; font-size:0.72rem; color:#bbf7d0; margin-bottom:8px;">✅ No active NWS Severe Weather Warnings.</div>`}
+      <div style="background:rgba(15,23,42,0.88); border:1px solid #334155; border-radius:10px; padding:8px; margin-bottom:6px;">
+        <div style="font-size:0.68rem; color:#94a3b8; text-transform:uppercase;">Current Conditions</div>
+        <div style="font-size:0.88rem; font-weight:800; color:#38bdf8; margin-top:2px;">${w.current}</div>
+        ${w.snowLevel && w.snowLevel !== 'None' ? `<div style="margin-top:4px;"><span class="tag tag-felony">❄️ ${w.snowLevel}</span></div>` : ''}
+      </div>
+      <div style="background:rgba(15,23,42,0.88); border:1px solid #334155; border-radius:10px; padding:8px; margin-bottom:6px;">
+        <div style="font-size:0.68rem; color:#94a3b8; text-transform:uppercase;">Expected Next Forecast</div>
+        <div style="font-size:0.82rem; font-weight:700; color:#fde047; margin-top:2px;">${w.expected}</div>
+        <div style="font-size:0.71rem; color:#cbd5e1; margin-top:4px;">${w.note || ''}</div>
+      </div>
+      <div style="font-size:0.68rem; color:#94a3b8; text-align:center;">Active AOP: <strong>${state.aop || 'Statewide Leonida'}</strong></div>`;
+    return;
+  }
 
   if (_phoneApp === 'APPSTORE') {
     const installedIds = new Set(getInstalledPhoneApps());
@@ -4654,9 +5177,30 @@ const canDelUpd = currentUser && (currentUser.isStaff || currentUser.isMainOps);
 document.getElementById('cadUpdatesFeed').innerHTML = (state.updates || []).map((u, idx) => `<div class="of-box" style="margin-bottom:6px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><div><strong>${u.title}</strong> <small style="color:var(--muted);">(${u.date} by ${u.by})</small><br><small>${u.desc}</small></div>${canDelUpd ? `<button class="btn-danger" style="padding:2px 7px; font-size:0.7rem; flex-shrink:0;" onclick="deleteCadUpdate('${u.id || idx}')">🗑️ Delete</button>` : ''}</div>`).join('') || '<small style="color:var(--muted);">No updates posted yet.</small>';
 
   const myCits = state.citizens.filter(c => c.ownerId === currentUser.id);
-  document.getElementById('assetOwnerSelect').innerHTML = myCits.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
-  document.getElementById('myCivList').innerHTML = myCits.map(c => `<div class="of-box" style="margin-bottom:8px;"><strong>${c.name}</strong> (${c.roleType||'Civilian'}) • DOB: ${c.dob}<br><small>DL: ${c.dl} | CWL: ${c.cwl}</small><div style="margin-top:6px; display:flex; gap:6px;"><button class="btn-primary" style="padding:3px 7px;" onclick="editCitizen('${c.name.replace(/'/g,"\\'")}')">Edit</button>${c.dl!=='Valid'?`<button class="btn-warn" style="padding:3px 7px;" onclick="requestLicenseReinstatement('${c.name.replace(/'/g,"\\'")}')">Request Reinstatement</button>`:''}</div></div>`).join('') || '<small style="color:var(--muted);">No characters created yet.</small>';
-  document.getElementById('myAssetsList').innerHTML = state.assets.filter(a => a.ownerId === currentUser.id).map(a => `<div class="of-box" style="margin-bottom:6px;"><strong>${a.type}:</strong> ${a.model} • <span class="tag tag-inf">${a.identifier}</span> (${a.ownerName})</div>`).join('') || '<small style="color:var(--muted);">No registered assets yet.</small>';
+  const livingCits = myCits.filter(c => !c.deceased);
+  document.getElementById('assetOwnerSelect').innerHTML = livingCits.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+  document.getElementById('myCivList').innerHTML = myCits.map(c => {
+    const safeName = c.name.replace(/'/g, "\\'");
+    if (c.deceased) {
+      const estTotal = Number(c.bank || 0) + Number(c.cash || 0);
+      return `<div class="of-box" style="margin-bottom:8px; border-color:#dc2626; background:rgba(127,29,29,0.28);">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:#fca5a5;">⚰️ ${c.name}</strong>
+          <span class="tag tag-felony">DECEASED • ${c.deathCertId || 'ME-401'}</span>
+        </div>
+        <small style="color:#fecaca;">Pronounced: ${c.deathDate || 'On File'} • Cause: ${c.deathCause || 'See Certificate'}</small><br>
+        <small style="color:#fde047;">Estate Funds Remaining: $${estTotal.toLocaleString()}</small>
+        <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+          ${c.deathCertId ? `<button class="btn-primary" style="padding:3px 7px;" onclick="viewDeathCertificateModal('${c.deathCertId}')">📜 View Certificate</button>` : ''}
+          ${estTotal > 0 ? `<button class="btn-success" style="padding:3px 7px;" onclick="transferDeceasedEstate('${safeName}')">💸 Transfer Estate ($${estTotal.toLocaleString()})</button>` : ''}
+          <button class="btn-danger" style="padding:3px 7px;" onclick="buryDeceasedCharacter('${safeName}')">🪦 Bury Character</button>
+        </div>
+      </div>`;
+    }
+    return `<div class="of-box" style="margin-bottom:8px;"><strong>${c.name}</strong> (${c.roleType||'Civilian'}) • DOB: ${c.dob}<br><small>DL: ${c.dl} | CWL: ${c.cwl}</small><div style="margin-top:6px; display:flex; gap:6px;"><button class="btn-primary" style="padding:3px 7px;" onclick="editCitizen('${safeName}')">Edit</button>${c.dl!=='Valid'?`<button class="btn-warn" style="padding:3px 7px;" onclick="requestLicenseReinstatement('${safeName}')">Request Reinstatement</button>`:''}</div></div>`;
+  }).join('') || '<small style="color:var(--muted);">No characters created yet.</small>';
+  if (typeof renderMorgueTab === 'function') renderMorgueTab();
+document.getElementById('myAssetsList').innerHTML = state.assets.filter(a => a.ownerId === currentUser.id).map(a => `<div class="of-box" style="margin-bottom:6px;"><strong>${a.type}:</strong> ${a.model} • <span class="tag tag-inf">${a.identifier}</span> (${a.ownerName})</div>`).join('') || '<small style="color:var(--muted);">No registered assets yet.</small>';
 
   const approvedUsers = state.users.filter(u => u.approved && !u.kicked);
   document.getElementById('oocWarnUserSelect').innerHTML = approvedUsers.map(u => `<option value="${u.id}">${u.gamertag} (${u.discord})</option>`).join('');
