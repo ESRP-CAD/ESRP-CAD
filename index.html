@@ -1220,14 +1220,16 @@
 
     <div class="card">
       <h3>🔔 Pre-RP Chime & Alert Soundboard</h3>
-      <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">Test all CAD tones and the NOAA/EAS robotic weather voice locally on your device before starting the session:</p>
+      <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">Preview all CAD dispatch chimes, Fire/EMS tone drops, and the NOAA/EAS robotic weather voice locally before starting the session:</p>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button class="btn-primary" onclick="playTone('newcall')">📞 Test 911 New Call Tone</button>
-        <button class="btn-danger" onclick="playTone('sig100')">🚨 Test Signal 100 Tone</button>
-        <button class="btn-danger" onclick="playTone('panic')">🆘 Test 10-99 / Panic Tone</button>
-        <button class="btn-warn" onclick="playTone('bolo')">📻 Test BOLO / Hit Chime</button>
+        <button type="button" class="btn-danger" onclick="playTone('panic')">🆘 Test 10-99 / Panic</button>
+        <button type="button" class="btn-warn" onclick="playTone('sig100')">🚨 Test Signal 100</button>
+        <button type="button" class="btn-primary" onclick="playTone('call')">📞 Test New Call</button>
+        <button type="button" class="btn-success" onclick="playTone('attach')">✅ Test Attach</button>
+        <button type="button" class="btn-purple" onclick="playTone('backup')">🚓 Test Backup</button>
+        <button type="button" class="btn-danger" onclick="playTone('firedrop')">🚒 Test Fire/EMS Tone Drop</button>
       </div>
-      <button class="btn-purple" style="width:100%; margin-top:8px;" onclick="testEasWeatherBroadcast()">🌪️ Test Real NOAA / EAS Tone & Robotic Voice</button>
+      <button type="button" class="btn-purple" style="width:100%; margin-top:8px;" onclick="testEasWeatherBroadcast()">🌪️ Test Real NOAA / EAS Tone & Robotic Voice</button>
     </div>
   </div>
 </div>
