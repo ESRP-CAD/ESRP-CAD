@@ -3448,31 +3448,45 @@ function playEasWeatherAudio(alertObj, forceReplay = false) {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const now = ctx.currentTime;
-    // 1. Triple SAME Header Data Burst
-    for (let b = 0; b < 3; b++) {
-      const start = now + b * 0.45;
+    // 1. True 520.83 Baud (1.92ms/bit) AFSK SAME Header Bursts + VHF Bandpass Filter
+    const vhfFilter = ctx.createBiquadFilter();
+    vhfFilter.type = 'bandpass';
+    vhfFilter.frequency.setValueAtTime(1400, now);
+    vhfFilter.Q.setValueAtTime(0.85, now);
+    vhfFilter.connect(ctx.destination);
+
+    const bitDur = 0.00192; // Exact 520.83 bps NOAA SAME bit rate
+    const preambleAndHeader = [0xAB,0xAB,0xAB,0xAB,0xAB,0xAB,0xAB,0xAB,0xAB,0xAB,0xAB,0xAB,0xAB,0xAB,0xAB,0xAB,0x5A,0x43,0x5A,0x43,0x2D,0x57,0x58,0x52,0x2D,0x54,0x4F,0x52,0x2D,0x30,0x31,0x32,0x30,0x38,0x36,0x2B,0x30,0x30,0x33,0x30,0x2D];
+    for (let burst = 0; burst < 3; burst++) {
+      const bStart = now + burst * 1.65;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(2083, start);
-      osc.frequency.setValueAtTime(1562, start + 0.08);
-      osc.frequency.setValueAtTime(2083, start + 0.16);
-      osc.frequency.setValueAtTime(1562, start + 0.24);
-      gain.gain.setValueAtTime(0.08, start);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.34);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(start); osc.stop(start + 0.35);
+      osc.type = 'sine';
+      let t = bStart;
+      preambleAndHeader.forEach(byte => {
+        for (let bit = 0; bit < 8; bit++) {
+          const isOne = (byte >> bit) & 1;
+          osc.frequency.setValueAtTime(isOne ? 2083.3 : 1562.5, t);
+          t += bitDur;
+        }
+      });
+      gain.gain.setValueAtTime(0.16, bStart);
+      gain.gain.setValueAtTime(0.16, t - 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.02);
+      osc.connect(gain); gain.connect(vhfFilter);
+      osc.start(bStart); osc.stop(t + 0.03);
     }
-    // 2. Authentic East Coast NOAA Weather Radio 1050 Hz Warning Alarm Tone
+
+    // 2. Authentic NOAA Weather Radio 1050 Hz Warning Alarm Tone
     const nwrOsc = ctx.createOscillator();
     const nwrGain = ctx.createGain();
     nwrOsc.type = 'sine';
-    nwrOsc.frequency.setValueAtTime(1050, now + 1.45);
-    nwrGain.gain.setValueAtTime(0.14, now + 1.45);
-    nwrGain.gain.setValueAtTime(0.14, now + 3.15);
-    nwrGain.gain.exponentialRampToValueAtTime(0.001, now + 3.30);
-    nwrOsc.connect(nwrGain); nwrGain.connect(ctx.destination);
-    nwrOsc.start(now + 1.45); nwrOsc.stop(now + 3.32);
+    nwrOsc.frequency.setValueAtTime(1050, now + 5.10);
+    nwrGain.gain.setValueAtTime(0.18, now + 5.10);
+    nwrGain.gain.setValueAtTime(0.18, now + 7.10);
+    nwrGain.gain.exponentialRampToValueAtTime(0.001, now + 7.25);
+    nwrOsc.connect(nwrGain); nwrGain.connect(vhfFilter);
+    nwrOsc.start(now + 5.10); nwrOsc.stop(now + 7.30);
 
     // 3. Robotic NOAA Weather Radio Voice
     setTimeout(() => {
