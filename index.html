@@ -5491,7 +5491,7 @@ document.getElementById('myAssetsList').innerHTML = state.assets.filter(a => a.o
   document.getElementById('oocWarnUserSelect').innerHTML = approvedUsers.map(u => `<option value="${u.id}">${u.gamertag} (${u.discord})</option>`).join('');
   document.getElementById('oocWarningsAdminList').innerHTML = state.oocWarnings.slice(0, 15).map(w => `<div class="of-box" style="margin-bottom:4px;"><span class="tag tag-felony">${w.level}</span> <strong>${w.gamertag}</strong> — ${w.rule} (${w.date})</div>`).join('');
 
-  if (currentUser.isMainOps) {
+ if (currentUser.isMainOps) {
     const mq = (document.getElementById('mainOpsUserSearch').value || '').toLowerCase();
     document.getElementById('mainOpsUsersTable').innerHTML = approvedUsers.filter(u => !mq || u.gamertag.toLowerCase().includes(mq) || u.discord.toLowerCase().includes(mq) || u.email.toLowerCase().includes(mq)).map(u => `<tr>
       <td><strong>${u.gamertag}</strong> (${u.discord})<br><small style="color:#93c5fd;">${u.email}</small></td>
@@ -5500,11 +5500,13 @@ document.getElementById('myAssetsList').innerHTML = state.assets.filter(a => a.o
         <label><input type="checkbox" ${u.isMainOps?'checked':''} onchange="toggleMainOpsRole('${u.id}','isMainOps')"> Main Ops</label>
         <label><input type="checkbox" ${u.isStaff?'checked':''} onchange="toggleMainOpsRole('${u.id}','isStaff')"> Staff</label>
         <label><input type="checkbox" ${u.isDeptHead?'checked':''} onchange="toggleMainOpsRole('${u.id}','isDeptHead')"> Dept Head</label>
+        <label><input type="checkbox" ${u.isSessionHost?'checked':''} onchange="toggleMainOpsRole('${u.id}','isSessionHost')"> Session Host</label>
       </td>
       <td><small>${(u.approvedAgencies||[]).length} agencies • ${formatShiftHours(u.shiftSeconds)}</small></td>
-      <td><button class="btn-danger" style="padding:3px 7px;" onclick="kickMember('${u.id}')">Kick</button></td></tr>`).join('');
+      <td style="display:flex; gap:4px; flex-wrap:wrap;"><button class="btn-warn" style="padding:3px 7px;" onclick="removeMemberAccount('${u.id}')">Remove</button><button class="btn-danger" style="padding:3px 7px;" onclick="banMemberAccount('${u.id}')">🔨 Ban</button></td></tr>`).join('');
     document.getElementById('auditLogBox').innerHTML = state.auditLog.map(l => `<div>[${l.time}] ${l.text}</div>`).join('');
   }
+
   const pendingUsers = state.users.filter(u => !u.approved && !u.kicked);
   document.getElementById('pendingCount').textContent = pendingUsers.length;
   document.getElementById('pendingTable').innerHTML = pendingUsers.map(u => `<tr><td><strong>${u.gamertag}</strong></td><td>${u.discord}</td><td>Civilian</td><td><button class="btn-success" style="padding:3px 7px;" onclick="approveUser('${u.id}',true)">Approve</button> <button class="btn-danger" style="padding:3px 7px;" onclick="approveUser('${u.id}',false)">Deny</button></td></tr>`).join('');
