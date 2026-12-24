@@ -1087,80 +1087,36 @@
       </div>
       <button class="btn-primary" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="submitTowCompanyApp()">✍️ SUBMIT FORM DOT-301 FOR STAFF APPROVAL</button>
     </div>
-
 </div>
-   
 <div id="mainOpsScreen" class="container hidden">
-    <div class="card" style="border:1.5px solid #5865F2;">
-    <h3>🔔 Main Ops: Discord Live Audit & Session Webhooks (Zero Firebase Storage)</h3>
-    <div class="grid-2">
-      <div>
-        <label>🛡️ Staff Full Audit Webhook URL (Permanent Searchable Log)</label>
-        <input id="opsAuditWebhook" type="password" placeholder="https://discord.com...">
-      </div>
-      <div>
-        <label>📢 Public RP Session Open/Close Webhook URL (Optional)</label>
-        <input id="opsSessionWebhook" type="password" placeholder="https://discord.com...">
-      </div>
+  <div class="card" style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+    <div>
+      <h2 style="border:none; margin:0; padding:0; color:#fde047;">🛡️ Main Operations Command Panel</h2>
+      <small style="color:var(--muted);">Full community governance: accounts, bans, roles, webhooks, registry, leaderboards & server configuration.</small>
     </div>
-    <div style="display:flex; gap:8px; margin-top:8px;">
-      <button class="btn-primary" onclick="saveDiscordWebhooks()">💾 Save Webhook URLs</button>
-      <button class="btn-ghost" onclick="testDiscordWebhooks()">🧪 Send Test Alert to Discord</button>
+    <button class="btn-ghost" onclick="backToPortals()">← Back to Portals</button>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" onclick="switchAdminSubTab('moPane', 'MO_USERS', this)">👥 Accounts, Bans & Roles</button>
+    <button type="button" class="tab-btn" onclick="switchAdminSubTab('moPane', 'MO_DISCIPLINE', this)">⚠️ OOC Warnings & Discipline</button>
+    <button type="button" class="tab-btn" onclick="switchAdminSubTab('moPane', 'MO_REGISTRY', this)">🗄️ Registry, Economy & Points</button>
+    <button type="button" class="tab-btn" onclick="switchAdminSubTab('moPane', 'MO_SETTINGS', this)">⚙️ Settings, Webhooks & Audio</button>
+  </div>
+
+  <div id="MO_USERS" class="moPane">
+    <div class="card" style="margin-bottom:14px;">
+      <h3>👥 Full Member Roster, Credentials & Command Panel Access</h3>
+      <input id="mainOpsUserSearch" placeholder="Search member by gamertag, discord, or email..." oninput="renderMainOpsUsers()" style="margin-bottom:8px;">
+      <table><thead><tr><th>Member & Email</th><th>Password</th><th>Command Panels</th><th>Playable Depts</th><th>Actions</th></tr></thead><tbody id="mainOpsUsersTable"></tbody></table>
+    </div>
+    <div class="card" style="border-color:#dc2626;">
+      <h3>🚫 Banned Accounts Registry (Blocks Re-Registration by Gamertag or Email)</h3>
+      <div id="bannedUsersList" style="max-height:180px; overflow-y:auto;"></div>
     </div>
   </div>
 
-  <div class="card" style="border:1.5px solid #10b981;">
-    <h3>🎁 Main Ops: Economy Grant / Giveaway Tool</h3>
-    <div class="grid-3">
-      <div>
-        <label>Recipient Character</label>
-        <select id="opsGiftTarget"></select>
-      </div>
-      <div>
-        <label>Account Type</label>
-        <select id="opsGiftType">
-          <option value="bank">🏦 Fleeca Checking Account</option>
-          <option value="cash">💵 Clean Cash on Hand</option>
-          <option value="dirty">💼 Unwashed Street Cash</option>
-        </select>
-      </div>
-      <div>
-        <label>Amount ($ — use minus to deduct)</label>
-        <input id="opsGiftAmount" type="number" value="5000">
-      </div>
-    </div>
-    <div class="grid-2" style="margin-top:6px;">
-      <div>
-        <label>Reason / Giveaway Note</label>
-        <input id="opsGiftReason" placeholder="e.g. Admin Testing / Weekend Giveaway">
-      </div>
-      <div style="display:flex; align-items:flex-end;">
-        <button class="btn-success" style="width:100%;" onclick="grantOpsMoney()">💸 Send Economy Grant</button>
-      </div>
-    </div>
-  </div>
-  <div class="grid-2" style="margin-bottom:16px;">
-    <div class="card">
-      <h3>⚙️ Server Settings, Zello Radio & Audio Tones</h3>
-      <label>Special Community Registration Password</label><input id="setSpecialPass">
-      <label>Community Logo Image (Under 100 KB)</label><input type="file" id="setLogoFile" accept="image/*" onchange="handleLogoUpload(event)">
-      <div style="display:flex; gap:6px; margin-top:6px;"><button class="btn-danger" style="padding:4px 8px; font-size:0.76rem;" onclick="clearCommunityLogo()">Remove Logo</button></div>
-      <label>Zello Channel Invite Link (MDT Only)</label><input id="setZelloUrl" placeholder="Paste Zello channel link">
-      <label>Zello Channel Name / Info (Optional)</label><input id="setZelloInfo" placeholder="e.g. ESRP Statewide Dispatch">
-      <label>Global Banner Announcement</label><input id="setAnnouncement" placeholder="Leave blank to hide">
-      <label>Current Area of Patrol (AOP)</label><input id="setAop" placeholder="e.g. Vice City / Statewide">
-      <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="saveServerSettings()">Save Server Settings</button>
-      <hr style="border-color:var(--border); margin:12px 0;">
-      <label style="margin-top:0;">🔊 Preview Dispatch Audio Tones (Main Ops Only)</label>
-      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
-        <button type="button" class="btn-danger" style="padding:5px 8px;" onclick="playTone('panic')">Test 10-99 / Panic</button>
-        <button type="button" class="btn-warn" style="padding:5px 8px;" onclick="playTone('sig100')">Test Signal 100</button>
-        <button type="button" class="btn-primary" style="padding:5px 8px;" onclick="playTone('call')">Test New Call</button>
-        <button type="button" class="btn-success" style="padding:5px 8px;" onclick="playTone('attach')">Test Attach</button>
-        <button type="button" class="btn-purple" style="padding:5px 8px;" onclick="playTone('backup')">Test Backup</button>
-        <button type="button" class="btn-danger" style="padding:5px 8px;" onclick="playTone('firedrop')">Test Fire/EMS Tone Drop</button>
-      </div>
-    </div>
+  <div id="MO_DISCIPLINE" class="moPane hidden grid-2">
     <div class="card">
       <h3>⚠️ Issue OOC Member Rule Warning (Strikes)</h3>
       <label>Select Member</label><select id="oocWarnUserSelect"></select>
@@ -1176,94 +1132,196 @@
       <label>Strike Level</label><select id="oocWarnLevel"><option>Verbal Warning</option><option>Strike 1</option><option>Strike 2</option><option>Final Warning</option></select>
       <label>Incident Details</label><textarea id="oocWarnNotes" rows="2"></textarea>
       <button class="btn-danger" style="width:100%; margin-top:10px;" onclick="issueOocWarning()">Issue OOC Warning</button>
-      <div id="oocWarningsAdminList" style="max-height:130px; overflow-y:auto; margin-top:8px; font-size:0.8rem;"></div>
+    </div>
+    <div class="card">
+      <h3>📂 Active OOC Warnings & Strikes Log</h3>
+      <div id="oocWarningsAdminList" style="max-height:310px; overflow-y:auto; font-size:0.8rem;"></div>
     </div>
   </div>
-  <div class="card" style="margin-bottom:16px;">
-    <h3>👥 Full Member Roster, Credentials & Command Panel Access (Main Ops Only)</h3>
-    <input id="mainOpsUserSearch" placeholder="Search member by gamertag, discord, or email..." oninput="renderMainOpsUsers()" style="margin-bottom:8px;">
-    <table><thead><tr><th>Member & Email</th><th>Password</th><th>Command Panels</th><th>Playable Depts</th><th>Actions</th></tr></thead><tbody id="mainOpsUsersTable"></tbody></table>
-  </div>
-  <div class="grid-2">
-    <div class="card">
-      <h3>📋 Post-RP Cleanup & Discord Session Recap</h3>
-      <button class="btn-gold" style="width:100%; margin-bottom:8px;" onclick="copySessionRecap()">📋 Copy Session Leaderboard Recap for Discord</button>
-      <button class="btn-danger" style="width:100%;" onclick="clearSessionData()">🧹 Wipe Calls, Units, Dept Chats & Session Leaderboard</button>
+
+  <div id="MO_REGISTRY" class="moPane hidden">
+    <div class="card" style="border:1.5px solid #10b981; margin-bottom:14px;">
+      <h3>🎁 Main Ops: Economy Grant / Giveaway Tool</h3>
+      <div class="grid-3">
+        <div><label>Recipient Character</label><select id="opsGiftTarget"></select></div>
+        <div><label>Account Type</label><select id="opsGiftType"><option value="bank">🏦 Fleeca Checking Account</option><option value="cash">💵 Clean Cash on Hand</option><option value="dirty">💼 Unwashed Street Cash</option></select></div>
+        <div><label>Amount ($ — use minus to deduct)</label><input id="opsGiftAmount" type="number" value="5000"></div>
+      </div>
+      <div class="grid-2" style="margin-top:6px;">
+        <div><label>Reason / Giveaway Note</label><input id="opsGiftReason" placeholder="e.g. Admin Testing / Weekend Giveaway"></div>
+        <div style="display:flex; align-items:flex-end;"><button class="btn-success" style="width:100%;" onclick="grantOpsMoney()">💸 Send Economy Grant</button></div>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card">
+        <h3>🏆 Leaderboard Points Adjuster</h3>
+        <div class="grid-3" style="gap:6px;">
+          <div><label>Member Gamertag</label><input id="lbAdjName" placeholder="Exact Gamertag"></div>
+          <div><label>Dept</label><select id="lbAdjDept"><option value="LEO">LEO</option><option value="FIRE">Fire/EMS</option><option value="DISPATCH">Dispatch</option><option value="CIV">Civilian</option></select></div>
+          <div><label>Points (±)</label><input id="lbAdjPts" type="number" value="5"></div>
+        </div>
+        <button class="btn-primary" style="width:100%; margin-top:8px;" onclick="adjustLeaderboardPoints()">🏆 Apply Leaderboard Points</button>
+      </div>
+      <div class="card">
+        <h3>🗄️ Registry Lookup & Wipe Tools</h3>
+        <div style="display:flex; gap:6px; margin-bottom:8px;">
+          <input id="regLookupInput" placeholder="Search character, plate, serial, or business...">
+          <button class="btn-primary" onclick="runAdminRegistryLookup()">Search</button>
+        </div>
+        <div id="regLookupResult" style="max-height:110px; overflow-y:auto; font-size:0.78rem; margin-bottom:8px;"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <button class="btn-gold" onclick="copySessionRecap()">📋 Copy Session Recap</button>
+          <button class="btn-danger" onclick="clearSessionData()">🧹 Post-RP Wipe</button>
+        </div>
+      </div>
     </div>
     <div class="card"><h3>📜 System Audit Log</h3><div id="auditLogBox" style="max-height:170px; overflow-y:auto; font-size:0.78rem; color:var(--muted);"></div></div>
   </div>
-</div>
 
+  <div id="MO_SETTINGS" class="moPane hidden grid-2">
+    <div class="card" style="border:1.5px solid #5865F2;">
+      <h3>🔔 Discord Webhooks & Server Invite Link</h3>
+      <label>💬 ESRP Discord Server Invite / Channel URL (For Header & Phone Button)</label>
+      <input id="opsDiscordInvite" placeholder="https://discord.gg...">
+      <label>🛡️ Staff Full Audit Webhook URL</label>
+      <input id="opsAuditWebhook" type="password" placeholder="https://discord.com...">
+      <label>📢 Public RP Session Open/Close Webhook URL</label>
+      <input id="opsSessionWebhook" type="password" placeholder="https://discord.com...">
+      <label>⚖️ Disciplinary & Ban Log Webhook URL (OOC Warnings, Write-Ups & Bans)</label>
+      <input id="opsDisciplineWebhook" type="password" placeholder="https://discord.com...">
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="btn-primary" onclick="saveDiscordWebhooks()">💾 Save Discord Links & Webhooks</button>
+        <button class="btn-ghost" onclick="testDiscordWebhooks()">🧪 Test Webhooks</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>⚙️ Server Settings, Zello & Audio Soundboard</h3>
+      <label>Special Community Registration Password</label><input id="setSpecialPass">
+      <label>Community Logo Image (Under 100 KB)</label><input type="file" id="setLogoFile" accept="image/*" onchange="handleLogoUpload(event)">
+      <div style="display:flex; gap:6px; margin-top:6px;"><button class="btn-danger" style="padding:4px 8px; font-size:0.76rem;" onclick="clearCommunityLogo()">Remove Logo</button></div>
+      <label>Zello Channel Invite Link (MDT Only)</label><input id="setZelloUrl" placeholder="Paste Zello channel link">
+      <label>Zello Channel Name / Info (Optional)</label><input id="setZelloInfo" placeholder="e.g. ESRP Statewide Dispatch">
+      <label>Global Banner Announcement</label><input id="setAnnouncement" placeholder="Leave blank to hide">
+      <label>Current Area of Patrol (AOP)</label><input id="setAop" placeholder="e.g. Vice City / Statewide">
+      <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="saveServerSettings()">Save Server Settings</button>
+      <hr style="border-color:var(--border); margin:12px 0;">
+      <label style="margin-top:0;">🔊 Preview Dispatch & NOAA Audio Tones</label>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+        <button type="button" class="btn-danger" style="padding:5px 8px;" onclick="playTone('panic')">10-99 / Panic</button>
+        <button type="button" class="btn-warn" style="padding:5px 8px;" onclick="playTone('sig100')">Signal 100</button>
+        <button type="button" class="btn-primary" style="padding:5px 8px;" onclick="playTone('call')">New Call</button>
+        <button type="button" class="btn-success" style="padding:5px 8px;" onclick="playTone('attach')">Attach</button>
+        <button type="button" class="btn-purple" style="padding:5px 8px;" onclick="playTone('backup')">Backup</button>
+        <button type="button" class="btn-danger" style="padding:5px 8px;" onclick="playTone('firedrop')">Fire Tone</button>
+        <button type="button" class="btn-primary" style="padding:5px 8px;" onclick="testEasWeatherBroadcast()">🌪️ NOAA / EAS</button>
+      </div>
+    </div>
+  </div>
+</div>
+  
 <div id="staffScreen" class="container hidden">
-  <div class="grid-2" style="margin-bottom:16px;">
-        <div class="card" style="border:1.5px solid #10b981;">
+  <div class="card" style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+    <div>
+      <h2 style="border:none; margin:0; padding:0; color:#fca5a5;">⚙️ Staff Administration Panel</h2>
+      <small style="color:var(--muted);">Manage member approvals, businesses, citizen Fail-RP locks/revives, weather/alert moderation, and CAD updates.</small>
+    </div>
+    <button class="btn-ghost" onclick="backToPortals()">← Back to Portals</button>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" onclick="switchAdminSubTab('stPane', 'ST_APPROVALS', this)">✅ Approvals & Businesses</button>
+    <button type="button" class="tab-btn" onclick="switchAdminSubTab('stPane', 'ST_CITIZENS', this)">🧑‍⚖️ Citizens & Fail-RP Lock</button>
+    <button type="button" class="tab-btn" onclick="switchAdminSubTab('stPane', 'ST_ALERTS', this)">🌦️ Weather & Alerts Mod</button>
+    <button type="button" class="tab-btn" onclick="switchAdminSubTab('stPane', 'ST_SETTINGS', this)">⚙️ Depts, Updates & Codes</button>
+  </div>
+
+  <div id="ST_APPROVALS" class="stPane">
+    <div class="card" style="border:1.5px solid #10b981; margin-bottom:14px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <div>
-          <h3 style="margin:0;">💵 RP Session Economy & Payroll Master Switch</h3>
+          <h3 style="margin:0; border:none; padding:0;">💵 RP Session Economy & Payroll Master Switch</h3>
           <small style="color:var(--muted);">Pays LEO ($38/hr), Fire ($36/hr), Tow ($28/hr) & Clocked-In Jobs every 2 real mins (1 GTA hr) ONLY while Active.</small>
         </div>
         <button id="rpSessionPayBtn" class="btn-danger" onclick="toggleRpSessionPay()">🔴 RP Session OFFLINE (Paychecks Locked)</button>
       </div>
     </div>
-    <div class="card">
-      <h3>💼 Pending Custom Business Applications (Form BUS-101)</h3>
-      <table><thead><tr><th>Business</th><th>Owner</th><th>Sector / Hourly</th><th>Actions</th></tr></thead><tbody id="pendingBusTable"></tbody></table>
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card">
+        <h3>✅ Pending Access Approvals (<span id="pendingCount">0</span>)</h3>
+        <table><thead><tr><th>Gamertag</th><th>Discord</th><th>Initial Depts</th><th>Action</th></tr></thead><tbody id="pendingTable"></tbody></table>
+      </div>
+      <div class="card">
+        <h3>📋 Post-RP Cleanup & Discord Session Recap</h3>
+        <button class="btn-gold" style="width:100%; margin-bottom:8px;" onclick="copySessionRecap()">📋 Copy Session Leaderboard Recap for Discord</button>
+        <button class="btn-danger" style="width:100%;" onclick="clearSessionData()">🧹 Wipe Calls, Units, Dept Chats & Session Leaderboard</button>
+      </div>
     </div>
-        <div class="card">
-      <h3>🏢 Active Business Owners Directory (Revoke / Remove Owner)</h3>
-      <table><thead><tr><th>Business</th><th>Owner</th><th>Sector / Pay</th><th>Actions</th></tr></thead><tbody id="activeBusOwnersTable"></tbody></table>
-    </div>
-
-
-        <div class="card">
-      <h3>🚛 Pending Tow Company Applications (Form DOT-301)</h3>
-      <table><thead><tr><th>Company</th><th>Applicant / DOT #</th><th>Fleet Capabilities</th><th>Actions</th></tr></thead><tbody id="pendingTowCompsTable"></tbody></table>
-    </div>
-
-    <div class="card">
-      <h3>✅ Pending Access Approvals (<span id="pendingCount">0</span>)</h3>
-      <table><thead><tr><th>Gamertag</th><th>Discord</th><th>Initial Depts</th><th>Action</th></tr></thead><tbody id="pendingTable"></tbody></table>
-    </div>
-    <div class="card">
-      <h3>📋 Post-RP Cleanup & Discord Session Recap</h3>
-      <p style="font-size:0.82rem; color:var(--muted);">Copy the session leaderboard to Discord, then wipe active calls, units, and department chats.</p>
-      <button class="btn-gold" style="width:100%; margin-bottom:8px;" onclick="copySessionRecap()">📋 Copy Session Leaderboard Recap for Discord</button>
-      <button class="btn-danger" style="width:100%;" onclick="clearSessionData()">🧹 Wipe Calls, Units, Dept Chats & Session Leaderboard</button>
+    <div class="grid-2">
+      <div class="card">
+        <h3>💼 Pending Business & Tow Applications</h3>
+        <table><thead><tr><th>Business</th><th>Owner</th><th>Sector / Hourly</th><th>Actions</th></tr></thead><tbody id="pendingBusTable"></tbody></table>
+        <table style="margin-top:8px;"><thead><tr><th>Tow Company</th><th>Applicant / DOT #</th><th>Capabilities</th><th>Actions</th></tr></thead><tbody id="pendingTowCompsTable"></tbody></table>
+      </div>
+      <div class="card">
+        <h3>🏢 Active Business Owners Directory</h3>
+        <table><thead><tr><th>Business</th><th>Owner</th><th>Sector / Pay</th><th>Actions</th></tr></thead><tbody id="activeBusOwnersTable"></tbody></table>
+      </div>
     </div>
   </div>
-  <div class="grid-2" style="margin-bottom:16px;">
+
+  <div id="ST_CITIZENS" class="stPane hidden grid-2">
     <div class="card">
-      <h3>🧑‍⚖️ Staff Citizen Manager (Pardon / Reinstate / Delete)</h3>
+      <h3>🧑‍⚖️ Citizen Manager (Pardon / Fail-RP Lock / Revive)</h3>
       <input id="staffCivSearch" placeholder="Search registered citizen name..." oninput="renderStaffCivEditor()" style="margin-bottom:8px;">
-      <div id="staffCivEditorBox" style="max-height:240px; overflow-y:auto;"></div>
+      <div id="staffCivEditorBox" style="max-height:310px; overflow-y:auto;"></div>
     </div>
     <div class="card">
       <h3>🔄 License Reinstatement Requests (<span id="reinstCount">0</span>)</h3>
       <table><thead><tr><th>Citizen</th><th>License & Reason</th><th>Fines</th><th>Action</th></tr></thead><tbody id="reinstTable"></tbody></table>
     </div>
   </div>
-  <div class="grid-2" style="margin-bottom:16px;">
+
+  <div id="ST_ALERTS" class="stPane hidden grid-2">
     <div class="card">
-      <h3>📢 Post CAD Update / Changelog</h3>
-      <label>Update Title</label><input id="updTitle" placeholder="e.g. v4.0 — New Radio & Department Sign-Up">
-      <label>Summary</label><textarea id="updDesc" rows="2"></textarea>
-      <button class="btn-primary" style="width:100%; margin-top:8px;" onclick="postCadUpdate()">Publish Update</button>
+      <h3>🌦️ Weather & Active Emergency Alert Moderator</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">Override active alerts, clear stuck panic/Signal 100 banners, or update Leonida Weather.</p>
+      <button class="btn-primary" style="width:100%; margin-bottom:8px;" onclick="openWeatherEasModal()">🌦️ Open Weather & NOAA/EAS Broadcast Desk</button>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn-warn" onclick="clearActiveWeatherAlert()">✅ Expire Weather Warning</button>
+        <button class="btn-danger" onclick="clearAllEmergencyBanners()">🔇 Clear Signal 100 / Panic / 10-99</button>
+      </div>
     </div>
-    <div class="card"><h3>💡 Member Suggestions Inbox (<span id="sugCount">0</span>)</h3><div id="staffSugList" style="max-height:190px; overflow-y:auto;"></div></div>
+    <div class="card">
+      <h3>⚖️ Active Warrant & Impound Hold Overrides</h3>
+      <div id="staffWarrantHoldBox" style="max-height:260px; overflow-y:auto;"></div>
+    </div>
   </div>
-  <div class="grid-2">
-    <div class="card">
-      <h3>👥 Member Playable Department Access</h3>
-      <input id="staffUserSearch" placeholder="Search gamertag or discord..." oninput="renderStaffUsers()" style="margin-bottom:8px;">
-      <table><thead><tr><th>Member</th><th>Playable Portals</th></tr></thead><tbody id="staffUsersTable"></tbody></table>
+
+  <div id="ST_SETTINGS" class="stPane hidden">
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card">
+        <h3>📢 Post CAD Update / Changelog</h3>
+        <label>Update Title</label><input id="updTitle" placeholder="e.g. Update 4.0 — Toughbook, Weather & Session Host">
+        <label>Summary</label><textarea id="updDesc" rows="2"></textarea>
+        <button class="btn-primary" style="width:100%; margin-top:8px;" onclick="postCadUpdate()">Publish Update</button>
+      </div>
+      <div class="card"><h3>💡 Member Suggestions Inbox (<span id="sugCount">0</span>)</h3><div id="staffSugList" style="max-height:190px; overflow-y:auto;"></div></div>
     </div>
-    <div class="card">
-      <h3>📻 Manage Statewide 10-Codes</h3>
-      <div style="display:flex; gap:6px; margin-bottom:8px;"><input id="newCodeNum" placeholder="10-99" style="max-width:110px;"><input id="newCodeDesc" placeholder="Meaning"><button class="btn-success" onclick="addTenCode()">Add</button></div>
-      <div style="max-height:190px; overflow-y:auto;"><table><tbody id="staffTenCodesTable"></tbody></table></div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>👥 Member Playable Department Access</h3>
+        <input id="staffUserSearch" placeholder="Search gamertag or discord..." oninput="renderStaffUsers()" style="margin-bottom:8px;">
+        <table><thead><tr><th>Member</th><th>Playable Portals</th></tr></thead><tbody id="staffUsersTable"></tbody></table>
+      </div>
+      <div class="card">
+        <h3>📻 Manage Statewide 10-Codes</h3>
+        <div style="display:flex; gap:6px; margin-bottom:8px;"><input id="newCodeNum" placeholder="10-99" style="max-width:110px;"><input id="newCodeDesc" placeholder="Meaning"><button class="btn-success" onclick="addTenCode()">Add</button></div>
+        <div style="max-height:190px; overflow-y:auto;"><table><tbody id="staffTenCodesTable"></tbody></table></div>
+      </div>
     </div>
   </div>
 </div>
+
 
   <div id="sessionHostScreen" class="container hidden">
   <div class="card" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -1325,7 +1383,6 @@
     </div>
   </div>
 </div>
-
 <div id="deptHeadScreen" class="container hidden">
   <div class="grid-2" style="margin-bottom:16px;">
     <div class="card">
@@ -5499,6 +5556,170 @@ function renderWriteUps() {
   }
   setInterval(() => { if (!document.hidden) loadState(); }, 15000);
 })();
+  function switchAdminSubTab(groupClass, paneId, btn) {
+  document.querySelectorAll('.' + groupClass).forEach(el => el.classList.add('hidden'));
+  document.getElementById(paneId)?.classList.remove('hidden');
+  btn?.parentElement?.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (typeof renderAdminExtras === 'function') renderAdminExtras();
+}
+
+function sendDisciplineLog(title, details) {
+  logAudit(`${title}: ${details}`);
+  if (typeof sendDiscordWebhook === 'function' && state.disciplineWebhook) {
+    sendDiscordWebhook(state.disciplineWebhook, title, details, 15158332);
+  }
+}
+
+const _origSaveDiscordWebhooks = typeof saveDiscordWebhooks === 'function' ? saveDiscordWebhooks : null;
+saveDiscordWebhooks = async function() {
+  const invEl = document.getElementById('opsDiscordInvite');
+  const discEl = document.getElementById('opsDisciplineWebhook');
+  if (invEl) state.discordInviteUrl = invEl.value.trim();
+  if (discEl) state.disciplineWebhook = discEl.value.trim();
+  if (_origSaveDiscordWebhooks) return _origSaveDiscordWebhooks();
+  await saveState();
+  showToast('💾 Discord links & webhooks saved!');
+};
+
+async function removeMemberAccount(userId) {
+  if (!currentUser?.isMainOps) return;
+  const u = state.users.find(x => String(x.id) === String(userId));
+  if (!u || u.id === currentUser.id) return alert('Cannot remove your own Main Ops account.');
+  if (!confirm(`Permanently remove ${u.gamertag} (${u.email}) from the CAD?`)) return;
+  state.users = state.users.filter(x => String(x.id) !== String(userId));
+  sendDisciplineLog('🗑️ Account Removed', `**${u.gamertag}** (${u.email}) removed by **${currentUser.gamertag}**`);
+  await saveState();
+  showToast(`🗑️ Removed ${u.gamertag}`);
+}
+
+async function banMemberAccount(userId) {
+  if (!currentUser?.isMainOps) return;
+  const u = state.users.find(x => String(x.id) === String(userId));
+  if (!u || u.id === currentUser.id) return alert('Cannot ban your own Main Ops account.');
+  const reason = prompt(`Ban reason for ${u.gamertag} (${u.email}):`, 'Severe Community Rule Violation');
+  if (reason === null) return;
+  state.bannedList = state.bannedList || [];
+  const entry = `${u.gamertag}|${u.email.toLowerCase()}`;
+  if (!state.bannedList.includes(entry)) state.bannedList.push(entry);
+  state.users = state.users.filter(x => String(x.id) !== String(userId));
+  sendDisciplineLog('🔨 Account Permanently Banned', `**${u.gamertag}** (${u.email}) banned by **${currentUser.gamertag}** — Reason: ${reason || 'N/A'}`);
+  await saveState();
+  showToast(`🔨 Banned ${u.gamertag} & logged to Discord!`);
+}
+
+async function unbanMemberAccount(idx) {
+  if (!currentUser?.isMainOps || !Array.isArray(state.bannedList)) return;
+  const removed = state.bannedList.splice(idx, 1)[0];
+  sendDisciplineLog('🔓 Account Unbanned', `**${removed}** unbanned by **${currentUser.gamertag}**`);
+  await saveState();
+  showToast(`🔓 Unbanned ${removed}`);
+}
+
+async function toggleFailRpLock(citName) {
+  const c = state.citizens.find(x => x.name === citName);
+  if (!c) return;
+  c.failRpLocked = !c.failRpLocked;
+  sendDisciplineLog(c.failRpLocked ? '🔒 Fail-RP Character Lock' : '🔓 Fail-RP Lock Lifted', `**${c.name}** (${c.ownerName}) ${c.failRpLocked ? 'locked' : 'unlocked'} by **${currentUser.gamertag}**`);
+  await saveState();
+  showToast(c.failRpLocked ? `🔒 Locked ${c.name}` : `🔓 Unlocked ${c.name}`);
+}
+
+async function staffReviveCitizen(citName) {
+  const c = state.citizens.find(x => x.name === citName);
+  if (!c) return;
+  c.deceased = false;
+  delete c.deathCertId; delete c.deathCause; delete c.deathDate;
+  state.morgueReports = (state.morgueReports || []).filter(r => r.name.toLowerCase() !== citName.toLowerCase());
+  logAudit(`Staff (${currentUser.gamertag}) revived ${c.name} and voided Death Certificate`);
+  await saveState();
+  showToast(`💓 Revived ${c.name}!`);
+}
+
+async function clearAllEmergencyBanners() {
+  state.signal100 = false; state.code99 = null; state.panicAlert = null; state.backupAlert = null; state.supAlert = null;
+  logAudit(`Staff (${currentUser.gamertag}) cleared all active emergency banners`);
+  await saveState();
+  showToast('🔇 All emergency banners cleared!');
+}
+
+async function adjustLeaderboardPoints() {
+  if (!currentUser?.isMainOps) return;
+  const name = document.getElementById('lbAdjName')?.value.trim();
+  const dept = document.getElementById('lbAdjDept')?.value || 'LEO';
+  const pts = parseInt(document.getElementById('lbAdjPts')?.value, 10) || 0;
+  if (!name || !pts) return alert('Enter exact Gamertag and non-zero points.');
+  awardPoints('ADJ-' + Date.now(), name, dept, 'Main Ops Adjustment', pts);
+  logAudit(`Main Ops (${currentUser.gamertag}) adjusted ${name} (${dept}) points by ${pts > 0 ? '+' + pts : pts}`);
+  await saveState();
+  showToast(`🏆 Applied ${pts > 0 ? '+' + pts : pts} pts to ${name}`);
+}
+
+function runAdminRegistryLookup() {
+  const q = (document.getElementById('regLookupInput')?.value || '').trim().toLowerCase();
+  const box = document.getElementById('regLookupResult');
+  if (!box) return;
+  if (!q) { box.innerHTML = '<small style="color:var(--muted);">Enter a search term above.</small>'; return; }
+  const cits = state.citizens.filter(c => c.name.toLowerCase().includes(q));
+  const asts = state.assets.filter(a => a.identifier.toLowerCase().includes(q) || a.model.toLowerCase().includes(q));
+  box.innerHTML = [
+    ...cits.map(c => `<div style="padding:4px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;"><span>🪪 <strong>${c.name}</strong> (${c.ownerName}) ${c.deceased ? '[DECEASED]' : ''} ${c.failRpLocked ? '[LOCKED]' : ''}</span><div style="display:flex; gap:4px;"><button class="btn-warn" style="padding:1px 6px; font-size:0.7rem;" onclick="toggleFailRpLock('${c.name.replace(/'/g,"\\'")}')">${c.failRpLocked ? 'Unlock' : 'Lock'}</button>${c.deceased ? `<button class="btn-success" style="padding:1px 6px; font-size:0.7rem;" onclick="staffReviveCitizen('${c.name.replace(/'/g,"\\'")}')">Revive</button>` : ''}</div></div>`),
+    ...asts.map(a => `<div style="padding:4px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between;"><span>🔑 <strong>${a.identifier}</strong> — ${a.model} (${a.ownerName})</span><button class="btn-danger" style="padding:1px 6px; font-size:0.7rem;" onclick="adminDeleteAsset('${a.identifier.replace(/'/g,"\\'")}')">Wipe</button></div>`)
+  ].join('') || '<small style="color:var(--muted);">No matching registry records.</small>';
+}
+
+async function adminDeleteAsset(idNum) {
+  if (!confirm(`Wipe asset ${idNum} from registry?`)) return;
+  state.assets = state.assets.filter(a => a.identifier !== idNum);
+  logAudit(`Main Ops (${currentUser.gamertag}) wiped registry asset ${idNum}`);
+  await saveState();
+  runAdminRegistryLookup();
+}
+
+function renderAdminExtras() {
+  const invEl = document.getElementById('opsDiscordInvite');
+  if (invEl && document.activeElement !== invEl) invEl.value = state.discordInviteUrl || '';
+  const discEl = document.getElementById('opsDisciplineWebhook');
+  if (discEl && document.activeElement !== discEl) discEl.value = state.disciplineWebhook || '';
+  const banBox = document.getElementById('bannedUsersList');
+  if (banBox) {
+    const bans = state.bannedList || [];
+    banBox.innerHTML = bans.length ? bans.map((b, i) => `<div style="display:flex; justify-content:space-between; align-items:center; padding:5px 8px; border-bottom:1px solid var(--border); font-size:0.8rem;"><span>🚫 <strong>${b.replace('|', '</strong> • ')}</span><button class="btn-success" style="padding:2px 8px; font-size:0.72rem;" onclick="unbanMemberAccount(${i})">🔓 Unban</button></div>`).join('') : '<small style="color:var(--muted);">No banned accounts on file.</small>';
+  }
+  const whHtml = [
+    ...(state.bolos || []).map(b => `<div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px solid var(--border); font-size:0.78rem;"><span>⚖️ <strong>${b.subject}</strong> (${b.status})</span><button class="btn-danger" style="padding:2px 6px; font-size:0.7rem;" onclick="clearBolo('${b.id}')">Clear</button></div>`),
+    ...(state.impounds || []).map(i => `<div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px solid var(--border); font-size:0.78rem;"><span>🚗 <strong>${i.plate}</strong> (${i.hold})</span><button class="btn-success" style="padding:2px 6px; font-size:0.7rem;" onclick="releaseImpound('${i.id}')">Release</button></div>`)
+  ].join('') || '<small style="color:var(--muted);">No active warrants or impound holds.</small>';
+  ['adminWarrantHoldBox', 'staffWarrantHoldBox'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = whHtml; });
+
+  if (currentUser?.isMainOps) {
+    const mq = (document.getElementById('mainOpsUserSearch')?.value || '').toLowerCase();
+    const approvedUsers = state.users.filter(u => u.approved && !u.kicked);
+    const tbl = document.getElementById('mainOpsUsersTable');
+    if (tbl) {
+      tbl.innerHTML = approvedUsers.filter(u => !mq || u.gamertag.toLowerCase().includes(mq) || u.discord.toLowerCase().includes(mq) || u.email.toLowerCase().includes(mq)).map(u => `<tr>
+        <td><strong>${u.gamertag}</strong> (${u.discord})<br><small style="color:#93c5fd;">${u.email}</small></td>
+        <td><code>${u.pass}</code></td>
+        <td class="perm-checks">
+          <label><input type="checkbox" ${u.isMainOps?'checked':''} onchange="toggleMainOpsRole('${u.id}','isMainOps')"> Main Ops</label>
+          <label><input type="checkbox" ${u.isStaff?'checked':''} onchange="toggleMainOpsRole('${u.id}','isStaff')"> Staff</label>
+          <label><input type="checkbox" ${u.isDeptHead?'checked':''} onchange="toggleMainOpsRole('${u.id}','isDeptHead')"> Dept Head</label>
+          <label><input type="checkbox" ${u.isSessionHost?'checked':''} onchange="toggleMainOpsRole('${u.id}','isSessionHost')"> Session Host</label>
+        </td>
+        <td><small>${(u.approvedAgencies||[]).length} agencies • ${formatShiftHours(u.shiftSeconds)}</small></td>
+        <td style="display:flex; gap:4px; flex-wrap:wrap;">
+          <button class="btn-warn" style="padding:3px 7px;" onclick="removeMemberAccount('${u.id}')">Remove</button>
+          <button class="btn-danger" style="padding:3px 7px;" onclick="banMemberAccount('${u.id}')">🔨 Ban</button>
+        </td></tr>`).join('');
+    }
+  }
+}
+
+const _origRenderAll = renderAll;
+renderAll = function() {
+  _origRenderAll();
+  renderAdminExtras();
+};
 </script>
 </body>
 </html>
