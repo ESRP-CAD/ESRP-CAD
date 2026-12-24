@@ -5720,6 +5720,99 @@ renderAll = function() {
   _origRenderAll();
   renderAdminExtras();
 };
+  // True Single-Panel Inheritance: Physically embeds Dept Head, Staff & Session Host tabs INSIDE Main Ops (and Dept Head inside Staff)
+const _dhOriginalParent = document.getElementById('deptHeadScreen');
+const _stOriginalParent = document.getElementById('staffScreen');
+const _shOriginalParent = document.getElementById('sessionHostScreen');
+
+function _restoreOriginalPanels() {
+  ['DH_ROSTER', 'DH_WARRANTS', 'DH_IA'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && _dhOriginalParent && el.parentElement !== _dhOriginalParent) _dhOriginalParent.appendChild(el);
+  });
+  ['ST_APPROVALS', 'ST_CITIZENS', 'ST_ALERTS', 'ST_SETTINGS'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && _stOriginalParent && el.parentElement !== _stOriginalParent) _stOriginalParent.appendChild(el);
+  });
+  const shGrid = _shOriginalParent?.querySelector('.grid-2');
+  const shHostSlot = document.getElementById('MO_SESSION_HOST');
+  if (shGrid && shHostSlot && shGrid.parentElement === shHostSlot) _shOriginalParent.appendChild(shGrid);
+}
+
+const _origOpenDeptHead = typeof openDeptHeadPanel === 'function' ? openDeptHeadPanel : null;
+openDeptHeadPanel = function() {
+  if (!currentUser || !(currentUser.isMainOps || currentUser.isStaff || currentUser.isDeptHead)) return alert('Department Head access required.');
+  _restoreOriginalPanels();
+  if (_origOpenDeptHead) _origOpenDeptHead();
+  switchAdminSubTab('dhPane', 'DH_ROSTER', document.querySelector('#deptHeadScreen .tab-btn'));
+};
+
+const _origOpenStaff = typeof openStaffPanel === 'function' ? openStaffPanel : null;
+openStaffPanel = function() {
+  if (!currentUser || !(currentUser.isMainOps || currentUser.isStaff)) return alert('Staff access required.');
+  _restoreOriginalPanels();
+  if (_origOpenStaff) _origOpenStaff();
+  const stScreen = document.getElementById('staffScreen');
+  const stTabs = stScreen?.querySelector('.tabs');
+  if (stTabs && !document.getElementById('stInheritedTabs')) {
+    const extra = document.createElement('span');
+    extra.id = 'stInheritedTabs';
+    extra.style.cssText = 'display:contents;';
+    extra.innerHTML = `
+      <button type="button" class="tab-btn" onclick="switchAdminSubTab('stPane', 'DH_ROSTER', this)">📋 Agency & Subs</button>
+      <button type="button" class="tab-btn" onclick="switchAdminSubTab('stPane', 'DH_WARRANTS', this)">⚖️ Warrants & Holds</button>
+      <button type="button" class="tab-btn" onclick="switchAdminSubTab('stPane', 'DH_IA', this)">✍️ IC Write-Ups</button>`;
+    stTabs.appendChild(extra);
+  }
+  ['DH_ROSTER', 'DH_WARRANTS', 'DH_IA'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && stScreen) { el.classList.add('stPane', 'hidden'); stScreen.appendChild(el); }
+  });
+  switchAdminSubTab('stPane', 'ST_APPROVALS', stTabs?.querySelector('.tab-btn'));
+};
+
+const _origOpenMainOps = typeof openMainOpsPanel === 'function' ? openMainOpsPanel : null;
+openMainOpsPanel = function() {
+  if (!currentUser?.isMainOps) return alert('Main Ops access required.');
+  _restoreOriginalPanels();
+  if (_origOpenMainOps) _origOpenMainOps();
+  const moScreen = document.getElementById('mainOpsScreen');
+  const moTabs = moScreen?.querySelector('.tabs');
+  if (moTabs && !document.getElementById('moInheritedTabs')) {
+    const extra = document.createElement('span');
+    extra.id = 'moInheritedTabs';
+    extra.style.cssText = 'display:contents;';
+    extra.innerHTML = `
+      <button type="button" class="tab-btn" onclick="switchAdminSubTab('moPane', 'ST_APPROVALS', this)">✅ Approvals & Businesses</button>
+      <button type="button" class="tab-btn" onclick="switchAdminSubTab('moPane', 'ST_CITIZENS', this)">🧑‍⚖️ Citizens & Fail-RP</button>
+      <button type="button" class="tab-btn" onclick="switchAdminSubTab('moPane', 'ST_ALERTS', this)">🌦️ Weather & Alerts</button>
+      <button type="button" class="tab-btn" onclick="switchAdminSubTab('moPane', 'ST_SETTINGS', this)">📻 Depts, Updates & Codes</button>
+      <button type="button" class="tab-btn" onclick="switchAdminSubTab('moPane', 'DH_ROSTER', this)">📋 Agency & Subs</button>
+      <button type="button" class="tab-btn" onclick="switchAdminSubTab('moPane', 'DH_IA', this)">✍️ IC Write-Ups</button>
+      <button type="button" class="tab-btn" onclick="switchAdminSubTab('moPane', 'MO_SESSION_HOST', this)">🎙️ Session Host</button>`;
+    moTabs.appendChild(extra);
+  }
+  ['ST_APPROVALS', 'ST_CITIZENS', 'ST_ALERTS', 'ST_SETTINGS', 'DH_ROSTER', 'DH_WARRANTS', 'DH_IA'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && moScreen) { el.classList.add('moPane', 'hidden'); moScreen.appendChild(el); }
+  });
+  let shSlot = document.getElementById('MO_SESSION_HOST');
+  if (!shSlot && moScreen) {
+    shSlot = document.createElement('div');
+    shSlot.id = 'MO_SESSION_HOST';
+    shSlot.className = 'moPane hidden';
+    moScreen.appendChild(shSlot);
+  }
+  const shGrid = _shOriginalParent?.querySelector('.grid-2');
+  if (shGrid && shSlot) {
+    shSlot.appendChild(shGrid);
+    const lbl = document.getElementById('shSessionStatusLabel');
+    if (lbl) lbl.textContent = state.rpSessionActive ? '🟢 LIVE — ECONOMY ACTIVE' : (state.rpSessionPaused ? '⏸️ PAUSED — STAND BY' : '🔴 OFFLINE / ENDED');
+    const clk = document.getElementById('shEstClockBadge');
+    if (clk && typeof getEasternTimeStr === 'function') clk.textContent = getEasternTimeStr();
+  }
+  switchAdminSubTab('moPane', 'MO_USERS', moTabs?.querySelector('.tab-btn'));
+};
 </script>
 </body>
 </html>
