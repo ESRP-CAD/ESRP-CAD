@@ -5527,7 +5527,7 @@ document.getElementById('myAssetsList').innerHTML = state.assets.filter(a => a.o
       </td>
       <td><small>${(u.approvedAgencies||[]).length} agencies • ${formatShiftHours(u.shiftSeconds)}</small></td>
       <td style="display:flex; gap:4px; flex-wrap:wrap;"><button class="btn-warn" style="padding:3px 7px;" onclick="removeMemberAccount('${u.id}')">Remove</button><button class="btn-danger" style="padding:3px 7px;" onclick="banMemberAccount('${u.id}')">🔨 Ban</button></td></tr>`).join('');
-    document.getElementById('auditLogBox').innerHTML = state.auditLog.map(l => `<div>[${l.time}] ${l.text}</div>`).join('');
+const auditEl = document.getElementById('auditLogBox'); if (auditEl) auditEl.innerHTML = (state.auditLog || []).map(l => `<div>[${l.time}] ${l.text}</div>`).join('');
   }
 
   const pendingUsers = state.users.filter(u => !u.approved && !u.kicked);
