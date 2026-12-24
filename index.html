@@ -3480,15 +3480,16 @@ function playEasWeatherAudio(alertObj, forceReplay = false) {
       window.speechSynthesis.cancel();
       const extra = alertObj.details ? ` ${alertObj.details}.` : '';
       const script = `The National Weather Service in Vice City has issued a ${alertObj.type} for the following counties in the State of Leonida: ${alertObj.counties}, until ${alertObj.untilStr}.${extra} Take immediate safety precautions.`;
-           const utter = new SpeechSynthesisUtterance(script);
+      const utter = new SpeechSynthesisUtterance(script);
       const voices = window.speechSynthesis.getVoices() || [];
       const maleVoice =
-        voices.find(v => /^(fred|daniel|alex|aaron|arthur|gordon|lee|oliver|tom|paul)$/i.test(v.name.split(' ')[0])) ||
-        voices.find(v => /(google uk english male|microsoft david|microsoft mark|microsoft guy|microsoft george|male)/i.test(v.name)) ||
-        voices.find(v => /en/i.test(v.lang) && !/(samantha|victoria|karen|moira|tessa|zira|hazel|susan|jenny|aria|google us english|female)/i.test(v.name));
+        voices.find(v => /en-US/i.test(v.lang) && /^(fred|alex|aaron|tom|paul|bruce|junior|ralph|microsoft david|microsoft mark|microsoft guy)/i.test(v.name)) ||
+        voices.find(v => /en-US/i.test(v.lang) && /(david|mark|guy|fred|alex|aaron|male)/i.test(v.name)) ||
+        voices.find(v => /en-US/i.test(v.lang) && !/(samantha|victoria|karen|moira|tessa|zira|hazel|susan|jenny|aria|google us english|female)/i.test(v.name));
       if (maleVoice) utter.voice = maleVoice;
+      utter.lang = 'en-US';
       utter.rate = 0.88;
-      utter.pitch = 0.55;
+      utter.pitch = 0.58;
       window.speechSynthesis.speak(utter);
     }, 3350);
   } catch (e) {}
