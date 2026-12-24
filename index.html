@@ -5617,10 +5617,36 @@ function switchAdminSubTab(groupClass, paneId, btn) {
 
 function sendDisciplineLog(title, details) {
   logAudit(`${title}: ${details}`);
-  if (typeof sendDiscordEmbed === 'function' && state.disciplineWebhook) {
-    sendDiscordEmbed(state.disciplineWebhook, title, details, 15158332);
+  const dHook = state.disciplineWebhook || (document.getElementById('opsDisciplineWebhook')?.value || '').trim();
+  if (typeof sendDiscordEmbed === 'function' && dHook) {
+    sendDiscordEmbed(dHook, title, details, 15158332);
   }
 }
+
+const _origIssueOocWarning = typeof issueOocWarning === 'function' ? issueOocWarning : null;
+issueOocWarning = async function() {
+  const uid = document.getElementById('oocWarnUserSelect')?.value;
+  const rule = document.getElementById('oocWarnRule')?.value || '';
+  const level = document.getElementById('oocWarnLevel')?.value || '';
+  const notes = document.getElementById('oocWarnNotes')?.value.trim();
+  const u = state.users.find(x => String(x.id) === String(uid));
+  if (_origIssueOocWarning) await _origIssueOocWarning();
+  if (u && notes) {
+    sendDisciplineLog(`⚠️ OOC ${level} Issued`, `**Member:** ${u.gamertag} (${u.discord})\n**Category:** ${rule}\n**Details:** ${notes}\n**Issued By:** ${currentUser.gamertag}`);
+  }
+};
+
+const _origIssueWriteUp = typeof issueWriteUp === 'function' ? issueWriteUp : null;
+issueWriteUp = async function() {
+  const target = document.getElementById('wuTarget')?.value.trim();
+  const sev = document.getElementById('wuSeverity')?.value || '';
+  const reason = document.getElementById('wuReason')?.value.trim();
+  const notes = document.getElementById('wuNotes')?.value.trim();
+  if (_origIssueWriteUp) await _origIssueWriteUp();
+  if (target && reason) {
+    sendDisciplineLog(`✍️ IC Disciplinary Write-Up (Form IA-501)`, `**Personnel:** ${target}\n**Action Level:** ${sev}\n**Violation:** ${reason}${notes ? `\n**Findings:** ${notes}` : ''}\n**Signed By:** ${currentUser.gamertag}`);
+  }
+};
 
 const _origSaveDiscordWebhooks = typeof saveDiscordWebhooks === 'function' ? saveDiscordWebhooks : null;
 saveDiscordWebhooks = async function() {
