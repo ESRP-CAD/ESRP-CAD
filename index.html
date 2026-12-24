@@ -5556,10 +5556,12 @@ function renderWriteUps() {
   }
   setInterval(() => { if (!document.hidden) loadState(); }, 15000);
 })();
-  function switchAdminSubTab(groupClass, paneId, btn) {
+function switchAdminSubTab(groupClass, paneId, btn) {
   document.querySelectorAll('.' + groupClass).forEach(el => el.classList.add('hidden'));
-  document.getElementById(paneId)?.classList.remove('hidden');
-  btn?.parentElement?.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const target = document.getElementById(paneId);
+  if (target) target.classList.remove('hidden');
+  const tabBar = btn?.closest('.tabs') || btn?.parentElement;
+  tabBar?.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   if (typeof renderAdminExtras === 'function') renderAdminExtras();
 }
@@ -5728,11 +5730,17 @@ const _shOriginalParent = document.getElementById('sessionHostScreen');
 function _restoreOriginalPanels() {
   ['DH_ROSTER', 'DH_WARRANTS', 'DH_IA'].forEach(id => {
     const el = document.getElementById(id);
-    if (el && _dhOriginalParent && el.parentElement !== _dhOriginalParent) _dhOriginalParent.appendChild(el);
+    if (el) {
+      el.classList.remove('stPane', 'moPane');
+      if (_dhOriginalParent && el.parentElement !== _dhOriginalParent) _dhOriginalParent.appendChild(el);
+    }
   });
   ['ST_APPROVALS', 'ST_CITIZENS', 'ST_ALERTS', 'ST_SETTINGS'].forEach(id => {
     const el = document.getElementById(id);
-    if (el && _stOriginalParent && el.parentElement !== _stOriginalParent) _stOriginalParent.appendChild(el);
+    if (el) {
+      el.classList.remove('moPane');
+      if (_stOriginalParent && el.parentElement !== _stOriginalParent) _stOriginalParent.appendChild(el);
+    }
   });
   const shGrid = _shOriginalParent?.querySelector('.grid-2');
   const shHostSlot = document.getElementById('MO_SESSION_HOST');
