@@ -3483,13 +3483,12 @@ function playEasWeatherAudio(alertObj, forceReplay = false) {
       const utter = new SpeechSynthesisUtterance(script);
       const voices = window.speechSynthesis.getVoices() || [];
       const maleVoice =
-        voices.find(v => /en-US/i.test(v.lang) && /^(alex|aaron|tom|microsoft david|microsoft mark|microsoft guy|fred)/i.test(v.name)) ||
-        voices.find(v => /en-US/i.test(v.lang) && /(alex|aaron|david|mark|guy|male)/i.test(v.name)) ||
-        voices.find(v => /en-US/i.test(v.lang) && !/(samantha|victoria|karen|moira|tessa|zira|hazel|susan|jenny|aria|google us english|female)/i.test(v.name));
+        voices.find(v => /en-US/i.test(v.lang) && /(aaron|eddy|reed|microsoft andrew|microsoft guy|microsoft mark|microsoft david)/i.test(v.name)) ||
+        voices.find(v => /en-US/i.test(v.lang) && !/(fred|alex|samantha|victoria|karen|moira|tessa|zira|hazel|susan|jenny|aria|google us english|female)/i.test(v.name));
       if (maleVoice) utter.voice = maleVoice;
       utter.lang = 'en-US';
-      utter.rate = 0.98;
-      utter.pitch = 0.88;
+      utter.rate = 1.02;
+      utter.pitch = 1.0;
       window.speechSynthesis.speak(utter);
     }, 3350);
   } catch (e) {}
