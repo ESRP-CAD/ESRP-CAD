@@ -5511,7 +5511,12 @@ document.getElementById('cadUpdatesFeed').innerHTML = (state.updates || []).map(
 document.getElementById('myAssetsList').innerHTML = state.assets.filter(a => a.ownerId === currentUser.id).map(a => `<div class="of-box" style="margin-bottom:6px;"><strong>${a.type}:</strong> ${a.model} • <span class="tag tag-inf">${a.identifier}</span> (${a.ownerName})</div>`).join('') || '<small style="color:var(--muted);">No registered assets yet.</small>';
 
   const approvedUsers = state.users.filter(u => u.approved && !u.kicked);
-  document.getElementById('oocWarnUserSelect').innerHTML = approvedUsers.map(u => `<option value="${u.id}">${u.gamertag} (${u.discord})</option>`).join('');
+const warnSel = document.getElementById('oocWarnUserSelect');
+if (warnSel) {
+  const prevWarn = warnSel.value;
+  warnSel.innerHTML = approvedUsers.map(u => `<option value="${u.id}">${u.gamertag} (${u.discord})</option>`).join('');
+  if (prevWarn && approvedUsers.some(u => String(u.id) === String(prevWarn))) warnSel.value = prevWarn;
+}
   document.getElementById('oocWarningsAdminList').innerHTML = state.oocWarnings.slice(0, 15).map(w => `<div class="of-box" style="margin-bottom:4px;"><span class="tag tag-felony">${w.level}</span> <strong>${w.gamertag}</strong> — ${w.rule} (${w.date})</div>`).join('');
 
  if (currentUser.isMainOps) {
