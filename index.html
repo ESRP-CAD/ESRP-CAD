@@ -3734,45 +3734,56 @@ async function hostSessionAction(mode) {
   const winVal = document.getElementById('shSessionWindow').value.trim();
   const estNow = getEasternTimeStr();
 
+  const updateHostUi = () => {
+    const lbl = document.getElementById('shSessionStatusLabel');
+    if (lbl) {
+      lbl.textContent = state.rpSessionActive ? '🟢 LIVE — ECONOMY ACTIVE' : (state.rpSessionPaused ? '⏸️ PAUSED — STAND BY' : '🔴 OFFLINE / ENDED');
+      lbl.style.color = state.rpSessionActive ? '#4ade80' : (state.rpSessionPaused ? '#fde047' : '#f87171');
+    }
+    const clk = document.getElementById('shEstClockBadge');
+    if (clk) clk.textContent = getEasternTimeStr();
+  };
+
   if (mode === 'START') {
     if (!hostGt || !dispGt) return alert('Enter both the Xbox Lobby Host Gamertag and Dispatch Gamertag.');
     const wasPaused = !!state.rpSessionPaused;
     state.rpSessionActive = true;
     state.rpSessionPaused = false;
     state.aop = aopVal;
+    if (state.settings) state.settings.aop = aopVal;
     const msg = wasPaused
       ? `**▶️ RP SESSION RESUMED — ECONOMY LIVE!**\n• **Host:** ${hostGt} • **Dispatch:** ${dispGt}\n• **📍 AOP:** ${aopVal} • **🕒 Resumed:** ${estNow}\n• **💰 CAD Economy & Paychecks:** **BACK ONLINE**`
       : `**🚨 RP SESSION IS NOW LIVE — ECONOMY ACTIVE!**\nAs a reminder, most of our vets just show up and may not react to the post as reactions are not required; this just lets people know we are hosting.\n\nWe operate in a **Closed Friend Session**, so you can join off the host's profile and the party will be **Joinable**.\n\n• **Join Off Host:** **${hostGt}** *(if you don't have me added, shoot me an add and I'll getcha in!)*\n• **Dispatch:** **${dispGt}**\n• **📍 Area of Patrol (AOP):** ${aopVal}\n• **🕒 Time (Eastern):** ${estNow}${winVal ? ` (${winVal})` : ''}\n• **💰 CAD Economy & Paychecks:** **LIVE & ACTIVE** — clock into your department or commercial job to earn hourly pay!\n\n*Note: Attendance isn't required and we do not utilize an LFG for this event — if we don't have enough people, we may have to cancel.*`;
     logAudit(`Session Host (${currentUser.gamertag}) ${wasPaused ? 'resumed' : 'started'} RP Session (Host: ${hostGt}, Dispatch: ${dispGt}, AOP: ${aopVal})`);
-    if (typeof sendDiscordWebhook === 'function' && state.sessionWebhook) {
-      sendDiscordWebhook(state.sessionWebhook, wasPaused ? '▶️ RP Session Resumed' : '🚨 ESRP RP Session Live', msg, 3066993);
+    if (typeof sendDiscordEmbed === 'function' && state.sessionWebhook) {
+      sendDiscordEmbed(state.sessionWebhook, wasPaused ? '▶️ RP Session Resumed' : '🚨 ESRP RP Session Live', msg, 3066993);
     }
     await saveState();
-    openSessionHostPanel();
-    showToast('🚀 RP Session LIVE & Economy enabled!');
+    updateHostUi();
+    showToast('🚀 RP Session LIVE, Economy ON & Discord notified!');
   } else if (mode === 'PAUSE') {
     state.rpSessionActive = false;
     state.rpSessionPaused = true;
     const msg = `**⏸️ RP SESSION PAUSED — STAND BY**\n• **Hosted By:** ${hostGt || currentUser.gamertag} • **Time:** ${estNow}\n• **Status:** Roleplay and hourly economy paychecks are temporarily paused. Hold your current positions until the host resumes!`;
     logAudit(`Session Host (${currentUser.gamertag}) paused RP Session at ${estNow}`);
-    if (typeof sendDiscordWebhook === 'function' && state.sessionWebhook) {
-      sendDiscordWebhook(state.sessionWebhook, '⏸️ RP Session Paused', msg, 15105570);
+    if (typeof sendDiscordEmbed === 'function' && state.sessionWebhook) {
+      sendDiscordEmbed(state.sessionWebhook, '⏸️ RP Session Paused', msg, 15105570);
     }
     await saveState();
-    openSessionHostPanel();
-    showToast('⏸️ RP Session paused!');
+    updateHostUi();
+    showToast('⏸️ RP Session paused & Discord notified!');
   } else if (mode === 'END') {
     if (!confirm('End RP Session? This turns Economy OFF, posts the wrap-up to Discord, and wipes active calls, units & chats.')) return;
     state.rpSessionActive = false;
     state.rpSessionPaused = false;
     const msg = `**🛑 RP SESSION CONCLUDED — THANK YOU FOR PATROLLING!**\n• **Hosted By:** ${hostGt || currentUser.gamertag} • **Ended At:** ${estNow}\n• **💰 CAD Economy & Paychecks:** **OFFLINE / PAUSED** until the next hosted session.\n• **🧹 CAD Session Cleanup:** Active 911 calls, on-duty units, radio chats, and temporary alerts have been cleared. *(All character profiles, bank balances, vehicles, firearms, insurance, impounds & signed warrants remain saved!)*`;
     logAudit(`Session Host (${currentUser.gamertag}) ended RP Session & triggered auto-wipe at ${estNow}`);
-    if (typeof sendDiscordWebhook === 'function' && state.sessionWebhook) {
-      sendDiscordWebhook(state.sessionWebhook, '🛑 RP Session Concluded', msg, 15158332);
+    if (typeof sendDiscordEmbed === 'function' && state.sessionWebhook) {
+      sendDiscordEmbed(state.sessionWebhook, '🛑 RP Session Concluded', msg, 15158332);
     }
     if (typeof clearSessionData === 'function') await clearSessionData(true);
     else await saveState();
-    openSessionHostPanel();
+    updateHostUi();
     showToast('🛑 RP Session ended & session calls/units wiped!');
   }
 }
