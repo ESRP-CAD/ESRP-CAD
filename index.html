@@ -5530,8 +5530,32 @@ document.getElementById('myAssetsList').innerHTML = state.assets.filter(a => a.o
 
 function renderStaffCivEditor() {
   const q = (document.getElementById('staffCivSearch').value || '').toLowerCase();
-  document.getElementById('staffCivEditorBox').innerHTML = state.citizens.filter(c => !q || c.name.toLowerCase().includes(q)).slice(0, 20).map(c => `<div class="of-box" style="margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;"><div><strong>${c.name}</strong> <small>(Owner: ${c.ownerName})</small></div><div style="display:flex; gap:5px;"><button class="btn-success" style="padding:3px 6px;" onclick="staffPardonCitizen('${c.name.replace(/'/g,"\\'")}')">Pardon</button><button class="btn-danger" style="padding:3px 6px;" onclick="staffDeleteCitizen('${c.name.replace(/'/g,"\\'")}')">Delete</button></div></div>`).join('');
+  document.getElementById('staffCivEditorBox').innerHTML = state.citizens.filter(c => !q || c.name.toLowerCase().includes(q)).slice(0, 20).map(c => {
+    const safeName = c.name.replace(/'/g, "\\'");
+    return `<div class="of-box" style="margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+      <div>
+        <strong>${c.name}</strong> <small>(Owner: ${c.ownerName})</small>
+        ${c.failRpLocked ? '<span class="tag tag-felony" style="margin-left:4px;">🔒 FAIL-RP LOCKED</span>' : ''}
+        ${c.deceased ? '<span class="tag tag-felony" style="margin-left:4px;">⚰️ DECEASED</span>' : ''}
+      </div>
+      <div style="display:flex; gap:4px; flex-wrap:wrap;">
+        <button class="btn-success" style="padding:3px 6px;" onclick="staffPardonCitizen('${safeName}')">Pardon</button>
+        <button class="btn-warn" style="padding:3px 6px;" onclick="toggleFailRpLock('${safeName}')">${c.failRpLocked ? '🔓 Unlock' : '🔒 Fail-RP Lock'}</button>
+        ${c.deceased ? `<button class="btn-primary" style="padding:3px 6px;" onclick="staffReviveCitizen('${safeName}')">💓 Revive</button>` : ''}
+        <button class="btn-danger" style="padding:3px 6px;" onclick="staffDeleteCitizen('${safeName}')">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
 }
+
+(function ensureDeptHeadPaneIds() {
+  const dh = document.getElementById('deptHeadScreen');
+  if (!dh) return;
+  const grids = Array.from(dh.children).filter(el => el.classList.contains('grid-2'));
+  if (grids[0] && !grids[0].id) grids[0].id = 'DH_ROSTER';
+  if (grids[1] && !grids[1].id) grids[1].id = 'DH_WARRANTS';
+  if (grids[2] && !grids[2].id) grids[2].id = 'DH_IA';
+})();
 
 function renderWriteUps() {
   const q = (document.getElementById('wuSearch').value || '').toLowerCase();
