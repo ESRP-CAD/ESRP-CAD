@@ -322,14 +322,17 @@
     <span class="pill" id="aopBadge">AOP: Statewide</span>
     <span class="pill" id="syncIndicator">Mode: Connecting...</span>
     <button class="btn-ghost hidden" id="soundToggleBtn" onclick="toggleAudioMute()">🔊 Sound ON</button>
+    <button class="btn-primary hidden" id="discordNavBtn" onclick="openEsrpDiscord()">💬 Discord</button>
     <button id="topPhoneBtn" class="btn-success hidden" style="position:relative;" onclick="openPhoneModal()">📱 Phone <span id="phoneNavBadge" class="hidden" style="background:#ef4444; color:#fff; border-radius:999px; padding:1px 6px; font-size:0.7rem; margin-left:4px;">0</span></button>
     <button class="btn-ghost hidden" id="myProfileNavBtn" onclick="openProfileModal()">👤 My Profile</button>
     <button class="btn-gold hidden" id="mainOpsNavBtn" onclick="openMainOpsPanel()">🛡️ Main Ops Team</button>
     <button class="btn-danger hidden" id="staffNavBtn" onclick="openStaffPanel()">⚙️ Staff</button>
     <button class="btn-purple hidden" id="deptHeadNavBtn" onclick="openDeptHeadPanel()">🎖️ Dept Heads</button>
+    <button class="btn-warn hidden" id="sessionHostNavBtn" onclick="openSessionHostPanel()">🎙️ Session Host</button>
     <button class="btn-ghost hidden" id="switchPortalBtn" onclick="backToPortals()">Home Portal</button>
   </div>
 </header>
+  
 <div id="toastBox" class="toast hidden"></div>
 
 <div id="authScreen" class="container" style="max-width:960px;">
@@ -1170,6 +1173,65 @@
   </div>
 </div>
 
+  <div id="sessionHostScreen" class="container hidden">
+  <div class="card" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+    <div>
+      <h2 style="border:none; margin:0; padding:0; color:#fde047;">🎙️ Session Host & Lobby Control Panel</h2>
+      <small style="color:var(--muted);">Manage RP session status, automatic economy toggle, Eastern Time Discord lobby announcements, and pre-session audio checks.</small>
+    </div>
+    <button class="btn-ghost" onclick="backToPortals()">← Back to Portals</button>
+  </div>
+
+  <div class="grid-2" style="align-items:start;">
+    <div class="card">
+      <h3>🚀 RP Session & Economy Launcher (EST / EDT)</h3>
+      <div class="of-box" style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <label style="margin:0;">Current Session & Economy Status</label>
+          <strong id="shSessionStatusLabel" style="font-size:0.95rem; color:#fde047;">⏸️ OFFLINE / PAUSED</strong>
+        </div>
+        <span class="tag tag-inf" id="shEstClockBadge">EST</span>
+      </div>
+
+      <label>Xbox Closed-Friend Lobby Host Gamertag (Required)</label>
+      <input id="shHostGamertag" placeholder="Enter Lobby Host Xbox Gamertag">
+
+      <label>Dispatch Account Gamertag (Required)</label>
+      <input id="shDispatchGamertag" placeholder="Enter Dispatch Xbox Gamertag">
+
+      <div class="grid-2" style="gap:8px;">
+        <div>
+          <label>Area of Patrol (AOP)</label>
+          <input id="shSessionAop" placeholder="e.g. Vice Beach & Ocean Drive">
+        </div>
+        <div>
+          <label>Session End Time (Eastern)</label>
+          <input id="shSessionWindow" placeholder="e.g. Until 9:30 PM EST">
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;">
+        <button class="btn-success" style="padding:10px;" onclick="hostSessionAction('START')">🚀 Start / Resume RP</button>
+        <button class="btn-warn" style="padding:10px;" onclick="hostSessionAction('PAUSE')">⏸️ Pause RP</button>
+      </div>
+      <button class="btn-danger" style="width:100%; margin-top:8px; padding:10px;" onclick="hostSessionAction('END')">🛑 End RP Session (Auto-Wipe Calls & Units)</button>
+      <small style="color:var(--muted); display:block; margin-top:6px;">Starting turns Economy ON and posts the Xbox Closed-Friend invite to Discord. Ending turns Economy OFF and clears active calls/units while saving characters, bank, vehicles, impounds & warrants.</small>
+    </div>
+
+    <div class="card">
+      <h3>🔔 Pre-RP Chime & Alert Soundboard</h3>
+      <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">Test all CAD tones and the NOAA/EAS robotic weather voice locally on your device before starting the session:</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn-primary" onclick="playTone('newcall')">📞 Test 911 New Call Tone</button>
+        <button class="btn-danger" onclick="playTone('sig100')">🚨 Test Signal 100 Tone</button>
+        <button class="btn-danger" onclick="playTone('panic')">🆘 Test 10-99 / Panic Tone</button>
+        <button class="btn-warn" onclick="playTone('bolo')">📻 Test BOLO / Hit Chime</button>
+      </div>
+      <button class="btn-purple" style="width:100%; margin-top:8px;" onclick="testEasWeatherBroadcast()">🌪️ Test Real NOAA / EAS Tone & Robotic Voice</button>
+    </div>
+  </div>
+</div>
+
 <div id="deptHeadScreen" class="container hidden">
   <div class="grid-2" style="margin-bottom:16px;">
     <div class="card">
@@ -1893,11 +1955,18 @@ function updateTopNav() {
   document.getElementById('portalWelcomeName').textContent = currentUser.gamertag;
   document.getElementById('soundToggleBtn').classList.remove('hidden');
   document.getElementById('soundToggleBtn').textContent = audioMuted ? '🔇 Muted' : '🔊 Sound ON';
+  document.getElementById('discordNavBtn')?.classList.remove('hidden');
   document.getElementById('myProfileNavBtn').classList.remove('hidden');
   document.getElementById('switchPortalBtn').classList.remove('hidden');
   document.getElementById('mainOpsNavBtn').classList.toggle('hidden', !currentUser.isMainOps);
   document.getElementById('staffNavBtn').classList.toggle('hidden', !(currentUser.isMainOps || currentUser.isStaff));
   document.getElementById('deptHeadNavBtn').classList.toggle('hidden', !(currentUser.isMainOps || currentUser.isStaff || currentUser.isDeptHead));
+  document.getElementById('sessionHostNavBtn')?.classList.toggle('hidden', !(currentUser.isMainOps || currentUser.isSessionHost));
+  const aopText = state.aop || 'Statewide Leonida';
+  const aopEl = document.getElementById('aopBadge');
+  if (aopEl) aopEl.textContent = `AOP: ${aopText}`;
+  const pAopEl = document.getElementById('portalAopBanner');
+  if (pAopEl) pAopEl.textContent = `Active AOP: ${aopText} • Select a portal below to manage characters, clock into a job, or launch your Toughbook.`;
 }
 
 function fullLogout() {
@@ -2957,6 +3026,77 @@ async function addTenCode() {
   ['newCodeNum','newCodeDesc'].forEach(x => document.getElementById(x).value = '');
   await saveState();
   showToast(`📻 Added ${code}`);
+}
+
+  function getEasternTimeStr() {
+  return new Date().toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', hour12: true }) + ' EST';
+}
+
+function openEsrpDiscord() {
+  const url = (state.discordInviteUrl || '').trim();
+  if (!url) return alert('Main Ops has not set the ESRP Discord invite link yet.');
+  window.open(url, '_blank', 'noopener');
+}
+
+function openSessionHostPanel() {
+  if (!currentUser || (!currentUser.isSessionHost && !currentUser.isMainOps)) return alert('Session Host access required.');
+  document.body.classList.remove('mdt-toughbook');
+  hideAllScreens();
+  document.getElementById('sessionHostScreen').classList.remove('hidden');
+  document.getElementById('shSessionStatusLabel').textContent = state.rpSessionActive ? '🟢 LIVE — ECONOMY ACTIVE' : (state.rpSessionPaused ? '⏸️ PAUSED — STAND BY' : '🔴 OFFLINE / ENDED');
+  document.getElementById('shEstClockBadge').textContent = getEasternTimeStr();
+  if (state.aop && !document.getElementById('shSessionAop').value) document.getElementById('shSessionAop').value = state.aop;
+}
+
+async function hostSessionAction(mode) {
+  if (!currentUser || (!currentUser.isSessionHost && !currentUser.isMainOps)) return;
+  const hostGt = document.getElementById('shHostGamertag').value.trim();
+  const dispGt = document.getElementById('shDispatchGamertag').value.trim();
+  const aopVal = document.getElementById('shSessionAop').value.trim() || state.aop || 'Statewide Leonida';
+  const winVal = document.getElementById('shSessionWindow').value.trim();
+  const estNow = getEasternTimeStr();
+
+  if (mode === 'START') {
+    if (!hostGt || !dispGt) return alert('Enter both the Xbox Lobby Host Gamertag and Dispatch Gamertag.');
+    const wasPaused = !!state.rpSessionPaused;
+    state.rpSessionActive = true;
+    state.rpSessionPaused = false;
+    state.aop = aopVal;
+    const msg = wasPaused
+      ? `**▶️ RP SESSION RESUMED — ECONOMY LIVE!**\n• **Host:** ${hostGt} • **Dispatch:** ${dispGt}\n• **📍 AOP:** ${aopVal} • **🕒 Resumed:** ${estNow}\n• **💰 CAD Economy & Paychecks:** **BACK ONLINE**`
+      : `**🚨 RP SESSION IS NOW LIVE — ECONOMY ACTIVE!**\nAs a reminder, most of our vets just show up and may not react to the post as reactions are not required; this just lets people know we are hosting.\n\nWe operate in a **Closed Friend Session**, so you can join off the host's profile and the party will be **Joinable**.\n\n• **Join Off Host:** **${hostGt}** *(if you don't have me added, shoot me an add and I'll getcha in!)*\n• **Dispatch:** **${dispGt}**\n• **📍 Area of Patrol (AOP):** ${aopVal}\n• **🕒 Time (Eastern):** ${estNow}${winVal ? ` (${winVal})` : ''}\n• **💰 CAD Economy & Paychecks:** **LIVE & ACTIVE** — clock into your department or commercial job to earn hourly pay!\n\n*Note: Attendance isn't required and we do not utilize an LFG for this event — if we don't have enough people, we may have to cancel.*`;
+    logAudit(`Session Host (${currentUser.gamertag}) ${wasPaused ? 'resumed' : 'started'} RP Session (Host: ${hostGt}, Dispatch: ${dispGt}, AOP: ${aopVal})`);
+    if (typeof sendDiscordWebhook === 'function' && state.sessionWebhook) {
+      sendDiscordWebhook(state.sessionWebhook, wasPaused ? '▶️ RP Session Resumed' : '🚨 ESRP RP Session Live', msg, 3066993);
+    }
+    await saveState();
+    openSessionHostPanel();
+    showToast('🚀 RP Session LIVE & Economy enabled!');
+  } else if (mode === 'PAUSE') {
+    state.rpSessionActive = false;
+    state.rpSessionPaused = true;
+    const msg = `**⏸️ RP SESSION PAUSED — STAND BY**\n• **Hosted By:** ${hostGt || currentUser.gamertag} • **Time:** ${estNow}\n• **Status:** Roleplay and hourly economy paychecks are temporarily paused. Hold your current positions until the host resumes!`;
+    logAudit(`Session Host (${currentUser.gamertag}) paused RP Session at ${estNow}`);
+    if (typeof sendDiscordWebhook === 'function' && state.sessionWebhook) {
+      sendDiscordWebhook(state.sessionWebhook, '⏸️ RP Session Paused', msg, 15105570);
+    }
+    await saveState();
+    openSessionHostPanel();
+    showToast('⏸️ RP Session paused!');
+  } else if (mode === 'END') {
+    if (!confirm('End RP Session? This turns Economy OFF, posts the wrap-up to Discord, and wipes active calls, units & chats.')) return;
+    state.rpSessionActive = false;
+    state.rpSessionPaused = false;
+    const msg = `**🛑 RP SESSION CONCLUDED — THANK YOU FOR PATROLLING!**\n• **Hosted By:** ${hostGt || currentUser.gamertag} • **Ended At:** ${estNow}\n• **💰 CAD Economy & Paychecks:** **OFFLINE / PAUSED** until the next hosted session.\n• **🧹 CAD Session Cleanup:** Active 911 calls, on-duty units, radio chats, and temporary alerts have been cleared. *(All character profiles, bank balances, vehicles, firearms, insurance, impounds & signed warrants remain saved!)*`;
+    logAudit(`Session Host (${currentUser.gamertag}) ended RP Session & triggered auto-wipe at ${estNow}`);
+    if (typeof sendDiscordWebhook === 'function' && state.sessionWebhook) {
+      sendDiscordWebhook(state.sessionWebhook, '🛑 RP Session Concluded', msg, 15158332);
+    }
+    if (typeof clearSessionData === 'function') await clearSessionData(true);
+    else await saveState();
+    openSessionHostPanel();
+    showToast('🛑 RP Session ended & session calls/units wiped!');
+  }
 }
 
 async function removeTenCode(i) { state.tenCodes.splice(i, 1); await saveState(); }
