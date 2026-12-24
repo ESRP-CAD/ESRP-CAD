@@ -5850,6 +5850,14 @@ openMainOpsPanel = function() {
   renderMainOpsUsers = function() {
   renderAdminExtras();
 };
+  const _origTestDiscordWebhooks = typeof testDiscordWebhooks === 'function' ? testDiscordWebhooks : null;
+testDiscordWebhooks = async function() {
+  if (_origTestDiscordWebhooks) await _origTestDiscordWebhooks();
+  if (state.disciplineWebhook && typeof sendDiscordWebhook === 'function') {
+    await sendDiscordWebhook(state.disciplineWebhook, '🧪 Test Disciplinary & Ban Webhook', `Verified by **${currentUser?.gamertag || 'Main Ops'}** — OOC Warnings, IC Write-Ups & Bans will log here.`, 15158332);
+    showToast('⚖️ Test alert sent to Disciplinary Webhook!');
+  }
+};
 </script>
 </body>
 </html>
