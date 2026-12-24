@@ -3492,6 +3492,13 @@ async function submitDeathCertificate() {
   const cause = document.getElementById('meCauseInput')?.value.trim();
   if (!citName || !cause) return alert('Select a character and enter the Primary Cause of Death.');
   const cit = (state.citizens || []).find(c => c.name === citName);
+  if (!cit) return alert('Selected character profile not found.');
+
+  const certId = 'ME-' + Math.floor(100000 + Math.random() * 900000);
+  cit.deceased = true;
+  cit.deathCertId = certId;
+  cit.deathCause = `${manner} — ${cause}`;
+  cit.deathDate = time;
 
   // Auto-close any open warrants for the deceased character
   (state.bolos || []).forEach(b => {
@@ -3503,7 +3510,7 @@ async function submitDeathCertificate() {
   state.morgueReports = state.morgueReports || [];
   state.morgueReports.unshift({
     id: certId,
-    citId: cit.id,
+    citId: cit.id || cit.name,
     ownerId: cit.ownerId,
     name: cit.name,
     dob: cit.dob || 'N/A',
