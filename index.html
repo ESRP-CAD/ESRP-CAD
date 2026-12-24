@@ -5728,6 +5728,13 @@ async function adminDeleteAsset(idNum) {
 }
 
 function renderAdminExtras() {
+    const shLbl = document.getElementById('shSessionStatusLabel');
+  if (shLbl) {
+    shLbl.textContent = state.rpSessionActive ? '🟢 LIVE — ECONOMY ACTIVE' : (state.rpSessionPaused ? '⏸️ PAUSED — STAND BY' : '🔴 OFFLINE / ENDED');
+    shLbl.style.color = state.rpSessionActive ? '#4ade80' : (state.rpSessionPaused ? '#fde047' : '#f87171');
+  }
+  const shClk = document.getElementById('shEstClockBadge');
+  if (shClk && typeof getEasternTimeStr === 'function') shClk.textContent = getEasternTimeStr();
   const invEl = document.getElementById('opsDiscordInvite');
   if (invEl && document.activeElement !== invEl) invEl.value = state.discordInviteUrl || '';
   const discEl = document.getElementById('opsDisciplineWebhook');
