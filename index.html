@@ -2033,7 +2033,7 @@ function startLiveStream() {
 }
 
 function sendDiscordEmbed(url, title, desc, color) {
-  if (!url || !url.startsWith('https://discord.com')) return;
+  if (!url || !/^https:\/\/(ptb\.|canary\.)?discord(app)?\.com\/api\/webhooks\//i.test(url)) return;
   fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
