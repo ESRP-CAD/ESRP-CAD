@@ -5648,17 +5648,6 @@ issueWriteUp = async function() {
   }
 };
 
-const _origSaveDiscordWebhooks = typeof saveDiscordWebhooks === 'function' ? saveDiscordWebhooks : null;
-saveDiscordWebhooks = async function() {
-  const invEl = document.getElementById('opsDiscordInvite');
-  const discEl = document.getElementById('opsDisciplineWebhook');
-  if (invEl) state.discordInviteUrl = invEl.value.trim();
-  if (discEl) state.disciplineWebhook = discEl.value.trim();
-  if (_origSaveDiscordWebhooks) return _origSaveDiscordWebhooks();
-  await saveState();
-  showToast('💾 Discord links & webhooks saved!');
-};
-
 async function removeMemberAccount(userId) {
   if (!currentUser?.isMainOps) return;
   const u = state.users.find(x => String(x.id) === String(userId));
@@ -5906,14 +5895,7 @@ openMainOpsPanel = function() {
   renderMainOpsUsers = function() {
   renderAdminExtras();
 };
-  const _origTestDiscordWebhooks = typeof testDiscordWebhooks === 'function' ? testDiscordWebhooks : null;
-testDiscordWebhooks = async function() {
-  if (_origTestDiscordWebhooks) await _origTestDiscordWebhooks();
-  if (state.disciplineWebhook && typeof sendDiscordWebhook === 'function') {
-    await sendDiscordWebhook(state.disciplineWebhook, '🧪 Test Disciplinary & Ban Webhook', `Verified by **${currentUser?.gamertag || 'Main Ops'}** — OOC Warnings, IC Write-Ups & Bans will log here.`, 15158332);
-    showToast('⚖️ Test alert sent to Disciplinary Webhook!');
-  }
-};
+
 </script>
 </body>
 </html>
