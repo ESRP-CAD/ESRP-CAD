@@ -3517,13 +3517,13 @@ async function submitDeathCertificate() {
     gender: cit.gender || 'N/A',
     photo: cit.photo || '',
     time, loc, manner, storageStatus, cause,
-    by: activeUnit ? `${activeUnit.callsign} — ${activeUnit.charName} (${activeUnit.dept})` : currentUser.gamertag
+    by: currentSession ? `${currentSession.callsign} — ${currentSession.charName} (${currentSession.dept})` : currentUser.gamertag
   });
   if (state.morgueReports.length > 40) state.morgueReports.length = 40;
 
   document.getElementById('meCauseInput').value = '';
   document.getElementById('meLocInput').value = '';
-  logAudit(`Sealed Death Certificate ${certId} for ${cit.name} (${manner} — ${cause}) by ${activeUnit ? activeUnit.charName : currentUser.gamertag}`);
+  logAudit(`Sealed Death Certificate ${certId} for ${cit.name} (${manner} — ${cause}) by ${currentSession ? currentSession.charName : currentUser.gamertag}`);
   await saveState();
   renderMorgueTab();
   viewDeathCertificateModal(certId);
