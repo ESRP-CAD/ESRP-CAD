@@ -5617,10 +5617,12 @@ function switchAdminSubTab(groupClass, paneId, btn) {
 
 function sendDisciplineLog(title, details) {
   logAudit(`${title}: ${details}`);
-  const dHook = state.disciplineWebhook || (document.getElementById('opsDisciplineWebhook')?.value || '').trim();
-  if (typeof sendDiscordEmbed === 'function' && dHook) {
-    sendDiscordEmbed(dHook, title, details, 15158332);
+  const dHook = (state.disciplineWebhook || document.getElementById('opsDisciplineWebhook')?.value || '').trim();
+  if (!dHook) {
+    console.warn('Disciplinary webhook URL is empty');
+    return;
   }
+  sendDiscordEmbed(dHook, title, details, 15158332);
 }
 
 const _origIssueOocWarning = typeof issueOocWarning === 'function' ? issueOocWarning : null;
