@@ -412,18 +412,6 @@
           <p style="font-size:0.78rem; color:var(--muted); margin:6px 0 10px;">Boot State Communications & 911 Console.</p>
           <button class="btn-warn" style="width:100%;" onclick="openToughbookLogin('DISPATCH')">Launch Dispatch Terminal</button>
         </div>
-
-        <div class="of-box" style="padding:12px; border-color:#7c3aed;">
-          <strong style="color:#c4b5fd; font-size:0.95rem;">💼 Commercial Jobs</strong>
-          <p style="font-size:0.78rem; color:var(--muted); margin:6px 0 10px;">Clock into Weazel News, Gruppe 6, Taxi & Shops.</p>
-          <button class="btn-purple" style="width:100%;" onclick="openToughbookLogin('JOB')">Clock Into Job CAD</button>
-        </div>
-
-        <div class="of-box" style="padding:12px; border-color:#ea580c;">
-          <strong style="color:#fdba74; font-size:0.95rem;">🚛 Tow & Recovery</strong>
-          <p style="font-size:0.78rem; color:var(--muted); margin:6px 0 10px;">Boot Wrecker Toughbook for DOT & Private Tow.</p>
-          <button class="btn-warn" style="width:100%;" onclick="openToughbookLogin('TOW')">Launch Tow Toughbook</button>
-        </div>
       </div>
     </div>
 
@@ -961,10 +949,62 @@
     <div class="card"><h3>📻 Statewide 10-Codes & Radio Signals</h3><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody id="mdtTenCodesTable"></tbody></table></div>
   </div>
 </div>
-
 <div id="civScreen" class="container hidden">
-  <div class="grid-2" style="margin-bottom:16px;">
-    <div class="card">
+  <div class="card" style="margin-bottom:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-color:#334155;">
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span>🪪 <strong>Permanent Civ ID:</strong> <span id="civPermIdBadge" class="tag tag-inf" style="font-size:0.92rem; letter-spacing:1px;">#---</span></span>
+      <button type="button" class="btn-ghost" style="padding:3px 9px; font-size:0.76rem;" onclick="promptForPermanentCivId(false)">✏️ Change ID</button>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <label style="margin:0; font-size:0.82rem; color:#93c5fd;">🎭 Playing As:</label>
+      <select id="civActiveCharSelect" onchange="setActivePlayingChar(this.value)" style="max-width:220px; padding:5px 8px; font-weight:700;"></select>
+      <button type="button" class="btn-ghost" style="padding:5px 10px;" onclick="backToPortals()">← Home</button>
+    </div>
+  </div>
+
+  <div id="civTargetedIdBanner" class="card hidden" style="border:2px solid #38bdf8; background:#0c4a6e; margin-bottom:12px;"></div>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" onclick="switchCivSubTab('CIV_TAB_RP', this)">🏙️ Active RP & Jobs</button>
+    <button type="button" class="tab-btn" onclick="switchCivSubTab('CIV_TAB_REG_CHAR', this)">🪪 Register Character</button>
+    <button type="button" class="tab-btn" onclick="switchCivSubTab('CIV_TAB_MY_CHARS', this)">👥 My Characters</button>
+    <button type="button" class="tab-btn" onclick="switchCivSubTab('CIV_TAB_ASSETS', this)">🔑 My Registered Assets</button>
+    <button type="button" class="tab-btn" onclick="switchCivSubTab('CIV_TAB_BUSINESS', this)">🏢 Register / Claim Business</button>
+  </div>
+
+  <!-- TAB 1: ACTIVE RP & JOBS -->
+  <div id="CIV_TAB_RP" class="civSubTab">
+    <div class="grid-2" style="align-items:start; margin-bottom:14px;">
+      <div class="card" style="border-color:#2563eb;">
+        <h3>⚡ Civilian Street & RP Actions</h3>
+        <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">Quick roleplay actions for your active character (<strong id="civRpActiveCharLabel">Select Character Above</strong>).</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn-danger" style="padding:9px;" onclick="civActionRobPlayer()">🔫 Rob a Civilian (By ID)</button>
+          <button type="button" class="btn-warn" style="padding:9px;" onclick="civActionRobStore()">🏪 Store / Register Hold-Up</button>
+          <button type="button" class="btn-gold" style="padding:9px;" onclick="civActionWashCash()">🧺 Wash Street Cash (20% Cut)</button>
+          <button type="button" class="btn-purple" style="padding:9px;" onclick="civActionCarjack()">🚗 Carjack / Boost Vehicle</button>
+          <button type="button" class="btn-primary" style="padding:9px;" onclick="civActionQuick911()">🚨 Quick 911 Call</button>
+          <button type="button" class="btn-ghost" style="padding:9px;" onclick="if(typeof openPhoneApp==='function') openPhoneApp('wallet')">🪪 Hand ID / Reg (Phone)</button>
+        </div>
+        <div id="civActionStatusBox" class="of-box hidden" style="margin-top:10px; font-size:0.82rem;"></div>
+      </div>
+
+      <div class="card" style="border-color:#7c3aed;">
+        <h3>💼 Commercial Jobs & Tow Dispatch</h3>
+        <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">Clock into an active business shift or launch your DOT / Private Tow Wrecker MDT.</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <button type="button" class="btn-purple" style="padding:10px;" onclick="openToughbookLogin('JOB')">💼 Clock Into Commercial Job</button>
+          <button type="button" class="btn-warn" style="padding:10px;" onclick="openToughbookLogin('TOW')">🚛 Launch Tow & Recovery</button>
+        </div>
+        <h4 style="margin:8px 0 6px; font-size:0.86rem; color:#c4b5fd;">🟢 Open Businesses & Active Workers in Town</h4>
+        <div id="civOpenJobsBoard" style="max-height:190px; overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: REGISTER CHARACTER -->
+  <div id="CIV_TAB_REG_CHAR" class="civSubTab hidden">
+    <div class="card" style="max-width:680px;">
       <h3 id="civFormTitle">🪪 Create Character Profile</h3>
       <input type="hidden" id="editingCivOriginalName">
       <label>Character Role</label>
@@ -988,77 +1028,93 @@
           <div><label>Medical Marijuana Card (MMUR)</label><select id="civMmj"><option>None</option><option>Active Florida MMUR Patient (Blocks Firearms)</option></select></div>
         </div>
       </div>
-              <label>Character ID Portrait URL (<a href="https://postimages.org" target="_blank" style="color:#38bdf8;">Upload photo free here</a> & paste Direct Link)</label>
-        <input id="civPhotoUrl" placeholder="https://postimg.cc... or Discord image link (optional)">
-
+      <label>Character ID Portrait URL (<a href="https://postimages.org" target="_blank" style="color:#38bdf8;">Upload photo free here</a> & paste Direct Link)</label>
+      <input id="civPhotoUrl" placeholder="https://postimg.cc... or Discord image link (optional)">
       <div style="display:flex; gap:8px; margin-top:12px;">
         <button id="civSubmitBtn" class="btn-success" style="flex:1;" onclick="saveCitizen()">Save Character (+2 Pts)</button>
         <button id="civCancelEditBtn" class="btn-ghost hidden" onclick="cancelEditCiv()">Cancel</button>
       </div>
     </div>
+  </div>
+
+  <!-- TAB 3: MY CHARACTERS -->
+  <div id="CIV_TAB_MY_CHARS" class="civSubTab hidden">
     <div class="card">
-      <h3>🚗 Register Vehicle / Vessel / Firearm</h3>
-      <label>Owner Character</label><select id="assetOwnerSelect"></select>
-      <label>Asset Type</label><select id="assetType"><option>Motor Vehicle</option><option>Marine Vessel / Boat</option><option>Aircraft</option><option>Registered Firearm</option></select>
-      <label>Make / Model / Color</label><input id="assetModel" placeholder="e.g. White Gauntlet Hellfire / Glock 19">
-      <label>License Plate / Hull ID / Serial #</label><input id="assetId" placeholder="e.g. FL-8842">
-      <button class="btn-primary" style="width:100%; margin-top:12px;" onclick="registerAsset()">Register Asset (+1 Pt)</button>
+      <h3>👥 My Registered Characters</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">Edit existing characters, request license reinstatements, or transfer estate funds & bury deceased characters.</p>
+      <div id="myCivList"></div>
     </div>
-  </div>  
-    <div class="card paper-form" style="margin-top:14px;">
-    <div class="paper-header">
-      <div><strong>STATE OF LEONIDA — DEPT. OF COMMERCE</strong><br><small>COMMERCIAL BUSINESS OWNERSHIP & LICENSE APPLICATION • FORM BUS-101</small></div>
-      <span class="paper-stamp">BUSINESS</span>
+  </div>
+
+  <!-- TAB 4: MY REGISTERED ASSETS -->
+  <div id="CIV_TAB_ASSETS" class="civSubTab hidden">
+    <div class="card">
+      <h3>🔑 My Registered Assets (Vehicles, Vessels & Firearms)</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">Purchase & register new vehicles or firearms anytime through your iPhone Dealership & Ammu-Nation apps.</p>
+      <div id="myAssetsList"></div>
     </div>
-    <div class="paper-sec">
-      <div class="paper-sec-title">SECTION I — APPLICATION TYPE & OWNERSHIP</div>
-      <div class="grid-2">
-        <div><label>Owner Character Name</label><select id="busOwnerSelect"></select></div>
-        <div><label>Application Type</label>
-          <select id="busAppMode" onchange="toggleBusAppMode()">
-            <option value="CLAIM">🏢 Claim / Buy Existing Leonida Business</option>
-            <option value="CUSTOM">✨ Register Brand-New Custom Business</option>
-          </select>
-        </div>
+  </div>
+
+  <!-- TAB 5: REGISTER / CLAIM BUSINESS -->
+  <div id="CIV_TAB_BUSINESS" class="civSubTab hidden">
+    <div class="card" style="margin-bottom:12px;">
+      <h3 style="margin-bottom:8px;">🏢 Select Business Application Type</h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button type="button" id="btnPickStdBus" class="btn-primary" style="padding:11px;" onclick="selectCivBusForm('STD')">💼 Commercial Business (Claim Existing or Form BUS-101)</button>
+        <button type="button" id="btnPickTowBus" class="btn-warn" style="padding:11px;" onclick="selectCivBusForm('TOW')">🚛 Tow & Recovery Company (Form DOT-301)</button>
       </div>
-      <div id="busClaimFields">
-        <label>Select Unowned Leonida Business to Claim</label>
-        <select id="busClaimSelect"></select>
+    </div>
+
+    <div id="civStdBusFormWrap" class="card paper-form">
+      <div class="paper-header">
+        <div><strong>STATE OF LEONIDA — DEPT. OF COMMERCE</strong><br><small>COMMERCIAL BUSINESS OWNERSHIP & LICENSE APPLICATION • FORM BUS-101</small></div>
+        <span class="paper-stamp">BUSINESS</span>
       </div>
-      <div id="busCustomFields" class="hidden">
+      <div class="paper-sec">
+        <div class="paper-sec-title">SECTION I — APPLICATION TYPE & OWNERSHIP</div>
         <div class="grid-2">
-          <div><label>Proposed Custom Business Name</label><input id="busNameInput" placeholder="e.g. Vice City Exotic Rentals"></div>
-          <div><label>Business Sector / CAD Profile</label>
-            <select id="busSectorSelect">
-              <option value="Cash Delivery & Armored Transport">Cash Delivery & Armored Transport (High-Risk Mobile)</option>
-              <option value="Private Security">Private Security (High-Risk Mobile)</option>
-              <option value="Taxi, Rideshare & Public Transit">Taxi, Rideshare & Public Transit (High-Risk Mobile)</option>
-              <option value="Delivery, Freight & Logistics">Delivery, Freight & Logistics (Field Mobile)</option>
-              <option value="Utilities, Sanitation & Trade Services">Utilities & Trade Services (Field Mobile)</option>
-              <option value="Automotive, Towing & Marine">Automotive & Marine (Field Mobile)</option>
-              <option value="Banking & Financial Institutions">Banking & Financial (Stationary + Silent Alarm)</option>
-              <option value="Gun Stores & Pawn Shops">Gun Store / Pawn Shop (Stationary + Silent Alarm)</option>
-              <option value="Gas Stations & Convenience Stores">Gas Station / Convenience (Stationary + Silent Alarm)</option>
-              <option value="Restaurants, Fast Food & Diners">Restaurant / Diner (Stationary Storefront)</option>
-              <option value="Nightclubs, Bars, Motels & Entertainment">Nightclub / Bar / Hotel / Media (Stationary)</option>
-              <option value="Barbers, Salons, Tattoo Parlors & Hardware">Barber / Salon / Tattoo / Hardware (Stationary)</option>
+          <div><label>Owner Character Name</label><select id="busOwnerSelect"></select></div>
+          <div><label>Application Type</label>
+            <select id="busAppMode" onchange="toggleBusAppMode()">
+              <option value="CLAIM">🏢 Claim / Buy Existing Leonida Business</option>
+              <option value="CUSTOM">✨ Register Brand-New Custom Business</option>
             </select>
           </div>
         </div>
-        <label>Starting Hourly Pay ($15–$75/hr)</label>
-        <input id="busPayInput" type="number" value="25" min="15" max="75">
+        <div id="busClaimFields">
+          <label>Select Unowned Leonida Business to Claim</label>
+          <select id="busClaimSelect"></select>
+        </div>
+        <div id="busCustomFields" class="hidden">
+          <div class="grid-2">
+            <div><label>Proposed Custom Business Name</label><input id="busNameInput" placeholder="e.g. Vice City Exotic Rentals"></div>
+            <div><label>Business Sector / CAD Profile</label>
+              <select id="busSectorSelect">
+                <option value="Cash Delivery & Armored Transport">Cash Delivery & Armored Transport (High-Risk Mobile)</option>
+                <option value="Private Security">Private Security (High-Risk Mobile)</option>
+                <option value="Taxi, Rideshare & Public Transit">Taxi, Rideshare & Public Transit (High-Risk Mobile)</option>
+                <option value="Delivery, Freight & Logistics">Delivery, Freight & Logistics (Field Mobile)</option>
+                <option value="Utilities, Sanitation & Trade Services">Utilities & Trade Services (Field Mobile)</option>
+                <option value="Automotive, Towing & Marine">Automotive & Marine (Field Mobile)</option>
+                <option value="Banking & Financial Institutions">Banking & Financial (Stationary + Silent Alarm)</option>
+                <option value="Gun Stores & Pawn Shops">Gun Store / Pawn Shop (Stationary + Silent Alarm)</option>
+                <option value="Gas Stations & Convenience Stores">Gas Station / Convenience (Stationary + Silent Alarm)</option>
+                <option value="Restaurants, Fast Food & Diners">Restaurant / Diner (Stationary Storefront)</option>
+                <option value="Nightclubs, Bars, Motels & Entertainment">Nightclub / Bar / Hotel / Media (Stationary)</option>
+                <option value="Barbers, Salons, Tattoo Parlors & Hardware">Barber / Salon / Tattoo / Hardware (Stationary)</option>
+              </select>
+            </div>
+          </div>
+          <label>Starting Hourly Pay ($15–$75/hr)</label>
+          <input id="busPayInput" type="number" value="25" min="15" max="75">
+        </div>
+        <label>Business Location & Operations Plan</label>
+        <input id="busLocInput" placeholder="e.g. Postal 310 / Ocean Beach — Open hiring for drivers & managers">
       </div>
-      <label>Business Location & Operations Plan</label>
-      <input id="busLocInput" placeholder="e.g. Postal 310 / Ocean Beach — Open hiring for drivers & managers">
+      <button class="btn-primary" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="submitBusinessApp()">✍️ SUBMIT FORM BUS-101 FOR STAFF APPROVAL</button>
     </div>
-    <button class="btn-primary" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="submitBusinessApp()">✍️ SUBMIT FORM BUS-101 FOR STAFF APPROVAL</button>
-  </div>
-  <div class="grid-2">
-    <div class="card"><h3>📋 My Characters</h3><div id="myCivList"></div></div>
-    <div class="card"><h3>🔑 My Registered Assets (Max 10 Vehicles / 10 Firearms)</h3><div id="myAssetsList"></div></div>
-  </div>
 
-    <div class="card paper-form" style="margin-top:14px;">
+    <div id="civTowBusFormWrap" class="card paper-form hidden">
       <div class="paper-header">
         <div><strong>STATE OF LEONIDA — DEPT. OF TRANSPORTATION</strong><br><small>COMMERCIAL TOW CARRIER APPLICATION • FORM DOT-301</small></div>
         <span class="paper-stamp">DOT PERMIT</span>
@@ -1087,6 +1143,7 @@
       </div>
       <button class="btn-primary" style="width:100%; font-family:inherit; letter-spacing:0.5px;" onclick="submitTowCompanyApp()">✍️ SUBMIT FORM DOT-301 FOR STAFF APPROVAL</button>
     </div>
+  </div>
 </div>
 <div id="mainOpsScreen" class="container hidden">
   <div class="card" style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -5932,6 +5989,401 @@ document.addEventListener('change', function(e) {
     e.stopImmediatePropagation();
   }
 }, true);
+  // ============================================================
+// UPDATE 4.1: GLOBAL WHO'S ONLINE BAR + 5-TAB CIV CAD + 3-DIGIT IDS
+// ============================================================
+
+function switchCivSubTab(tabId, btn) {
+  document.querySelectorAll('.civSubTab').forEach(el => el.classList.add('hidden'));
+  document.getElementById(tabId)?.classList.remove('hidden');
+  btn?.closest('.tabs')?.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+function selectCivBusForm(mode) {
+  const stdWrap = document.getElementById('civStdBusFormWrap');
+  const towWrap = document.getElementById('civTowBusFormWrap');
+  const btnStd = document.getElementById('btnPickStdBus');
+  const btnTow = document.getElementById('btnPickTowBus');
+  if (stdWrap) stdWrap.classList.toggle('hidden', mode !== 'STD');
+  if (towWrap) towWrap.classList.toggle('hidden', mode !== 'TOW');
+  if (btnStd) btnStd.style.outline = mode === 'STD' ? '2px solid #93c5fd' : 'none';
+  if (btnTow) btnTow.style.outline = mode === 'TOW' ? '2px solid #fde047' : 'none';
+}
+
+// Auto-switch to Register Character tab when clicking Edit on a character
+const _origEditCitizen = typeof editCitizen === 'function' ? editCitizen : null;
+editCitizen = function(name) {
+  const regTabBtn = document.querySelector('#civScreen .tabs .tab-btn:nth-child(2)');
+  switchCivSubTab('CIV_TAB_REG_CHAR', regTabBtn);
+  if (_origEditCitizen) return _origEditCitizen(name);
+};
+
+// Normalize 1 -> 001, 42 -> 042, reject <1 or >999
+function normalizeThreeDigitId(raw) {
+  const digits = String(raw || '').trim().replace(/^#/, '');
+  if (!/^\d{1,3}$/.test(digits)) return null;
+  const num = parseInt(digits, 10);
+  if (num < 1 || num > 999) return null;
+  return String(num).padStart(3, '0');
+}
+
+async function promptForPermanentCivId(isInitialGate = false) {
+  if (!currentUser) return null;
+  state.civPermanentIds = state.civPermanentIds || {};
+  const currentId = state.civPermanentIds[currentUser.id] || '';
+  while (true) {
+    const msg = isInitialGate
+      ? `🪪 REQUIRED: Register Your Permanent 3-Digit Civ ID (001–999)\n\nPick any available 3-digit number (typing 7 auto-formats to 007).\nThis permanent ID stays linked to your account for traffic stops:`
+      : `🪪 Change Your Permanent 3-Digit Civ ID (001–999):\nCurrent ID: #${currentId} (Typing 7 auto-formats to 007)`;
+    const raw = prompt(msg, currentId);
+    if (raw === null) return null;
+    const chosen = normalizeThreeDigitId(raw);
+    if (!chosen) {
+      alert('Invalid ID. Enter a number from 1 to 999 (e.g. 001, 42, 330).');
+      continue;
+    }
+    const takenByUid = Object.keys(state.civPermanentIds).find(uid => uid !== currentUser.id && state.civPermanentIds[uid] === chosen);
+    if (takenByUid) {
+      const owner = (state.users || []).find(u => String(u.id) === String(takenByUid));
+      alert(`❌ Civ ID #${chosen} is already permanently claimed by ${owner ? owner.gamertag : 'another member'}. Please pick a different 3-digit number!`);
+      continue;
+    }
+    state.civPermanentIds[currentUser.id] = chosen;
+    logAudit(`${currentUser.gamertag} registered Permanent Civ ID #${chosen}`);
+    await saveState();
+    showToast(`🪪 Permanent Civ ID #${chosen} locked in!`);
+    return chosen;
+  }
+}
+
+// Mandatory 1-Time Permanent Civ ID Gate when entering Civilian Portal
+const _origEnterCivPortal = typeof enterCivPortal === 'function' ? enterCivPortal : null;
+enterCivPortal = async function() {
+  if (!currentUser) return;
+  state.civPermanentIds = state.civPermanentIds || {};
+  if (!state.civPermanentIds[currentUser.id]) {
+    const picked = await promptForPermanentCivId(true);
+    if (!picked) return;
+  }
+  if (_origEnterCivPortal) _origEnterCivPortal();
+  const firstTab = document.querySelector('#civScreen .tabs .tab-btn');
+  switchCivSubTab('CIV_TAB_RP', firstTab);
+};
+
+// Active Playing Character Selector (Syncs directly to iPhone & hides phone's duplicate dropdown)
+async function setActivePlayingChar(charName) {
+  if (!currentUser) return;
+  state.activePlayingChars = state.activePlayingChars || {};
+  state.activePlayingChars[currentUser.id] = {
+    charName,
+    gamertag: currentUser.gamertag,
+    civId: (state.civPermanentIds || {})[currentUser.id] || '---',
+    ts: Date.now()
+  };
+  const phoneSel = document.getElementById('phoneCharSelect');
+  if (phoneSel) {
+    phoneSel.value = charName;
+    if (typeof renderPhone === 'function') renderPhone();
+  }
+  await saveState();
+}
+
+function getMyActivePlayingCharName() {
+  if (!currentUser) return '';
+  const myCits = (state.citizens || []).filter(c => c.ownerId === currentUser.id && !c.deceased);
+  const saved = (state.activePlayingChars || {})[currentUser.id]?.charName;
+  if (saved && myCits.some(c => c.name === saved)) return saved;
+  return myCits[0]?.name || '';
+}
+
+// Targeted Officer ID & Reg Request by 3-Digit Civ ID
+quickLeoRequestId = async function() {
+  if (!currentSession) return;
+  const raw = prompt(`🪪 Enter Target Civilian's Permanent 3-Digit Civ ID (001–999):\n(Typing 1 auto-formats to 001, 42 -> 042)`, '');
+  if (raw === null) return;
+  const targetId = normalizeThreeDigitId(raw);
+  if (!targetId) return alert('Invalid ID. Enter a number from 1 to 999 (e.g. 001, 42, 330).');
+
+  const idsMap = state.civPermanentIds || {};
+  const targetUserId = Object.keys(idsMap).find(uid => idsMap[uid] === targetId);
+  if (!targetUserId) return alert(`No civilian has registered Permanent Civ ID #${targetId} yet.`);
+
+  state.targetedIdRequests = state.targetedIdRequests || {};
+  state.targetedIdRequests[targetUserId] = {
+    targetId,
+    callsign: currentSession.callsign,
+    dept: currentSession.dept,
+    charName: currentSession.charName,
+    time: typeof getEasternTimeStr === 'function' ? getEasternTimeStr() : new Date().toLocaleTimeString()
+  };
+  logAudit(`${currentSession.callsign} (${currentSession.dept}) requested ID & Registration from Civ #${targetId}`);
+  await saveState();
+  showToast(`🪪 Sent targeted ID & Reg request to Civ #${targetId}!`);
+};
+
+async function dismissTargetedIdReq() {
+  if (!currentUser || !state.targetedIdRequests) return;
+  delete state.targetedIdRequests[currentUser.id];
+  await saveState();
+}
+
+// Civilian Street & RP Action Buttons (Tab 1)
+let _civActionCooldownUntil = 0;
+function _checkCivCooldown() {
+  const left = Math.ceil((_civActionCooldownUntil - Date.now()) / 1000);
+  if (left > 0) { alert(`⏳ Cool down! Wait ${left}s before attempting another street action.`); return false; }
+  return true;
+}
+
+function _setCivActionBox(html) {
+  const box = document.getElementById('civActionStatusBox');
+  if (!box) return;
+  box.classList.remove('hidden');
+  box.innerHTML = html;
+}
+
+async function civActionRobPlayer() {
+  const myChar = getMyActivePlayingCharName();
+  if (!myChar) return alert('Create & select an active civilian character first!');
+  if (!_checkCivCooldown()) return;
+  const raw = prompt('🔫 Enter Target Civilian\'s 3-Digit Civ ID (001–999):', '');
+  if (raw === null) return;
+  const targetId = normalizeThreeDigitId(raw);
+  if (!targetId) return alert('Invalid 3-Digit Civ ID.');
+  const myId = (state.civPermanentIds || {})[currentUser.id];
+  if (targetId === myId) return alert('You cannot rob yourself!');
+
+  const targetUid = Object.keys(state.civPermanentIds || {}).find(uid => state.civPermanentIds[uid] === targetId);
+  if (!targetUid) return alert(`No civilian registered with ID #${targetId}.`);
+  const targetChar = (state.activePlayingChars || {})[targetUid]?.charName || (state.citizens || []).find(c => c.ownerId === targetUid && !c.deceased)?.name;
+  if (!targetChar) return alert(`Civ #${targetId} has no active character.`);
+
+  if (typeof ensureEconState === 'function') ensureEconState();
+  const victimW = getWallet(targetChar);
+  const robberW = getWallet(myChar);
+  _civActionCooldownUntil = Date.now() + 45000;
+
+  if ((victimW.cash || 0) < 25) {
+    _setCivActionBox(`🔫 <strong>Street Mugging Attempt:</strong> <strong>${targetChar} (#${targetId})</strong> had less than $25 clean cash on hand!`);
+    return showToast('Target had almost no cash on hand!');
+  }
+  const stolen = Math.max(25, Math.min(victimW.cash, Math.floor(victimW.cash * (0.25 + Math.random() * 0.25))));
+  victimW.cash -= stolen;
+  robberW.cash = (robberW.cash || 0) + stolen;
+  if (typeof addBankTx === 'function') {
+    addBankTx(targetChar, `🔫 Robbed on street by masked suspect`, -stolen);
+    addBankTx(myChar, `🔫 Street robbery take`, stolen);
+  }
+  logAudit(`Civ RP Action: ${myChar} (#${myId}) robbed ${targetChar} (#${targetId}) for $${stolen.toLocaleString()}`);
+  await saveState();
+  _setCivActionBox(`🔫 <strong>Street Robbery Success:</strong> <strong>${myChar}</strong> took <strong style="color:#4ade80;">+$${stolen.toLocaleString()}</strong> clean cash from <strong>${targetChar} (#${targetId})</strong>!`);
+  showToast(`🔫 Robbed +$${stolen.toLocaleString()} from Civ #${targetId}!`);
+}
+
+async function civActionRobStore() {
+  const myChar = getMyActivePlayingCharName();
+  if (!myChar) return alert('Create & select an active civilian character first!');
+  if (!_checkCivCooldown()) return;
+  const storeName = prompt('🏪 Which Store / Register are you holding up? (e.g. 24/7 Ocean Drive, LTD Gas, Liquor Ace):', '24/7 Convenience Store');
+  if (!storeName) return;
+  if (typeof ensureEconState === 'function') ensureEconState();
+  _civActionCooldownUntil = Date.now() + 60000;
+
+  const haul = Math.floor(350 + Math.random() * 850);
+  const w = getWallet(myChar);
+  w.dirty = (w.dirty || 0) + haul;
+  if (typeof addBankTx === 'function') addBankTx(myChar, `🏪 Register Hold-Up (${storeName}) — Dirty Cash`, haul);
+  logAudit(`Civ RP Action: ${myChar} held up ${storeName} for $${haul.toLocaleString()} dirty cash (No auto-911)`);
+  await saveState();
+  _setCivActionBox(`🏪 <strong>Store Hold-Up Complete (${storeName}):</strong> Grabbed <strong style="color:#fde047;">+$${haul.toLocaleString()} Dirty Cash</strong>! <em>(No automatic 911 sent — watch for clerk silent alarms or witnesses!)</em>`);
+  showToast(`🏪 Grabbed +$${haul.toLocaleString()} dirty cash!`);
+}
+
+async function civActionWashCash() {
+  const myChar = getMyActivePlayingCharName();
+  if (!myChar) return alert('Create & select an active civilian character first!');
+  if (typeof ensureEconState === 'function') ensureEconState();
+  const w = getWallet(myChar);
+  if ((w.dirty || 0) <= 0) return alert(`${myChar} has $0 in Unwashed Street Cash.`);
+  if (!_checkCivCooldown()) return;
+  const dirtyAmt = w.dirty;
+  const cleanPayout = Math.floor(dirtyAmt * 0.80);
+  w.dirty = 0;
+  w.cash = (w.cash || 0) + cleanPayout;
+  _civActionCooldownUntil = Date.now() + 30000;
+  if (typeof addBankTx === 'function') addBankTx(myChar, `🧺 Street Cash Laundered (20% Cut)`, cleanPayout);
+  logAudit(`Civ RP Action: ${myChar} washed $${dirtyAmt.toLocaleString()} dirty cash -> $${cleanPayout.toLocaleString()} clean cash`);
+  await saveState();
+  _setCivActionBox(`🧺 <strong>Cash Washed:</strong> Converted <strong>$${dirtyAmt.toLocaleString()}</strong> dirty cash into <strong style="color:#4ade80;">+$${cleanPayout.toLocaleString()} Clean Cash</strong> (after 20% cut).`);
+  showToast(`🧺 Washed +$${cleanPayout.toLocaleString()} clean cash!`);
+}
+
+async function civActionCarjack() {
+  const myChar = getMyActivePlayingCharName();
+  if (!myChar) return alert('Create & select an active civilian character first!');
+  if (!_checkCivCooldown()) return;
+  const veh = prompt('🚗 Vehicle Make/Model & Color stolen (e.g. Black Bravado Gauntlet):', '');
+  if (!veh) return;
+  const loc = prompt('📍 Location / Postal of theft:', 'Vice Beach');
+  if (!loc) return;
+  _civActionCooldownUntil = Date.now() + 45000;
+  logAudit(`Civ RP Action: ${myChar} stole/carjacked a ${veh} near ${loc}`);
+  await saveState();
+  _setCivActionBox(`🚗 <strong>Vehicle Boosted:</strong> <strong>${myChar}</strong> stole a <strong>${veh}</strong> near <strong>${loc}</strong>.`);
+  showToast(`🚗 Carjacking logged (${veh})!`);
+}
+
+async function civActionQuick911() {
+  const myChar = getMyActivePlayingCharName() || currentUser?.gamertag || 'Civilian';
+  const loc = prompt('🚨 Emergency Location / Postal:', '');
+  if (!loc) return;
+  const desc = prompt('🚨 What is your emergency?', '');
+  if (!desc) return;
+  const id = '911-' + Math.floor(1000 + Math.random() * 9000);
+  state.calls = state.calls || [];
+  state.calls.unshift({ id, time: new Date().toLocaleTimeString(), caller: myChar, type: '911 Emergency', loc, desc, priority: 'Emergency', units: [] });
+  logAudit(`911 Call ${id} placed by ${myChar} at ${loc}: ${desc}`);
+  await saveState();
+  _setCivActionBox(`🚨 <strong>911 Call Dispatched (#${id}):</strong> Sent to Dispatch & On-Duty Units for <strong>${loc}</strong>.`);
+  showToast('🚨 911 Emergency Call sent!');
+}
+
+// Global Who's Online Population Bar & Roster Modal
+function openWhosOnlineModal() {
+  let modal = document.getElementById('whosOnlineModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'whosOnlineModal';
+    modal.className = 'modal-backdrop hidden';
+    modal.innerHTML = `<div class="modal-card" style="max-width:650px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; border:none; padding:0;">👥 Live Server Population & Active Roles</h3>
+        <button class="btn-ghost" onclick="document.getElementById('whosOnlineModal').classList.add('hidden')">✕ Close</button>
+      </div>
+      <div id="whosOnlineModalBody" style="max-height:420px; overflow-y:auto;"></div>
+    </div>`;
+    document.body.appendChild(modal);
+  }
+  const units = state.units || [];
+  const leo = units.filter(u => u.role === 'LEO');
+  const fire = units.filter(u => u.role === 'FIRE');
+  const disp = units.filter(u => u.role === 'DISPATCH');
+  const tow = units.filter(u => u.role === 'TOW');
+  const jobs = units.filter(u => u.role === 'JOB');
+  const onDutyUserIds = new Set(units.map(u => String(u.userId)));
+  const activeCivs = Object.entries(state.activePlayingChars || {})
+    .filter(([uid, info]) => !onDutyUserIds.has(String(uid)) && info && (Date.now() - (info.ts || 0) < 3 * 3600 * 1000));
+
+  const renderGroup = (title, color, rows) => `<div class="of-box" style="margin-bottom:8px; border-left:3px solid ${color};">
+    <strong style="color:${color};">${title} (${rows.length})</strong>
+    ${rows.length ? rows.map(r => `<div style="font-size:0.82rem; padding:3px 0; border-top:1px solid rgba(255,255,255,0.06);">${r}</div>`).join('') : '<div style="font-size:0.78rem; color:var(--muted);">None currently active</div>'}
+  </div>`;
+
+  document.getElementById('whosOnlineModalBody').innerHTML = [
+    renderGroup('🚓 Law Enforcement', '#60a5fa', leo.map(u => `<strong>${u.callsign}</strong> • ${u.charName} <span class="tag tag-inf">${u.dept}</span> <small style="color:var(--muted);">(${u.status})</small>`)),
+    renderGroup('🚒 Fire / EMS', '#f87171', fire.map(u => `<strong>${u.callsign}</strong> • ${u.charName} <span class="tag tag-felony">${u.dept}</span> <small style="color:var(--muted);">(${u.status})</small>`)),
+    renderGroup('📡 State Dispatch', '#fbbf24', disp.map(u => `<strong>${u.callsign}</strong> • ${u.charName} <small style="color:var(--muted);">(${u.status})</small>`)),
+    renderGroup('🚛 Tow & Recovery', '#fb923c', tow.map(u => `<strong>${u.callsign}</strong> • ${u.charName} <span class="tag">${u.dept}</span>`)),
+    renderGroup('💼 Commercial Jobs & Open Businesses', '#c084fc', jobs.map(u => `<strong>${u.charName}</strong> — Working at <strong>${u.dept}</strong>`)),
+    renderGroup('🧍 Active Civilians', '#4ade80', activeCivs.map(([uid, info]) => `<strong>${info.charName}</strong> <span class="tag tag-inf">#${(state.civPermanentIds || {})[uid] || info.civId || '---'}</span> <small style="color:var(--muted);">(${info.gamertag})</small>`))
+  ].join('');
+  modal.classList.remove('hidden');
+}
+
+// Sync Global Population Bar + Civilian Active Character + Open Jobs Board on every renderAll()
+const _origRenderAllUpdate41 = renderAll;
+renderAll = function() {
+  _origRenderAllUpdate41();
+  if (!currentUser) return;
+
+  // 1. Global Who's Online Population Bar under top nav
+  const nav = document.getElementById('topNav');
+  if (nav) {
+    let popBar = document.getElementById('globalWhosOnlineBar');
+    if (!popBar) {
+      popBar = document.createElement('div');
+      popBar.id = 'globalWhosOnlineBar';
+      popBar.style.cssText = 'background:#0b1220; border-bottom:1px solid #1e293b; padding:5px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.78rem; cursor:pointer;';
+      popBar.onclick = openWhosOnlineModal;
+      nav.insertAdjacentElement('afterend', popBar);
+    }
+    const units = state.units || [];
+    const onDutyIds = new Set(units.map(u => String(u.userId)));
+    const leoN = units.filter(u => u.role === 'LEO').length;
+    const fireN = units.filter(u => u.role === 'FIRE').length;
+    const dispN = units.filter(u => u.role === 'DISPATCH').length;
+    const towN = units.filter(u => u.role === 'TOW').length;
+    const jobN = units.filter(u => u.role === 'JOB').length;
+    const civN = Object.entries(state.activePlayingChars || {}).filter(([uid, info]) => !onDutyIds.has(String(uid)) && info && (Date.now() - (info.ts || 0) < 3 * 3600 * 1000)).length;
+    popBar.innerHTML = `<div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <strong style="color:#93c5fd;">👥 Who's Online:</strong>
+      <span>🚓 LEO: <strong>${leoN}</strong></span>
+      <span>🚒 Fire/EMS: <strong>${fireN}</strong></span>
+      <span>📡 Dispatch: <strong>${dispN}</strong></span>
+      <span>🚛 Tow: <strong>${towN}</strong></span>
+      <span>💼 Jobs: <strong>${jobN}</strong></span>
+      <span>🧍 Civs: <strong>${civN}</strong></span>
+    </div>
+    <span style="color:#38bdf8; font-weight:700;">Tap to View Live Roster →</span>`;
+  }
+
+  // 2. Civilian CAD Top Bar (Permanent 3-Digit ID + Active Character Selector)
+  const myCivId = (state.civPermanentIds || {})[currentUser.id];
+  const idBadge = document.getElementById('civPermIdBadge');
+  if (idBadge) idBadge.textContent = myCivId ? `#${myCivId}` : '#---';
+
+  const myCits = (state.citizens || []).filter(c => c.ownerId === currentUser.id && !c.deceased);
+  const actSel = document.getElementById('civActiveCharSelect');
+  if (actSel) {
+    const curAct = getMyActivePlayingCharName();
+    actSel.innerHTML = myCits.length
+      ? myCits.map(c => `<option value="${c.name}">${c.name}</option>`).join('')
+      : '<option value="">No Living Characters</option>';
+    if (curAct) actSel.value = curAct;
+    const rpLbl = document.getElementById('civRpActiveCharLabel');
+    if (rpLbl) rpLbl.textContent = curAct || 'No Character Selected';
+
+    // Sync to iPhone & hide duplicate phone character dropdown
+    const phoneSel = document.getElementById('phoneCharSelect');
+    if (phoneSel && curAct) {
+      phoneSel.value = curAct;
+      phoneSel.style.display = 'none';
+      if (phoneSel.previousElementSibling && phoneSel.previousElementSibling.tagName === 'LABEL') {
+        phoneSel.previousElementSibling.style.display = 'none';
+      }
+    }
+  }
+
+  // 3. Open Businesses & Active Workers Board inside Tab 1
+  const jobsBoard = document.getElementById('civOpenJobsBoard');
+  if (jobsBoard) {
+    const activeWorkers = (state.units || []).filter(u => u.role === 'JOB' || u.role === 'TOW');
+    jobsBoard.innerHTML = activeWorkers.length
+      ? activeWorkers.map(w => `<div class="of-box" style="margin-bottom:6px; padding:6px 10px; display:flex; justify-content:space-between; align-items:center;"><span>${w.role === 'TOW' ? '🚛' : '💼'} <strong>${w.dept}</strong> — ${w.charName}</span><span class="tag tag-inf">${w.status || 'On Duty'}</span></div>`).join('')
+      : '<small style="color:var(--muted);">No commercial businesses or tow operators clocked in right now.</small>';
+  }
+
+  // 4. Targeted LEO ID & Registration Request Banner
+  const reqBanner = document.getElementById('civTargetedIdBanner');
+  if (reqBanner) {
+    const myReq = (state.targetedIdRequests || {})[currentUser.id];
+    reqBanner.classList.toggle('hidden', !myReq);
+    if (myReq) {
+      reqBanner.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <strong style="color:#7dd3fc;">🪪 OFFICER ID & REGISTRATION REQUEST (Civ #${myReq.targetId} • ${myReq.time})</strong><br>
+          <span style="color:#f8fafc;">Officer <strong>${myReq.callsign} (${myReq.dept})</strong> is requesting your Driver License & Vehicle Registration!</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn-primary" style="padding:5px 10px;" onclick="if(typeof openPhoneApp==='function') openPhoneApp('wallet')">🪪 Open Wallet (Hand ID)</button>
+          <button class="btn-success" style="padding:5px 10px;" onclick="if(typeof openPhoneApp==='function') openPhoneApp('garage')">📄 Open Garage (Hand Reg/Ins)</button>
+          <button class="btn-ghost" style="padding:5px 8px;" onclick="dismissTargetedIdReq()">✕</button>
+        </div>
+      </div>`;
+    }
+  }
+};
 </script>
 </body>
 </html>
