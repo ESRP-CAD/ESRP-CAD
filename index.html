@@ -6303,7 +6303,7 @@ renderAll = function() {
   if (!currentUser) return;
 
   // 1. Global Who's Online Population Bar under top nav
-  const nav = document.getElementById('topNav');
+const nav = document.getElementById('topNav') || document.querySelector('header, .topbar, .navbar') || document.getElementById('aopBadge')?.closest('div[style]') || document.body.firstElementChild;
   if (nav) {
     let popBar = document.getElementById('globalWhosOnlineBar');
     if (!popBar) {
