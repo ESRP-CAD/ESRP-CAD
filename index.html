@@ -537,7 +537,8 @@
       <!-- LEO Quick Actions -->
       <button class="btn-primary leo-only" onclick="quickLeoTrafficStop()">⚡ Quick 10-11 Stop</button>
       <button class="btn-danger leo-only" onclick="quickLeoPursuitToggle()">🚨 10-80 Pursuit</button>
-      <button class="btn-ghost leo-only" onclick="quickLeoRequestId()">🪪 Request ID / Reg</button>
+      <button class="btn-ghost leo-only" onclick="quickLeoRequestId('ID')">🪪 Request ID</button>
+      <button class="btn-ghost leo-only" onclick="quickLeoRequestId('REG')">📄 Request Reg / Ins</button>
 
       <!-- Fire/EMS Quick Trauma Alert -->
       <button class="btn-danger fire-only hidden" onclick="quickFireTraumaAlert()">🏥 Hospital Trauma Alert</button>
@@ -984,7 +985,8 @@
           <button type="button" class="btn-gold" style="padding:9px;" onclick="civActionWashCash()">🧺 Wash Street Cash (20% Cut)</button>
           <button type="button" class="btn-purple" style="padding:9px;" onclick="civActionCarjack()">🚗 Carjack / Boost Vehicle</button>
           <button type="button" class="btn-primary" style="padding:9px;" onclick="civActionQuick911()">🚨 Quick 911 Call</button>
-          <button type="button" class="btn-ghost" style="padding:9px;" onclick="if(typeof openPhoneApp==='function') openPhoneApp('wallet')">🪪 Hand ID / Reg (Phone)</button>
+          <button type="button" class="btn-primary" style="padding:9px;" onclick="if(typeof openPhoneApp==='function') openPhoneApp('wallet')">🪪 Hand ID (Wallet)</button>
+          <button type="button" class="btn-success" style="padding:9px;" onclick="if(typeof openPhoneApp==='function') openPhoneApp('garage')">📄 Hand Reg / Ins (Garage)</button>
         </div>
         <div id="civActionStatusBox" class="of-box hidden" style="margin-top:10px; font-size:0.82rem;"></div>
       </div>
@@ -1004,7 +1006,7 @@
 
   <!-- TAB 2: REGISTER CHARACTER -->
   <div id="CIV_TAB_REG_CHAR" class="civSubTab hidden">
-    <div class="card" style="max-width:680px;">
+<div class="card" style="max-width:680px; margin:0 auto;">
       <h3 id="civFormTitle">🪪 Create Character Profile</h3>
       <input type="hidden" id="editingCivOriginalName">
       <label>Character Role</label>
@@ -1065,7 +1067,7 @@
       </div>
     </div>
 
-    <div id="civStdBusFormWrap" class="card paper-form">
+<div id="civStdBusFormWrap" class="card paper-form hidden">
       <div class="paper-header">
         <div><strong>STATE OF LEONIDA — DEPT. OF COMMERCE</strong><br><small>COMMERCIAL BUSINESS OWNERSHIP & LICENSE APPLICATION • FORM BUS-101</small></div>
         <span class="paper-stamp">BUSINESS</span>
@@ -6097,9 +6099,11 @@ function getMyActivePlayingCharName() {
 }
 
 // Targeted Officer ID & Reg Request by 3-Digit Civ ID
-quickLeoRequestId = async function() {
+quickLeoRequestId = async function(reqType = 'ID') {
   if (!currentSession) return;
-  const raw = prompt(`🪪 Enter Target Civilian's Permanent 3-Digit Civ ID (001–999):\n(Typing 1 auto-formats to 001, 42 -> 042)`, '');
+  const isReg = reqType === 'REG';
+  const label = isReg ? 'Vehicle Registration & Insurance' : 'Driver License / State ID';
+  const raw = prompt(`Enter Target Civilian's Permanent 3-Digit Civ ID (001–999) for ${label}:\n(Typing 1 auto-formats to 001, 42 -> 042)`, '');
   if (raw === null) return;
   const targetId = normalizeThreeDigitId(raw);
   if (!targetId) return alert('Invalid ID. Enter a number from 1 to 999 (e.g. 001, 42, 330).');
@@ -6111,14 +6115,16 @@ quickLeoRequestId = async function() {
   state.targetedIdRequests = state.targetedIdRequests || {};
   state.targetedIdRequests[targetUserId] = {
     targetId,
+    reqType: isReg ? 'REG' : 'ID',
+    label,
     callsign: currentSession.callsign,
     dept: currentSession.dept,
     charName: currentSession.charName,
     time: typeof getEasternTimeStr === 'function' ? getEasternTimeStr() : new Date().toLocaleTimeString()
   };
-  logAudit(`${currentSession.callsign} (${currentSession.dept}) requested ID & Registration from Civ #${targetId}`);
+  logAudit(`${currentSession.callsign} (${currentSession.dept}) requested ${label} from Civ #${targetId}`);
   await saveState();
-  showToast(`🪪 Sent targeted ID & Reg request to Civ #${targetId}!`);
+  showToast(`Sent targeted ${label} request to Civ #${targetId}!`);
 };
 
 async function dismissTargetedIdReq() {
@@ -6368,21 +6374,24 @@ renderAll = function() {
   if (reqBanner) {
     const myReq = (state.targetedIdRequests || {})[currentUser.id];
     reqBanner.classList.toggle('hidden', !myReq);
-    if (myReq) {
-      reqBanner.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <div>
-          <strong style="color:#7dd3fc;">🪪 OFFICER ID & REGISTRATION REQUEST (Civ #${myReq.targetId} • ${myReq.time})</strong><br>
-          <span style="color:#f8fafc;">Officer <strong>${myReq.callsign} (${myReq.dept})</strong> is requesting your Driver License & Vehicle Registration!</span>
-        </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn-primary" style="padding:5px 10px;" onclick="if(typeof openPhoneApp==='function') openPhoneApp('wallet')">🪪 Open Wallet (Hand ID)</button>
-          <button class="btn-success" style="padding:5px 10px;" onclick="if(typeof openPhoneApp==='function') openPhoneApp('garage')">📄 Open Garage (Hand Reg/Ins)</button>
-          <button class="btn-ghost" style="padding:5px 8px;" onclick="dismissTargetedIdReq()">✕</button>
-        </div>
-      </div>`;
-    }
-  }
-};
+  if (myReq) {
+    const reqLabel = myReq.label || (myReq.reqType === 'REG' ? 'Vehicle Registration & Insurance' : 'Driver License / State ID');
+    const actionBtn = myReq.reqType === 'REG'
+      ? `<button class="btn-success" style="padding:5px 10px;" onclick="if(typeof openPhoneApp==='function') openPhoneApp('garage')">📄 Open Garage (Hand Reg/Ins)</button>`
+      : `<button class="btn-primary" style="padding:5px 10px;" onclick="if(typeof openPhoneApp==='function') openPhoneApp('wallet')">🪪 Open Wallet (Hand ID)</button>`;
+    reqBanner.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <strong style="color:#7dd3fc;">🪪 OFFICER REQUEST: ${reqLabel.toUpperCase()} (Civ #${myReq.targetId} • ${myReq.time})</strong><br>
+        <span style="color:#f8fafc;">Officer <strong>${myReq.callsign} (${myReq.dept})</strong> is requesting your <strong>${reqLabel}</strong>!</span>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        ${actionBtn}
+        <button class="btn-ghost" style="padding:5px 8px;" onclick="dismissTargetedIdReq()">✕</button>
+      </div>
+    </div>`;
+         }
+       }
+     };
 </script>
 </body>
 </html>
