@@ -6511,6 +6511,27 @@ goOffDuty = async function() {
   if (_origGoOffDuty) await _origGoOffDuty();
   if (wasCivJob) enterCivPortal();
 };
+  // Display ESRP Circle Emblem on Sign-In Page & Wide Rectangle Banner on Home Portal (0 KB Firebase usage)
+(function attachEsrpLogos() {
+  const authBox = document.querySelector('#authScreen .card') || document.getElementById('authScreen');
+  if (authBox && !document.getElementById('esrpSigninCircleImg')) {
+    const circleImg = document.createElement('img');
+    circleImg.id = 'esrpSigninCircleImg';
+    circleImg.src = 'esrp-circle.jpg';
+    circleImg.alt = 'Empire State Roleplay CAD';
+    circleImg.style.cssText = 'width:155px; height:155px; object-fit:contain; border-radius:50%; display:block; margin:0 auto 12px auto; box-shadow:0 0 22px rgba(56,189,248,0.35);';
+    authBox.insertBefore(circleImg, authBox.firstChild);
+  }
+  const portalScreen = document.getElementById('portalScreen');
+  if (portalScreen && !document.getElementById('esrpPortalRectImg')) {
+    const bannerImg = document.createElement('img');
+    bannerImg.id = 'esrpPortalRectImg';
+    bannerImg.src = 'esrp-banner.jpg';
+    bannerImg.alt = 'ESRP CAD — State of Leonida';
+    bannerImg.style.cssText = 'width:100%; max-height:210px; object-fit:contain; border-radius:12px; display:block; margin:0 auto 12px auto;';
+    portalScreen.insertBefore(bannerImg, portalScreen.firstChild);
+  }
+})();
 </script>
 </body>
 </html>
