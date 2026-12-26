@@ -6253,6 +6253,7 @@ async function civActionQuick911() {
   _setCivActionBox(`🚨 <strong>911 Call Dispatched (#${id}):</strong> Sent to Dispatch & On-Duty Units for <strong>${loc}</strong>.`);
   showToast('🚨 911 Emergency Call sent!');
 }
+
 // Auto-clear your active unit/civ presence when returning to Home Portals so switching portals never duplicates you
 const _origBackToPortalsClean = typeof backToPortals === 'function' ? backToPortals : null;
 backToPortals = async function() {
@@ -6474,6 +6475,29 @@ async function civOpenPhoneDirect(appId) {
     showToast(`📄 Handed Registration (${chosenVeh.idNum}) to ${target}!`);
   }
 }
+  // Auto-register Civilian presence immediately upon entering Civilian Portal + clear on Home exit
+const _origEnterCivPortalAutoTrack = enterCivPortal;
+enterCivPortal = async function() {
+  await _origEnterCivPortalAutoTrack();
+  const actName = getMyActivePlayingCharName();
+  if (actName) await setActivePlayingChar(actName);
+};
+
+const _origBackToPortalsCivClear = backToPortals;
+backToPortals = async function() {
+  if (currentUser && state.activePlayingChars && state.activePlayingChars[currentUser.id]) {
+    delete state.activePlayingChars[currentUser.id];
+  }
+  return _origBackToPortalsCivClear();
+};
+
+// Return Commercial Job & Tow operators directly to the Civilian Panel when clocking off / exiting
+const _origGoOffDuty = typeof goOffDuty === 'function' ? goOffDuty : null;
+goOffDuty = async function() {
+  const wasCivJob = currentSession && (currentSession.role === 'JOB' || currentSession.role === 'TOW');
+  if (_origGoOffDuty) await _origGoOffDuty();
+  if (wasCivJob) enterCivPortal();
+};
 </script>
 </body>
 </html>
