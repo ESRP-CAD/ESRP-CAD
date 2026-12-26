@@ -6511,7 +6511,7 @@ goOffDuty = async function() {
   if (_origGoOffDuty) await _origGoOffDuty();
   if (wasCivJob) enterCivPortal();
 };
-// Display ESRP Circle Emblem on Sign-In Page & Edge-to-Edge Banner ONLY While Home Portal Is Visible
+// Display ESRP Circle Emblem on Sign-In Page & Edge-to-Edge Banner Behind Translucent Home Portal Cards
 (function attachEsrpLogos() {
   const authBox = document.querySelector('#authScreen .card') || document.getElementById('authScreen');
   if (authBox && !document.getElementById('esrpSigninCircleImg')) {
@@ -6524,6 +6524,28 @@ goOffDuty = async function() {
   }
   const portalScreen = document.getElementById('portalScreen');
   if (!portalScreen) return;
+
+  if (!document.getElementById('esrpPortalGlassStyle')) {
+    const st = document.createElement('style');
+    st.id = 'esrpPortalGlassStyle';
+    st.textContent = `
+      #portalScreen .card {
+        background: rgba(15, 23, 42, 0.55) !important;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        border-color: rgba(148, 163, 184, 0.35) !important;
+      }
+      #portalScreen .of-box {
+        background: rgba(15, 23, 42, 0.48) !important;
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+      }
+      #portalScreen button {
+        background-color: rgba(30, 41, 59, 0.78);
+      }
+    `;
+    document.head.appendChild(st);
+  }
 
   let fullBg = document.getElementById('esrpPortalFullBg');
   if (!fullBg) {
