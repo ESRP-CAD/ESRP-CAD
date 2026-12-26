@@ -985,8 +985,8 @@
           <button type="button" class="btn-gold" style="padding:9px;" onclick="civActionWashCash()">🧺 Wash Street Cash (20% Cut)</button>
           <button type="button" class="btn-purple" style="padding:9px;" onclick="civActionCarjack()">🚗 Carjack / Boost Vehicle</button>
           <button type="button" class="btn-primary" style="padding:9px;" onclick="civActionQuick911()">🚨 Quick 911 Call</button>
-          <button type="button" class="btn-primary" style="padding:9px;" onclick="if(typeof openPhoneApp==='function') openPhoneApp('wallet')">🪪 Hand ID (Wallet)</button>
-          <button type="button" class="btn-success" style="padding:9px;" onclick="if(typeof openPhoneApp==='function') openPhoneApp('garage')">📄 Hand Reg / Ins (Garage)</button>
+          <button type="button" class="btn-primary" style="padding:9px;" onclick="civOpenPhoneDirect('IDCARD')">🪪 Hand ID (Wallet)</button>
+          <button type="button" class="btn-success" style="padding:9px;" onclick="civOpenPhoneDirect('GARAGE')">📄 Hand Reg / Ins (Garage)</button>
         </div>
         <div id="civActionStatusBox" class="of-box hidden" style="margin-top:10px; font-size:0.82rem;"></div>
       </div>
@@ -6377,8 +6377,8 @@ renderAll = function() {
   if (myReq) {
     const reqLabel = myReq.label || (myReq.reqType === 'REG' ? 'Vehicle Registration & Insurance' : 'Driver License / State ID');
     const actionBtn = myReq.reqType === 'REG'
-      ? `<button class="btn-success" style="padding:5px 10px;" onclick="if(typeof openPhoneApp==='function') openPhoneApp('garage')">📄 Open Garage (Hand Reg/Ins)</button>`
-      : `<button class="btn-primary" style="padding:5px 10px;" onclick="if(typeof openPhoneApp==='function') openPhoneApp('wallet')">🪪 Open Wallet (Hand ID)</button>`;
+      ? `<button class="btn-success" style="padding:5px 10px;" onclick="civOpenPhoneDirect('GARAGE')">📄 Open Garage (Hand Reg/Ins)</button>`
+      : `<button class="btn-primary" style="padding:5px 10px;" onclick="civOpenPhoneDirect('IDCARD')">🪪 Open Wallet (Hand ID)</button>`;
     reqBanner.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
       <div>
         <strong style="color:#7dd3fc;">🪪 OFFICER REQUEST: ${reqLabel.toUpperCase()} (Civ #${myReq.targetId} • ${myReq.time})</strong><br>
@@ -6392,6 +6392,20 @@ renderAll = function() {
          }
        }
      };
+  function civOpenPhoneDirect(appId) {
+  const dock = document.getElementById('phoneDock');
+  if (dock) dock.classList.remove('hidden');
+  const body = document.getElementById('phoneBody');
+  if (body) body.classList.remove('hidden');
+  if (typeof openPhoneScreen === 'function') openPhoneScreen(appId);
+  const myReq = currentUser && (state.targetedIdRequests || {})[currentUser.id];
+  if (myReq && myReq.callsign) {
+    setTimeout(() => {
+      const sel = document.getElementById('showIdTargetUnit');
+      if (sel && Array.from(sel.options).some(o => o.value === myReq.callsign)) sel.value = myReq.callsign;
+    }, 50);
+  }
+}
 </script>
 </body>
 </html>
