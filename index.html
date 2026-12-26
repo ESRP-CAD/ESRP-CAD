@@ -5550,7 +5550,6 @@ document.getElementById('cadUpdatesFeed').innerHTML = (state.updates || []).map(
 
   const myCits = state.citizens.filter(c => c.ownerId === currentUser.id);
   const livingCits = myCits.filter(c => !c.deceased);
-  document.getElementById('assetOwnerSelect').innerHTML = livingCits.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
   document.getElementById('myCivList').innerHTML = myCits.map(c => {
     const safeName = c.name.replace(/'/g, "\\'");
     if (c.deceased) {
