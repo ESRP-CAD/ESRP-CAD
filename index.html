@@ -6392,18 +6392,66 @@ renderAll = function() {
          }
        }
      };
-  function civOpenPhoneDirect(appId) {
-  const dock = document.getElementById('phoneDock');
-  if (dock) dock.classList.remove('hidden');
-  const body = document.getElementById('phoneBody');
-  if (body) body.classList.remove('hidden');
-  if (typeof openPhoneScreen === 'function') openPhoneScreen(appId);
+async function civOpenPhoneDirect(appId) {
+  const charName = getMyActivePlayingCharName();
+  const cit = (state.citizens || []).find(c => c.name === charName);
+  if (!cit) return alert('Select or create an active civilian character first!');
   const myReq = currentUser && (state.targetedIdRequests || {})[currentUser.id];
-  if (myReq && myReq.callsign) {
-    setTimeout(() => {
-      const sel = document.getElementById('showIdTargetUnit');
-      if (sel && Array.from(sel.options).some(o => o.value === myReq.callsign)) sel.value = myReq.callsign;
-    }, 50);
+  const leos = (state.units || []).filter(u => u.role === 'LEO' || u.role === 'DISPATCH');
+  const defaultUnit = (myReq && myReq.callsign) || (leos[0] && leos[0].callsign) || 'ALL_LEO';
+
+  if (appId === 'IDCARD') {
+    const pick = prompt(`🪪 Hand Leonida Driver License (${cit.name}) to Officer Callsign:\nOn-Duty LEO: ${leos.map(u => `${u.callsign} (${u.charName})`).join(', ') || 'None'}`, defaultUnit);
+    if (pick === null) return;
+    const target = pick.trim() || 'ALL_LEO';
+    const useFake = !!cit.fakeIdName && !!cit._useFakeId;
+    const dispName = useFake ? cit.fakeIdName : cit.name;
+    const dispDob = useFake ? (cit.fakeIdDob || '07/05/1994') : (cit.dob || 'N/A');
+    state.presentedId = {
+      id: 'PID-' + Date.now().toString().slice(-4),
+      targetUnit: target,
+      realName: cit.name,
+      name: dispName,
+      dln: typeof makeFlDlNum === 'function' ? makeFlDlNum(dispName) : 'FL-' + Math.floor(100000 + Math.random() * 900000),
+      dob: dispDob,
+      dl: useFake ? 'Valid' : (cit.dl || 'Valid'),
+      cwl: useFake ? 'None' : (cit.cwl || 'None'),
+      photo: cit.photo || '',
+      isFake: useFake,
+      time: new Date().toLocaleTimeString()
+    };
+    if (myReq && myReq.reqType !== 'REG') delete state.targetedIdRequests[currentUser.id];
+    logAudit(`Presented Leonida ID to **${target}**: **${dispName}**${useFake ? ` (FORGED — Real: ${cit.name})` : ''}`);
+    await saveState();
+    showToast(`🪪 Handed ID (${dispName}) to ${target}!`);
+  } else if (appId === 'GARAGE') {
+    const myVehs = (state.assets || []).filter(a => a.ownerName.toLowerCase() === cit.name.toLowerCase() && !a.type.includes('Firearm'));
+    if (!myVehs.length) return alert(`${cit.name} has no registered vehicles! Buy/register one in the iPhone Dealership first.`);
+    let chosenVeh = myVehs[0];
+    if (myVehs.length > 1) {
+      const listStr = myVehs.map((v, i) => `${i + 1}. ${v.idNum} — ${v.model} (${v.insured ? 'Insured' : 'Uninsured'})`).join('\n');
+      const idxRaw = prompt(`📄 Select Vehicle # to hand Registration & Insurance:\n${listStr}`, '1');
+      if (idxRaw === null) return;
+      const idx = parseInt(idxRaw, 10) - 1;
+      if (myVehs[idx]) chosenVeh = myVehs[idx];
+    }
+    const pick = prompt(`📄 Hand Registration & Insurance (${chosenVeh.idNum} • ${chosenVeh.model}) to Officer Callsign:\nOn-Duty LEO: ${leos.map(u => `${u.callsign} (${u.charName})`).join(', ') || 'None'}`, defaultUnit);
+    if (pick === null) return;
+    const target = pick.trim() || 'ALL_LEO';
+    state.presentedReg = {
+      id: 'PREG-' + Date.now().toString().slice(-4),
+      targetUnit: target,
+      ownerName: cit.name,
+      plate: chosenVeh.idNum,
+      model: chosenVeh.model,
+      insured: !!chosenVeh.insured,
+      stolen: !!chosenVeh.stolen,
+      time: new Date().toLocaleTimeString()
+    };
+    if (myReq && myReq.reqType === 'REG') delete state.targetedIdRequests[currentUser.id];
+    logAudit(`Presented Vehicle Registration & Insurance to **${target}**: **${chosenVeh.idNum}** (${chosenVeh.model} • ${chosenVeh.insured ? 'INSURED' : 'UNINSURED'})`);
+    await saveState();
+    showToast(`📄 Handed Registration (${chosenVeh.idNum}) to ${target}!`);
   }
 }
 </script>
