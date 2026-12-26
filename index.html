@@ -3374,40 +3374,40 @@ if ('speechSynthesis' in window) { window.speechSynthesis.getVoices(); window.sp
 let _lastPlayedEasId = null;
 
 async function quickLeoTrafficStop() {
-  if (!activeUnit) return;
+  if (!currentSession) return;
   const loc = prompt('Traffic Stop Location / Postal (e.g. Ocean Drive & 5th / Postal 214):', 'Ocean Drive');
   if (!loc) return;
   const desc = prompt('Vehicle Description / Plate (Optional):', '10-11 Traffic Stop');
   await setUnitStatus('10-23 On Scene');
   const id = '911-' + Math.floor(1000 + Math.random() * 9000);
   state.calls.unshift({
-    id, time: new Date().toLocaleTimeString(), caller: activeUnit.callsign,
+    id, time: new Date().toLocaleTimeString(), caller: currentSession.callsign,
     type: '10-11 Traffic Stop', loc, desc: desc || 'Traffic Stop',
-    priority: 'Routine', units: [activeUnit.callsign]
+    priority: 'Routine', units: [currentSession.callsign]
   });
-  logAudit(`${activeUnit.callsign} (${activeUnit.charName}) initiated Quick 10-11 Traffic Stop at ${loc}`);
+  logAudit(`${currentSession.callsign} (${currentSession.charName}) initiated Quick 10-11 Traffic Stop at ${loc}`);
   await saveState();
   showToast(`⚡ Quick 10-11 Traffic Stop created at ${loc}!`);
 }
 
 async function quickLeoPursuitToggle() {
-  if (!activeUnit) return;
+  if (!currentSession) return;
   await setUnitStatus('10-80 In Pursuit');
-  const myCall = (state.calls || []).find(c => (c.units || []).includes(activeUnit.callsign));
+  const myCall = (state.calls || []).find(c => (c.units || []).includes(currentSession.callsign));
   if (myCall && !myCall.type.includes('10-80')) {
     myCall.type = '🚨 10-80 PURSUIT — ' + myCall.type;
     myCall.priority = 'Emergency';
   }
   playTone('backup');
-  logAudit(`${activeUnit.callsign} (${activeUnit.charName}) declared 10-80 Pursuit!`);
+  logAudit(`${currentSession.callsign} (${currentSession.charName}) declared 10-80 Pursuit!`);
   await saveState();
   showToast('🚨 Status set to 10-80 Pursuit!');
 }
 
 async function quickLeoRequestId() {
-  if (!activeUnit) return;
-  state.supAlert = `🪪 ${activeUnit.callsign} (${activeUnit.dept}) is requesting Driver License, Registration & Insurance via Phone Wallet.`;
-  logAudit(`${activeUnit.callsign} sent ID/Registration request prompt`);
+  if (!currentSession) return;
+  state.supAlert = `🪪 ${currentSession.callsign} (${currentSession.dept}) is requesting Driver License, Registration & Insurance via Phone Wallet.`;
+  logAudit(`${currentSession.callsign} (${currentSession.dept}) sent ID/Registration request prompt`);
   await saveState();
   showToast('🪪 ID & Registration request sent!');
 }
