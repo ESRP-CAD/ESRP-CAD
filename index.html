@@ -6511,7 +6511,7 @@ goOffDuty = async function() {
   if (_origGoOffDuty) await _origGoOffDuty();
   if (wasCivJob) enterCivPortal();
 };
-// Display ESRP Circle Emblem on Sign-In Page & Responsive Translucent Banner Behind Home Portal
+// Display ESRP Circle Emblem on Sign-In Page & Balanced Translucent Banner Behind Home Portal
 (function attachEsrpLogos() {
   const authBox = document.querySelector('#authScreen .card') || document.getElementById('authScreen');
   if (authBox && !document.getElementById('esrpSigninCircleImg')) {
@@ -6534,7 +6534,8 @@ goOffDuty = async function() {
         inset: 0;
         width: 100vw;
         height: 100vh;
-        background: #0f172a url('esrp-banner.jpg') center center / cover no-repeat;
+        background: #0f172a url('esrp-banner.jpg') center 52% / 72% auto no-repeat;
+        opacity: 0.65;
         pointer-events: none;
         z-index: -1;
         display: none;
@@ -6547,22 +6548,21 @@ goOffDuty = async function() {
         }
       }
       #portalScreen .card {
-        background: rgba(15, 23, 42, 0.28) !important;
-        backdrop-filter: blur(2px);
-        -webkit-backdrop-filter: blur(2px);
+        background: rgba(15, 23, 42, 0.46) !important;
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
         border-color: rgba(148, 163, 184, 0.4) !important;
       }
       #portalScreen .of-box {
-        background: rgba(15, 23, 42, 0.22) !important;
-        backdrop-filter: blur(2px);
-        -webkit-backdrop-filter: blur(2px);
+        background: rgba(15, 23, 42, 0.38) !important;
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
       }
       #portalScreen button {
-        opacity: 0.82;
-        backdrop-filter: blur(2px);
+        opacity: 0.88;
       }
       #portalScreen button:hover {
-        opacity: 0.96;
+        opacity: 1;
       }
     `;
     document.head.appendChild(st);
@@ -6581,7 +6581,6 @@ goOffDuty = async function() {
   syncPortalBg();
   new MutationObserver(syncPortalBg).observe(portalScreen, { attributes: true, attributeFilter: ['class'] });
 })();
-
 </script>
 </body>
 </html>
