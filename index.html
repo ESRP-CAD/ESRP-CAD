@@ -6253,9 +6253,27 @@ async function civActionQuick911() {
   _setCivActionBox(`🚨 <strong>911 Call Dispatched (#${id}):</strong> Sent to Dispatch & On-Duty Units for <strong>${loc}</strong>.`);
   showToast('🚨 911 Emergency Call sent!');
 }
+// Auto-clear your active unit/civ presence when returning to Home Portals so switching portals never duplicates you
+const _origBackToPortalsClean = typeof backToPortals === 'function' ? backToPortals : null;
+backToPortals = async function() {
+  if (_origBackToPortalsClean) _origBackToPortalsClean();
+  if (currentUser && Array.isArray(state.units)) {
+    const before = state.units.length;
+    state.units = state.units.filter(u => String(u.userId) !== String(currentUser.id));
+    if (state.units.length !== before && typeof saveState === 'function') await saveState();
+  }
+};
 
-// Global Who's Online Population Bar & Roster Modal
+const _origClearSessWho = typeof clearSessionData === 'function' ? clearSessionData : null;
+clearSessionData = async function(silent) {
+  state.units = [];
+  state.activePlayingChars = {};
+  if (_origClearSessWho) return _origClearSessWho(silent);
+};
+
+// Global Who's Online Population Bar & Roster Modal (Only active when RP Session is LIVE)
 function openWhosOnlineModal() {
+  if (!state.rpSessionActive) return alert('🔴 RP Session is currently OFFLINE. Live roster activates when a Session Host starts RP!');
   let modal = document.getElementById('whosOnlineModal');
   if (!modal) {
     modal = document.createElement('div');
@@ -6278,19 +6296,20 @@ function openWhosOnlineModal() {
   const jobs = units.filter(u => u.role === 'JOB');
   const onDutyUserIds = new Set(units.map(u => String(u.userId)));
   const activeCivs = Object.entries(state.activePlayingChars || {})
-    .filter(([uid, info]) => !onDutyUserIds.has(String(uid)) && info && (Date.now() - (info.ts || 0) < 3 * 3600 * 1000));
+    .filter(([uid, info]) => !onDutyUserIds.has(String(uid)) && info && info.charName && (Date.now() - (info.ts || 0) < 3 * 3600 * 1000));
 
+  const uLabel = u => u.charName || u.name || u.gamertag || 'Officer';
   const renderGroup = (title, color, rows) => `<div class="of-box" style="margin-bottom:8px; border-left:3px solid ${color};">
     <strong style="color:${color};">${title} (${rows.length})</strong>
     ${rows.length ? rows.map(r => `<div style="font-size:0.82rem; padding:3px 0; border-top:1px solid rgba(255,255,255,0.06);">${r}</div>`).join('') : '<div style="font-size:0.78rem; color:var(--muted);">None currently active</div>'}
   </div>`;
 
   document.getElementById('whosOnlineModalBody').innerHTML = [
-    renderGroup('🚓 Law Enforcement', '#60a5fa', leo.map(u => `<strong>${u.callsign}</strong> • ${u.charName} <span class="tag tag-inf">${u.dept}</span> <small style="color:var(--muted);">(${u.status})</small>`)),
-    renderGroup('🚒 Fire / EMS', '#f87171', fire.map(u => `<strong>${u.callsign}</strong> • ${u.charName} <span class="tag tag-felony">${u.dept}</span> <small style="color:var(--muted);">(${u.status})</small>`)),
-    renderGroup('📡 State Dispatch', '#fbbf24', disp.map(u => `<strong>${u.callsign}</strong> • ${u.charName} <small style="color:var(--muted);">(${u.status})</small>`)),
-    renderGroup('🚛 Tow & Recovery', '#fb923c', tow.map(u => `<strong>${u.callsign}</strong> • ${u.charName} <span class="tag">${u.dept}</span>`)),
-    renderGroup('💼 Commercial Jobs & Open Businesses', '#c084fc', jobs.map(u => `<strong>${u.charName}</strong> — Working at <strong>${u.dept}</strong>`)),
+    renderGroup('🚓 Law Enforcement', '#60a5fa', leo.map(u => `<strong>${u.callsign}</strong> • ${uLabel(u)} <span class="tag tag-inf">${u.dept}</span> <small style="color:var(--muted);">(${u.status})</small>`)),
+    renderGroup('🚒 Fire / EMS', '#f87171', fire.map(u => `<strong>${u.callsign}</strong> • ${uLabel(u)} <span class="tag tag-felony">${u.dept}</span> <small style="color:var(--muted);">(${u.status})</small>`)),
+    renderGroup('📡 State Dispatch', '#fbbf24', disp.map(u => `<strong>${u.callsign}</strong> • ${uLabel(u)} <small style="color:var(--muted);">(${u.status})</small>`)),
+    renderGroup('🚛 Tow & Recovery', '#fb923c', tow.map(u => `<strong>${u.callsign}</strong> • ${uLabel(u)} <span class="tag">${u.dept}</span>`)),
+    renderGroup('💼 Commercial Jobs & Open Businesses', '#c084fc', jobs.map(u => `<strong>${uLabel(u)}</strong> — Working at <strong>${u.dept}</strong>`)),
     renderGroup('🧍 Active Civilians', '#4ade80', activeCivs.map(([uid, info]) => `<strong>${info.charName}</strong> <span class="tag tag-inf">#${(state.civPermanentIds || {})[uid] || info.civId || '---'}</span> <small style="color:var(--muted);">(${info.gamertag})</small>`))
   ].join('');
   modal.classList.remove('hidden');
@@ -6302,27 +6321,28 @@ renderAll = function() {
   _origRenderAllUpdate41();
   if (!currentUser) return;
 
-  // 1. Global Who's Online Population Bar under top nav
-const nav = document.getElementById('topNav') || document.querySelector('header, .topbar, .navbar') || document.getElementById('aopBadge')?.closest('div[style]') || document.body.firstElementChild;
+  // 1. Global Who's Online Population Bar under top nav (0 when RP Session is Offline)
+  const nav = document.getElementById('topNav') || document.querySelector('header, .topbar, .navbar') || document.getElementById('aopBadge')?.closest('div[style]') || document.body.firstElementChild;
   if (nav) {
     let popBar = document.getElementById('globalWhosOnlineBar');
     if (!popBar) {
       popBar = document.createElement('div');
       popBar.id = 'globalWhosOnlineBar';
-      popBar.style.cssText = 'background:#0b1220; border-bottom:1px solid #1e293b; padding:5px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.78rem; cursor:pointer;';
+      popBar.style.cssText = 'background:#0b1220; border-bottom:1px solid #1e293b; padding:6px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.8rem; cursor:pointer;';
       popBar.onclick = openWhosOnlineModal;
       nav.insertAdjacentElement('afterend', popBar);
     }
-    const units = state.units || [];
+    const isLive = !!state.rpSessionActive;
+    const units = isLive ? (state.units || []) : [];
     const onDutyIds = new Set(units.map(u => String(u.userId)));
     const leoN = units.filter(u => u.role === 'LEO').length;
     const fireN = units.filter(u => u.role === 'FIRE').length;
     const dispN = units.filter(u => u.role === 'DISPATCH').length;
     const towN = units.filter(u => u.role === 'TOW').length;
     const jobN = units.filter(u => u.role === 'JOB').length;
-    const civN = Object.entries(state.activePlayingChars || {}).filter(([uid, info]) => !onDutyIds.has(String(uid)) && info && (Date.now() - (info.ts || 0) < 3 * 3600 * 1000)).length;
+    const civN = isLive ? Object.entries(state.activePlayingChars || {}).filter(([uid, info]) => !onDutyIds.has(String(uid)) && info && info.charName && (Date.now() - (info.ts || 0) < 3 * 3600 * 1000)).length : 0;
     popBar.innerHTML = `<div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-      <strong style="color:#93c5fd;">👥 Who's Online:</strong>
+      <strong style="color:${isLive ? '#4ade80' : '#f87171'};">👥 Who's Online (${isLive ? 'LIVE' : 'RP OFFLINE'}):</strong>
       <span>🚓 LEO: <strong>${leoN}</strong></span>
       <span>🚒 Fire/EMS: <strong>${fireN}</strong></span>
       <span>📡 Dispatch: <strong>${dispN}</strong></span>
@@ -6330,7 +6350,7 @@ const nav = document.getElementById('topNav') || document.querySelector('header,
       <span>💼 Jobs: <strong>${jobN}</strong></span>
       <span>🧍 Civs: <strong>${civN}</strong></span>
     </div>
-    <span style="color:#38bdf8; font-weight:700;">Tap to View Live Roster →</span>`;
+    <span style="color:#38bdf8; font-weight:700;">${isLive ? 'Tap to View Live Roster →' : 'Start RP Session to Track Live Roster'}</span>`;
   }
 
   // 2. Civilian CAD Top Bar (Permanent 3-Digit ID + Active Character Selector)
