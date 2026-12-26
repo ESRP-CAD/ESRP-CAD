@@ -6475,9 +6475,18 @@ async function civOpenPhoneDirect(appId) {
     showToast(`📄 Handed Registration (${chosenVeh.idNum}) to ${target}!`);
   }
 }
-  // Auto-register Civilian presence immediately upon entering Civilian Portal + clear on Home exit
+ // Track whether Toughbook login was opened from Civilian CAD (JOB or TOW)
+let _openedFromCivCad = false;
+const _origOpenToughbookLoginCiv = typeof openToughbookLogin === 'function' ? openToughbookLogin : null;
+openToughbookLogin = function(role) {
+  _openedFromCivCad = (role === 'JOB' || role === 'TOW');
+  if (_origOpenToughbookLoginCiv) return _origOpenToughbookLoginCiv(role);
+};
+
+// Auto-register Civilian presence immediately upon entering Civilian Portal + clear on Home exit
 const _origEnterCivPortalAutoTrack = enterCivPortal;
 enterCivPortal = async function() {
+  _openedFromCivCad = false;
   await _origEnterCivPortalAutoTrack();
   const actName = getMyActivePlayingCharName();
   if (actName) await setActivePlayingChar(actName);
@@ -6485,6 +6494,10 @@ enterCivPortal = async function() {
 
 const _origBackToPortalsCivClear = backToPortals;
 backToPortals = async function() {
+  if (_openedFromCivCad) {
+    _openedFromCivCad = false;
+    return enterCivPortal();
+  }
   if (currentUser && state.activePlayingChars && state.activePlayingChars[currentUser.id]) {
     delete state.activePlayingChars[currentUser.id];
   }
