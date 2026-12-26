@@ -6511,7 +6511,7 @@ goOffDuty = async function() {
   if (_origGoOffDuty) await _origGoOffDuty();
   if (wasCivJob) enterCivPortal();
 };
-// Display ESRP Circle Emblem on Sign-In Page & Edge-to-Edge Banner Behind Home Portal
+// Display ESRP Circle Emblem on Sign-In Page & Edge-to-Edge Banner ONLY While Home Portal Is Visible
 (function attachEsrpLogos() {
   const authBox = document.querySelector('#authScreen .card') || document.getElementById('authScreen');
   if (authBox && !document.getElementById('esrpSigninCircleImg')) {
@@ -6522,23 +6522,22 @@ goOffDuty = async function() {
     circleImg.style.cssText = 'width:155px; height:155px; object-fit:contain; border-radius:50%; display:block; margin:0 auto 12px auto; box-shadow:0 0 22px rgba(56,189,248,0.35);';
     authBox.insertBefore(circleImg, authBox.firstChild);
   }
+  const portalScreen = document.getElementById('portalScreen');
+  if (!portalScreen) return;
+
   let fullBg = document.getElementById('esrpPortalFullBg');
   if (!fullBg) {
     fullBg = document.createElement('div');
     fullBg.id = 'esrpPortalFullBg';
-    fullBg.style.cssText = "position:fixed; inset:0; width:100vw; height:100vh; background:url('esrp-banner.jpg') center center / cover no-repeat; pointer-events:none; z-index:-1;";
+    fullBg.style.cssText = "position:fixed; inset:0; width:100vw; height:100vh; background:url('esrp-banner.jpg') center center / cover no-repeat; pointer-events:none; z-index:-1; display:none;";
     document.body.appendChild(fullBg);
   }
+
   const syncPortalBg = () => {
-    const p = document.getElementById('portalScreen');
-    fullBg.style.display = (p && !p.classList.contains('hidden')) ? 'block' : 'none';
+    fullBg.style.display = !portalScreen.classList.contains('hidden') ? 'block' : 'none';
   };
   syncPortalBg();
-  const _origRenderAllBg = renderAll;
-  renderAll = function() {
-    _origRenderAllBg();
-    syncPortalBg();
-  };
+  new MutationObserver(syncPortalBg).observe(portalScreen, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
 </body>
