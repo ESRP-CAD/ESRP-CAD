@@ -6511,7 +6511,7 @@ goOffDuty = async function() {
   if (_origGoOffDuty) await _origGoOffDuty();
   if (wasCivJob) enterCivPortal();
 };
-// Display ESRP Circle Emblem on Sign-In Page & Balanced Translucent Banner Behind Home Portal
+// Display ESRP Circle Emblem on Sign-In Page & Height-Fitted Translucent Banner Behind Home Portal
 (function attachEsrpLogos() {
   const authBox = document.querySelector('#authScreen .card') || document.getElementById('authScreen');
   if (authBox && !document.getElementById('esrpSigninCircleImg')) {
@@ -6534,7 +6534,7 @@ goOffDuty = async function() {
         inset: 0;
         width: 100vw;
         height: 100vh;
-        background: #0f172a url('esrp-banner.jpg') center 52% / 72% auto no-repeat;
+        background: #0f172a url('esrp-banner.jpg') center 55% / auto 64vh no-repeat;
         opacity: 0.65;
         pointer-events: none;
         z-index: -1;
